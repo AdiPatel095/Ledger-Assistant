@@ -1,0 +1,112 @@
+/* Editors: a dialog over the page, labelled fields, inputs. Flat fields of the area's hue, like everything else. */
+
+.dialog__backdrop { position: fixed; inset: 0; z-index: 40; background: oklch(0.16 0.04 var(--hue) / 0.55); transition: opacity 0.2s; }
+.dialog__backdrop[data-starting-style], .dialog__backdrop[data-ending-style] { opacity: 0; }
+.dialog {
+  position: fixed;
+  z-index: 41;
+  top: 50%;
+  left: 50%;
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: min(48rem, calc(100dvh - 2rem));
+  display: flex;
+  flex-direction: column;
+  border-radius: 1rem;
+  background: var(--ground-3);
+  color: var(--ink);
+  transform: translate(-50%, -50%);
+  transition: transform 0.35s var(--ease-spring), opacity 0.2s;
+  outline: none;
+}
+.dialog--wide { width: min(46rem, calc(100vw - 2rem)); }
+.dialog[data-starting-style], .dialog[data-ending-style] { opacity: 0; transform: translate(-50%, -46%) scale(0.96); }
+.dialog__head { display: flex; align-items: flex-start; gap: 0.75rem; padding: 1.25rem 1.25rem 0.75rem 1.5rem; }
+.dialog__titles { display: grid; gap: 0.125rem; min-width: 0; margin-right: auto; }
+.dialog__title { margin: 0; font-size: 1.3125rem; }
+.dialog__body { display: grid; gap: 1rem; align-content: start; padding: 0.25rem 1.5rem 1.25rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.dialog__foot { display: flex; align-items: center; gap: 0.5rem; padding: 0.875rem 1.5rem 1.25rem; border-top: 1px solid var(--rule); }
+
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.field { display: grid; gap: 0.375rem; align-content: start; min-width: 0; }
+.field--wide { grid-column: 1 / -1; }
+.field__hint { line-height: 1.35; }
+
+/* One box for every kind of input. */
+.input { width: 100%; min-width: 0; height: 2.75rem; padding: 0 0.875rem; border-radius: var(--r-ctl); border: 2px solid var(--fill-2); background: var(--ground); outline: none; transition: border-color 0.15s; }
+.input:hover { border-color: var(--ink-3); }
+.input:focus-visible, .input:focus-within { border-color: var(--accent); border-radius: var(--r-ctl); }
+.input--area { height: auto; padding: 0.625rem 0.875rem; resize: vertical; line-height: 1.4; }
+.input--affix { display: flex; align-items: center; gap: 0.375rem; }
+.input--affix > input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font-variant-numeric: tabular-nums; }
+.input__affix { color: var(--ink-2); white-space: nowrap; }
+.input--choice { position: relative; display: flex; align-items: center; padding: 0; }
+.input--choice > select { appearance: none; flex: 1; min-width: 0; height: 100%; padding: 0 2.25rem 0 0.875rem; border: 0; background: none; outline: none; cursor: pointer; text-overflow: ellipsis; }
+.input--choice > .icon { position: absolute; right: 0.625rem; color: var(--ink-2); pointer-events: none; }
+
+/* On or off. */
+.toggle { display: flex; align-items: flex-start; gap: 0.75rem; cursor: pointer; }
+.toggle > input { position: absolute; opacity: 0; pointer-events: none; }
+.toggle__track { position: relative; flex: none; width: 2.75rem; height: 1.625rem; margin-top: 0.0625rem; border-radius: 0.5rem; background: var(--fill-2); transition: background-color 0.2s; }
+.toggle__thumb { position: absolute; top: 0.1875rem; left: 0.1875rem; width: 1.25rem; height: 1.25rem; border-radius: 0.3125rem; background: var(--ground-3); transition: transform 0.3s var(--ease-spring); }
+.toggle > input:checked + .toggle__track { background: var(--accent); }
+.toggle > input:checked + .toggle__track > .toggle__thumb { transform: translateX(1.125rem); }
+.toggle > input:focus-visible + .toggle__track { outline: 2px solid var(--accent); outline-offset: 2px; }
+.toggle__text { display: grid; gap: 0.125rem; }
+
+.btn--danger { background: transparent; color: var(--neg); }
+.btn--danger:hover { background: color-mix(in oklch, var(--flare) 14%, transparent); }
+.btn--armed, .btn--armed:hover { background: var(--flare); color: oklch(0.99 0 0); }
+
+@media (max-width: 59.99rem) {
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  .dialog { top: auto; bottom: 0; left: 0; width: 100vw; max-height: calc(100dvh - 3rem); border-radius: 1rem 1rem 0 0; transform: none; padding-bottom: env(safe-area-inset-bottom); }
+  .dialog[data-starting-style], .dialog[data-ending-style] { transform: translateY(2rem); }
+}
+
+/* ------------------------------------------------------------------------------------------------------
+   The phone design: every editor is a sheet from the bottom. It rises with a spring, follows a thumb that
+   drags it down (`useSheetDrag` sets --sheet-drag) and is let go to dismiss; fields and buttons are sized
+   for touch; and it stands on the keyboard (--ph-kb, set by the phone frame) so the field being typed in
+   is never under it. The desk and laptop designs don't match any of this. */
+.dialog__grab { display: none; }
+:root[data-form='phone'] .dialog__backdrop { background: oklch(0.14 0.04 var(--hue) / 0.62); transition: opacity 0.3s; }
+:root[data-form='phone'] .dialog {
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: var(--ph-kb, 0px);
+  width: auto;
+  max-height: calc(100dvh - var(--ph-kb, 0px) - env(safe-area-inset-top, 0px) - 1.25rem);
+  padding-bottom: 0;
+  border-radius: 1.375rem 1.375rem 0 0;
+  transform: translateY(var(--sheet-drag, 0px));
+  transition: transform 0.55s var(--ease-spring), bottom 0.25s var(--ease-out), max-height 0.25s var(--ease-out);
+}
+/* The spring carries the sheet a little past its place; this keeps its color under it while it does. */
+:root[data-form='phone'] .dialog::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 6rem; background: inherit; }
+:root[data-form='phone'] .dialog[data-dragging] { transition: none; }
+:root[data-form='phone'] .dialog[data-starting-style],
+:root[data-form='phone'] .dialog[data-ending-style] { opacity: 1; transform: translateY(105%); }
+:root[data-form='phone'] .dialog[data-ending-style] { transition: transform 0.26s cubic-bezier(0.4, 0, 1, 1); }
+:root[data-form='phone'] .dialog__grab { display: block; flex: none; align-self: center; width: 2.5rem; height: 0.3125rem; margin-top: 0.5rem; border-radius: 0.3125rem; background: var(--fill-2); }
+:root[data-form='phone'] .dialog__head { align-items: center; padding: 0.375rem 0.75rem 0.5rem 1.25rem; }
+:root[data-form='phone'] .dialog__title { font-size: 1.375rem; }
+:root[data-form='phone'] .dialog__body { padding: 0.25rem 1.25rem 1rem; }
+:root[data-form='phone'] .dialog__body:last-child { padding-bottom: calc(1rem + max(0px, env(safe-area-inset-bottom, 0px) - var(--ph-kb, 0px))); }
+:root[data-form='phone'] .dialog__foot { padding: 0.75rem 1rem calc(0.75rem + max(0px, env(safe-area-inset-bottom, 0px) - var(--ph-kb, 0px))); }
+:root[data-form='phone'] .dialog__foot > .spacer { display: none; }
+:root[data-form='phone'] .dialog__foot > .btn:not(.btn--danger) { flex: 1; }
+:root[data-form='phone'] .dialog .fields { grid-template-columns: minmax(0, 1fr); }
+/* Touch sizes: nothing to press is under 44 points, and 16px text keeps iOS from zooming into a field. */
+:root[data-form='phone'] :is(input, select, textarea) { font-size: 1rem; }
+:root[data-form='phone'] .dialog .input { height: 3rem; }
+:root[data-form='phone'] .dialog .input--area { height: auto; }
+:root[data-form='phone'] .dialog .btn { height: 2.75rem; }
+:root[data-form='phone'] .dialog .iconbtn { width: 2.75rem; height: 2.75rem; }
+:root[data-form='phone'] .dialog .toggle { align-items: center; min-height: 2.75rem; }
+:root[data-form='phone'] .dialog .seg { display: flex; }
+:root[data-form='phone'] .dialog .seg__item { flex: 1; min-height: 2.5rem; text-align: center; }
+@media (orientation: landscape) {
+  :root[data-form='phone'] .dialog { left: max(env(safe-area-inset-left, 0px), 12vw); right: max(env(safe-area-inset-right, 0px), 12vw); max-height: calc(100dvh - var(--ph-kb, 0px) - 0.5rem); }
+  :root[data-form='phone'] .dialog .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,0 +1,50 @@
+/* The laptop Plan: the plan through the years with its levers, a year's money, the scenarios, the accounts,
+   account growth and the two calculators. */
+
+/* The key to a drawing, set beside it in the figures column. */
+.lt-pl-key { gap: 0.3125rem 0.875rem; align-content: center; }
+.lt-pl-key > span { max-width: 100%; }
+.lt-pl-key > span > :first-child { flex: none; }
+.lt-pl-key > span { transition: color 0.15s; }
+.lt-pl-key--on { color: var(--ink); font-weight: 680; }
+.lt-pl-key__dots { width: 1.125rem; height: 0; border-top: 0.125rem dotted var(--ink-2); }
+.lt-pl-key__box { width: 0.75rem; height: 0.625rem; box-shadow: inset 0 0 0 0.09375rem var(--ink-2); border-radius: 0.125rem; }
+
+/* The plan's front: the year in view, larger than the other figures beside the line. */
+.lt-pl-out .lt-tape, .lt-pl-out .lt-yrs__plot { cursor: crosshair; }
+.lt-pl-out .lt-yrs__plot--press { cursor: ew-resize; }
+.lt-pl-big { font-size: 1.75rem !important; letter-spacing: -0.03em; }
+/* What's owed or unfunded hangs directly under what you'd own, on the same scale. */
+.lt-pl-owed { margin-top: 0.1875rem; }
+.lt-pl-owed > .lt-tape__bed { background: none; }
+
+/* A scenario's row: its line, the one it's compared against, and its editor. */
+.lt-pl-scn { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 0.75rem; padding-right: 0.25rem; }
+.lt-pl-scn__on { padding: 0 0.4375rem; font-weight: 680; color: var(--accent); }
+.lt-pl-scn > .iconbtn { width: 1.75rem; height: 1.75rem; }
+.lt-pl-setup { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; padding: 0.875rem 0 0.25rem; font-size: 0.875rem; color: var(--ink-2); }
+.lt-pl-setup strong { color: var(--ink); font-weight: 700; }
+/* Two futures' milestones side by side: the better of each pair is the heavier one. */
+.lt-pl-nums { --lt-gutter: 18.5rem; --lt-values: 0rem; }
+.lt-pl-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1rem; justify-items: end; text-align: right; font-size: 1rem; }
+.lt-row--head .lt-pl-pair { font-size: inherit; }
+.lt-pl-pair__best { font-weight: 740; font-stretch: 112%; }
+.lt-pl-nums .lt-row { min-height: 2.5rem; }
+
+/* A calculator's inputs: pulled along the line, or typed in the figures column. */
+.lt-pl-inputs .lt-row__values > .input { width: 100%; }
+.lt-pl-inputs .lt-lever { height: 2.75rem; }
+
+/* Names that are someone's own (a scenario, an account) are cut rather than run into the line. */
+.lt-pl .lt-gutter__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lt-pl-key--one { flex-direction: column; flex-wrap: nowrap; }
+.lt-pl-key--one > span { min-width: 0; overflow: hidden; }
+.lt-two--wide > .lt-two__col:first-child { --lt-values: 12rem; }
+/* Accounts are named at length: the names get the room, in the channel and the ledger alike. */
+.lt-pl-accts { --lt-gutter: 21rem; }
+
+/* What the levers don't move, as figures that open where each is changed. */
+.lt-pl-rest { display: flex; flex-wrap: wrap; gap: 0 0.5rem; padding-top: 0.25rem; }
+.lt-pl-rest__item { display: grid; gap: 0; padding: 0.25rem 0.75rem 0.25rem 0; text-align: left; color: var(--ink-2); border-radius: 0.5rem; transition: padding 0.3s var(--ease-spring), background-color 0.15s; }
+.lt-pl-rest__item:hover { padding-left: 0.625rem; padding-right: 0.625rem; background: var(--fill); }
+.lt-pl-rest__item strong { color: var(--ink); font-weight: 720; font-stretch: 112%; font-size: 1.0625rem; }

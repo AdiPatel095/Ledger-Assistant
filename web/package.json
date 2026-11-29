@@ -1,0 +1,9 @@
+{
+  "name": "ledger-assistant-web",
+  "private": true,
+  "description": "Build-time only: the pinned TypeScript compiler for the web app. Nothing here ships to the browser.",
+  "type": "module",
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

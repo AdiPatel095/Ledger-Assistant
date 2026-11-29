@@ -1,0 +1,143 @@
+/* The laptop Goals: two scenes (what's being filled, what's being paid down). */
+
+/* Goals have longer names than a month, and their rows carry two controls. */
+.lt-gl { --lt-gutter: 13rem; --lt-values: 17rem; }
+.lt-gl-debts { --lt-gutter: 15rem; --lt-values: 22rem; }
+/* While something is held, everything drawn follows the hand at once. */
+.lt-gl--held .lt-piece, .lt-gl--held .lt-tape__limit, .lt-gl--held .lt-tape__due { transition-duration: 0.09s; }
+
+/* ------------------------------------------------------------------------------------------- filling */
+
+/* A goal's stretch of a tape: where its level is taken hold of. */
+.lt-gl-zone { position: absolute; top: -0.375rem; bottom: -0.375rem; z-index: 4; cursor: ew-resize; touch-action: none; }
+.lt-gl-zone:focus-visible { outline: none; }
+/* The level: a grip at the end of what's saved. */
+.lt-gl-grip { position: absolute; top: 0; bottom: 0; width: 1rem; margin-left: -0.5rem; pointer-events: none; transition: left 0.55s var(--ease-out); }
+.lt-gl-grip::before { content: ''; position: absolute; inset: 0.6875rem calc(50% - 0.1875rem); border-radius: 0.1875rem; background: var(--ink); box-shadow: 0 0 0 0.09375rem oklch(0.19 0.045 var(--hue) / 0.55); transition: transform 0.3s var(--ease-spring), background-color 0.15s; }
+.lt-gl-zone:hover > .lt-gl-grip::before { transform: scaleX(1.35) scaleY(1.3); }
+.lt-gl-zone--held > .lt-gl-grip, .lt-gl--held .lt-gl-grip { transition: none; }
+.lt-gl-zone--held > .lt-gl-grip::before { transform: scaleX(1.5) scaleY(1.5); background: var(--chip); }
+/* The target: the mark at the goal's end. */
+.lt-gl-mark { position: absolute; top: 0; bottom: 0; width: 0.125rem; margin-left: -0.0625rem; background: var(--ink); pointer-events: none; }
+.lt-gl .lt-channel .lt-tape { cursor: default; }
+.lt-gl-sym { margin-right: 0.3125rem; font-size: 1rem; color: var(--ink-2); vertical-align: -0.16em; }
+
+/* Money on its way in: what it does, the amount, and the two ways out. */
+.lt-gl-pour { display: grid; justify-items: end; gap: 0.5rem; min-width: 0; }
+.lt-gl-pour > .lt-facts { gap: 1.75rem; }
+.lt-gl-pour .lt-fact__value > strong { font-size: 1rem; }
+.lt-gl-pour__set { display: flex; align-items: center; gap: 0.625rem; }
+.lt-gl-pour__amount { width: 7.5rem; flex: none; }
+.lt-gl-pour__amount > .input { height: 2.375rem; }
+.lt-gl-pour .lt-tabs { height: 2.375rem; align-items: stretch; }
+.lt-gl-pour .lt-tabs__item { display: grid; place-items: center; }
+.btn > .lt-key { margin-left: 0.25rem; }
+
+/* A kind of goal, or of debt: a title across the ledger. */
+.lt-gl-kind { display: flex; align-items: center; gap: 0.875rem; min-height: 2.5rem; padding-top: 0.375rem; border-bottom: 0.0625rem solid var(--rule); }
+.lt-gl-kind > .title { font-size: 1rem; }
+.lt-gl-kind > .btn { margin-left: auto; }
+.lt-gl-row { scroll-margin-top: 2.5rem; min-height: 4.75rem; }
+.lt-gl-row > .lt-row__values { display: flex; align-items: center; justify-content: flex-end; gap: 0.875rem; }
+.lt-gl-row__figs { display: grid; justify-items: end; min-width: 0; }
+.lt-gl-row__acts { display: flex; align-items: center; gap: 0.375rem; flex: none; }
+/* A row's key shows while the pointer or the keyboard is on it. */
+.lt-gl-row__acts .lt-key { visibility: hidden; }
+.lt-gl-row:hover .lt-gl-row__acts .lt-key, .lt-gl-row:focus-within .lt-gl-row__acts .lt-key { visibility: visible; }
+.lt-gl-row .lt-tape { cursor: ew-resize; }
+.lt-gl-legend { grid-column: 1 / -1; padding: 0.875rem 0 0.25rem; }
+.lt-gl-archived { grid-column: 1 / -1; display: grid; gap: 0.25rem; padding-top: 0.5rem; justify-items: start; }
+.lt-gl-archived__row { display: flex; align-items: center; gap: 0.875rem; width: 100%; min-height: 2.5rem; border-top: 0.0625rem solid var(--rule); }
+
+/* No goals yet: the two kinds, each an empty line to start on. */
+.lt-gl-blank { row-gap: 1.25rem; }
+.lt-gl-ghost { grid-column: span 2; display: flex; align-items: center; gap: 0.875rem; height: 7.5rem; padding: 0 1.25rem; border-radius: var(--r-block); box-shadow: inset 0 0 0 0.09375rem var(--ink-3); color: var(--ink-2); transition: box-shadow 0.15s, color 0.15s, background-color 0.15s; }
+.lt-gl-ghost + span { display: none; }
+.lt-gl-ghost > .title { font-size: 1.25rem; transition: font-stretch 0.35s var(--ease-spring); }
+.lt-gl-ghost__plus { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--r-ctl); background: var(--chip); color: var(--on-chip); font-size: 1.25rem; transition: transform 0.35s var(--ease-spring); }
+.lt-gl-ghost:hover { box-shadow: inset 0 0 0 0.125rem var(--ink); color: var(--ink); background: var(--fill); }
+.lt-gl-ghost:hover > .title { font-stretch: 124%; }
+.lt-gl-ghost:hover > .lt-gl-ghost__plus { transform: translateX(0.25rem) rotate(90deg); }
+
+/* --------------------------------------------------------------------------------------------- debts */
+
+.lt-gl-payoff { row-gap: 0.3125rem; padding-top: 1.25rem; padding-bottom: 1rem; }
+.lt-gl-rule { grid-column: 1 / -1; height: 0.0625rem; margin: 0.5rem 0 0.4375rem; background: var(--rule); }
+/* The two keys that pull the extra payment in and out. */
+.lt-gl-stepper { display: flex; gap: 0.25rem; margin-top: 0.375rem; }
+.lt-gl-step { display: inline-flex; align-items: center; gap: 0.1875rem; height: 1.625rem; padding: 0 0.375rem; border-radius: 0.4375rem; background: var(--fill); color: var(--ink-2); font-size: 0.875rem; transition: background-color 0.15s, color 0.15s, transform 0.3s var(--ease-spring); }
+.lt-gl-step:hover { background: var(--fill-2); color: var(--ink); }
+.lt-gl-step:active { transform: scale(0.94); }
+.lt-gl-step:disabled { opacity: 0.35; pointer-events: none; }
+/* The end of the payment is a grip: pull it out to try an extra payment. */
+.lt-gl-pull { position: absolute; top: -0.375rem; bottom: -0.375rem; width: 1.5rem; margin-left: -0.75rem; z-index: 4; cursor: ew-resize; touch-action: none; transition: left 0.55s var(--ease-out); }
+.lt-gl-pull:focus-visible { outline: none; }
+.lt-gl-pull::before { content: ''; position: absolute; inset: 0.375rem calc(50% - 0.1875rem); border-radius: 0.1875rem; background: var(--ink); transition: transform 0.3s var(--ease-spring), background-color 0.15s; }
+.lt-gl-pull:hover::before { transform: scaleX(1.5) scaleY(1.08); }
+.lt-gl-pull--held { transition: none; }
+.lt-gl-pull--held::before, .lt-gl-pull--trying::before { background: var(--chip); }
+.lt-gl-pull--held::before { transform: scaleX(1.5) scaleY(1.14); }
+.lt-gl-pull__tag { position: absolute; left: calc(50% + 0.625rem); top: 50%; transform: translateY(-50%); font-size: 0.8125rem; font-weight: 700; font-stretch: 108%; white-space: nowrap; color: var(--ink-2); pointer-events: none; transition: color 0.15s; }
+.lt-gl-pull:hover > .lt-gl-pull__tag, .lt-gl-pull--held > .lt-gl-pull__tag, .lt-gl-pull--trying > .lt-gl-pull__tag { color: var(--ink); }
+.lt-gl-keyed { display: inline-flex; align-items: center; gap: 0.375rem; }
+
+/* The payoff through time: the same tape at each step, shortening down the page. */
+.lt-gl-when { text-align: right; font-size: 0.75rem; line-height: 1; transition: color 0.15s, font-stretch 0.3s var(--ease-spring); }
+.lt-gl-when--read { color: var(--ink); font-weight: 720; font-stretch: 104%; }
+.lt-gl-then { cursor: crosshair; }
+.lt-gl-then--ahead > .lt-tape__bed { background: none; }
+.lt-gl-then--ahead > .lt-tape__run { transition-delay: calc(var(--i) * 55ms); }
+.lt-gl-then--read > .lt-tape__bed { background: var(--fill); }
+.lt-gl-then--read .lt-piece--hatch { animation: lt-march 0.9s linear infinite; }
+.lt-gl-thenv { font-size: 0.75rem; line-height: 1; transition: color 0.15s; }
+.lt-gl-thenv--read { color: var(--ink); font-weight: 720; }
+.lt-gl-free { position: absolute; left: 0.5rem; top: 50%; transform: translateY(-50%); color: var(--pos); font-weight: 700; white-space: nowrap; pointer-events: none; }
+.lt-gl-payoff__legend { padding-top: 0.25rem; justify-content: flex-end; }
+.lt-gl-dots { width: 0; height: 0.75rem; border-left: 0.125rem dotted var(--ink-2); }
+
+/* The debts: five figures to a row. */
+.lt-gl-debt { scroll-margin-top: 2.5rem; min-height: 3.75rem; }
+.lt-gl-plan .lt-row > .lt-row__values { display: grid; grid-template-columns: 1.1fr 0.8fr 1.1fr 1fr 1fr; gap: 0.75rem; justify-items: end; align-items: baseline; }
+.lt-gl-order { display: inline-grid; place-items: center; min-width: 1.125rem; height: 1.125rem; margin-right: 0.375rem; border-radius: 0.25rem; background: var(--fill-2); font-size: 0.6875rem; font-weight: 720; vertical-align: 0.08em; }
+.lt-gl-total { border-top: 0.125rem solid var(--ink); font-weight: 680; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-gl-grip, .lt-gl-pull, .lt-gl-then--ahead > .lt-tape__run { transition: none !important; }
+  .lt-gl-then--read .lt-piece--hatch { animation: none; }
+}
+
+/* The kit drops the edge of a tape's first piece; an outline or a hatched piece that comes first keeps its own. */
+.lt-gl .lt-piece--line:first-child { box-shadow: inset 0 0 0 0.09375rem var(--c); }
+.lt-gl .lt-piece--hatch:first-child { box-shadow: inset 0 0 0 0.09375rem color-mix(in oklch, var(--c) 60%, transparent); }
+
+/* A month of the plan is a slice: a sliver of the ground it lies on stands between one and the next. */
+.lt-gl .lt-channel .lt-piece--hatch.lt-piece--first { box-shadow: inset 0.125rem 0 0 var(--stage), inset 0 0 0 0.09375rem color-mix(in oklch, var(--c) 60%, transparent); }
+.lt-gl .lt-ledger .lt-piece--hatch.lt-piece--first { box-shadow: inset 0.125rem 0 0 var(--lt-under), inset 0 0 0 0.09375rem color-mix(in oklch, var(--c) 60%, transparent); }
+.lt-gl-row > .lt-row__values .btn--small { padding: 0 0.625rem; }
+/* An empty line still says what it's for: a stretch of it is hatched, waiting. */
+.lt-gl-ghost { position: relative; overflow: hidden; }
+.lt-gl-ghost::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 38%; --hatch: var(--ink-3); background-image: repeating-linear-gradient(-45deg, var(--hatch) 0 0.125rem, transparent 0.125rem 0.5rem); background-size: 0.7071rem 0.7071rem; opacity: 0.55; box-shadow: inset 0.09375rem 0 0 var(--ink-3); transition: width 0.5s var(--ease-out), opacity 0.2s; }
+.lt-gl-ghost:hover::after { width: 62%; opacity: 0.9; animation: lt-march 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .lt-gl-ghost::after { transition: none; animation: none !important; } }
+
+/* The head's right side in two lines: what's so, then what can be done about it. */
+.lt-gl-aside { display: grid; justify-items: end; gap: 0.5rem; min-width: 0; }
+.lt-gl-aside > .lt-facts { gap: 1.75rem; }
+.lt-gl-aside .lt-fact__value > strong { font-size: 1rem; }
+.lt-gl-aside__set { display: flex; align-items: center; gap: 0.625rem; }
+
+/* The ledger in two columns: each kind of goal, or the debts in the plan and the ones outside it. Each
+   column is the scene's three columns again, narrower. */
+.lt-gl-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3.5rem; align-content: start; }
+.lt-gl-two--debts { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+.lt-gl-col { min-width: 0; --lt-gutter: 13.5rem; --lt-values: 18.5rem; }
+.lt-gl-plan { --lt-gutter: 14rem; --lt-values: 27rem; }
+.lt-gl-out { --lt-gutter: 17rem; --lt-values: 5.5rem; }
+.lt-gl-col > .lt-gl-kind { min-height: 3rem; border-bottom: 0; }
+.lt-gl-col > .lt-gl-kind > .title { font-size: 1.1875rem; }
+.lt-gl-nothing { padding: 0.875rem 0; }
+.lt-gl .lt-channel { padding-top: 1.25rem; padding-bottom: 1.125rem; row-gap: 0.75rem; }
+
+/* A step of the payoff is one line high: its date, its tape, what's owed then. */
+.lt-gl-payoff > .lt-gl-when, .lt-gl-payoff > .lt-gl-thenv { display: flex; align-items: center; height: 1.1875rem; }
+.lt-gl-payoff > .lt-gl-when { justify-content: flex-end; }

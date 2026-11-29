@@ -1,0 +1,14 @@
+### Screening goal
+Screen up to the count in slots for additional US-listed company stocks as of the cutoff in call. Look for potential 15–20% annualized price appreciation through December 31, 2030 for a diversified watchlist. This is screening. It neither places a buy order nor promises a return.
+
+### Assessment
+Assess quality, valuation, financing and dilution, moat, new products and expansion. Weigh the size of each market, how much share the company can hold by 2030, competitors' growth, supply limits and product or regulatory delays. Include disconfirming evidence. Prefer multiple sectors and account for overlap with SPYG's constituents.
+
+### Exclusions
+Exclude everything in excluded, along with ETFs, crypto, SPYG, BTC, options and leveraged products.
+
+### Evidence
+Use current primary and credible news sources.
+
+### Shortlist
+Return only valid tickers in the symbols array of the submission. Each name gets a separate full underwrite. Return fewer if evidence is weak and never invent names to fill slots.

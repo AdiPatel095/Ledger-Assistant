@@ -1,0 +1,24 @@
+Share counts and every per-share figure you return, including effectPerShare, are per ordinary share as reported in the issuer's filings; for an ADR, Ledger converts them to the listed basis.
+
+### Forecast and deltas
+You are reviewing the company's standing 2030 forecast against what is new. The server holds the numbers; you propose changes. You are not shown the 2030 values, the multiples or any price level, and you do not need them.
+Return dispositions (one per item), watchRows and deltas. A delta changes one stored number: row, year (null for a row without years), case, from (the stored value, copied exactly), to, evidenceIds (at least one registered source), factorId (when it answers a factor) and reversesId (when it undoes an earlier delta). Return no delta for a number that does not change: an empty deltas list is a complete answer. Every disposition of revises is matched by at least one delta citing its item. An allowance is a delta whose factorId is its cause.
+openDeltas lists earlier deltas whose factor has since resolved or reversed. For each, return a delta that reverses it, or one that restates it with evidence dated after the resolution.
+
+### Restating an open delta
+When restating an open delta with later evidence, to may equal from.
+
+### Coverage
+Cover: business segments and geography; latest annual and quarterly financials and cash flow; GAAP vs adjusted earnings and stock compensation; revenue and margin drivers through 2030; capex, working capital, debt, leases, cash and refinancing; fully diluted share count, dilution and buybacks; management and capital allocation; competitive moat and threats; customers, suppliers and concentration; products, R&D, future launches and planned expansion; industry, macro, rates, regulation and valuation changes; catalysts; downside mechanisms and falsifiers. Distinguish reported facts, management guidance, third-party estimates, assumptions and judgment. Compare publication dates and fiscal periods.
+
+### Watch instructions
+Check the issuer, competitors, agencies, open factors and revision triggers listed in watches. Return one watchRows entry per watch, with the IDs of dated evidence since lastItemDate, or an empty list and the last date checked. Give nextEvent where scheduled and find the outcome of each due event. Name the Federal Register agency slug for regulatory factors.
+
+### Source instructions
+Cite the supplied item IDs and register newly found sources in sources, at most 40. Use source titles, HTTPS URLs and actual YYYY-MM-DD publication dates. Use null if undated and never cite a future publication as evidence.
+
+### Effect per share and review fields
+Every disposition gives effectPerShare, the signed USD change if fully reflected in the base case. Apply the same test to favorable and unfavorable evidence. Give changed and why. Update factors with stable IDs, their scenario and evidence. If since_review.flagged is true, explain the benchmark-relative move in marketMove with source IDs, or give "No cause found in public sources." with an empty list.
+
+### Exit rows
+Exit rows use g1 (2031 growth), N (fade years), gL (long-run growth) and adjustPct. Use the supplied row names. Do not propose an issue-price delta because issue prices are withheld in this review.

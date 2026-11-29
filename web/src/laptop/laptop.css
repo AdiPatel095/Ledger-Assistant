@@ -1,0 +1,455 @@
+/*
+ * Ledger's laptop design: "Traverse".
+ *
+ * A MacBook Air window is wide and short, so the app is one thing at a time, moved through sideways. The
+ * areas run down a spine at the left edge, each a band of its own hue. An area is a reel of scenes; a scene
+ * is three bands (a figure, a deep channel that holds the scene's one drawing, the rows that break it down),
+ * and travelling between scenes shears the bands past each other while each scene's figure flies to its
+ * station on the line along the bottom edge.
+ *
+ * Money is length here: amounts are laid end to end along a line (the tape), a mark across it is the budget
+ * or the plan, hatching is what hasn't happened yet.
+ *
+ * Everything is scoped to the laptop design: tokens under :root[data-form='laptop'], classes prefixed lt-.
+ */
+
+:root[data-form='laptop'] {
+  /* Set for the base window (1920 x 1110 at 16px): a scene there is 114.5rem x 65.375rem. */
+  --lt-spine: 5.5rem;
+  --lt-strip: 4rem;
+  --lt-pad: 2.25rem;
+  /* The label column every scene's line starts after, and the figures column it ends before. */
+  --lt-gutter: 13rem;
+  --lt-values: 15rem;
+  /* The companion column of a ledger that has one. */
+  --lt-aside: 34rem;
+  /* A tape's three heights: the scene's one drawing, a line beside it, a row's. */
+  --lt-tape-hero: 6.5rem;
+  --lt-tape-line: 3.75rem;
+  --lt-tape-row: 1.5rem;
+  /* A ledger row. */
+  --lt-row: 3.5rem;
+  /* The floor: the spine and the line along the bottom. Deeper than the stage in both appearances. */
+  --lt-floor: oklch(0.205 0.058 var(--hue));
+  --lt-floor-2: oklch(0.262 0.07 var(--hue));
+  --lt-display: 5.25rem;
+  /* How far a scene's top and bottom bands slip past its channel, mid-travel: a share of the window. */
+  --lt-slip: 7vw;
+}
+
+/* The base is the user's MacBook Air: it reports 1920 x 1237, which leaves a page of about 1920 x 1110 in the
+   browser (1920 x 1205 in the Mac app). Scenes are composed for that window at the ordinary text size, not
+   zoomed up from a smaller one. A smaller laptop window gets the same composition scaled down to fit (the
+   lesser of the two ratios, so a short window doesn't overflow); a larger one keeps the base size. A text
+   size picked by hand in Settings (an inline --text-scale) is left alone. Sizes are in rem throughout. */
+:root[data-form='laptop']:not([style*='--text-scale']) {
+  /* As the shipped build wrote it (its minifier rounded 100vw / 120 and 100vh / 69.375). */
+  font-size: clamp(12px, min(.833333vw, 1.44144vh), 16px);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-form='laptop']:not([data-theme='light']) { --lt-floor: oklch(0.135 0.028 var(--hue)); --lt-floor-2: oklch(0.225 0.04 var(--hue)); }
+}
+:root[data-form='laptop'][data-theme='dark'] { --lt-floor: oklch(0.135 0.028 var(--hue)); --lt-floor-2: oklch(0.225 0.04 var(--hue)); }
+
+/* ------------------------------------------------------------------------------------------------ frame */
+
+.lt-frame {
+  display: grid;
+  grid-template-columns: var(--lt-spine) minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  /* The reel's scroll, and each scene's passage through the window, drive the line along the bottom. */
+  timeline-scope: --lt-reel, --lt-s0, --lt-s1, --lt-s2, --lt-s3, --lt-s4, --lt-s5, --lt-s6, --lt-s7, --lt-s8, --lt-s9, --lt-s10, --lt-s11;
+}
+
+/* The spine: every area as a band of its own hue, with its icon, its name and its key. The one you're in is
+   the pale band; a band reaches out toward the pointer. */
+.lt-spine { position: relative; z-index: 20; display: flex; flex-direction: column; min-height: 0; background: var(--lt-floor); color-scheme: dark; color: var(--ink); }
+.lt-spine__mark { flex: none; display: grid; place-items: center; height: 4.5rem; }
+.lt-spine__mark > .brand__mark { width: 2.25rem; height: 2.25rem; }
+.lt-spine__mark > .brand__mark > rect { transform-box: fill-box; transform-origin: left center; transition: transform 0.45s var(--ease-spring); }
+.lt-spine__mark:hover > .brand__mark > rect:nth-child(1) { transform: scaleX(1.9); }
+.lt-spine__mark:hover > .brand__mark > rect:nth-child(2) { transform: scaleX(0.7); }
+.lt-spine__mark:hover > .brand__mark > rect:nth-child(3) { transform: scaleX(1); }
+.lt-spine__areas { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0.125rem; }
+.lt-area { position: relative; flex: 1 1 0; min-height: 3.25rem; max-height: 6.75rem; display: block; color: oklch(0.94 0.04 var(--h)); }
+.lt-area__flag {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--lt-spine);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.3125rem;
+  padding-top: 0.25rem;
+  background: oklch(0.385 0.092 var(--h));
+  border-radius: 0 var(--r-block) var(--r-block) 0;
+  transition: width 0.38s var(--ease-spring), background-color 0.15s;
+}
+.lt-area:hover > .lt-area__flag, .lt-area:focus-visible > .lt-area__flag { width: calc(var(--lt-spine) + 0.75rem); background: oklch(0.47 0.12 var(--h)); z-index: 1; }
+.lt-area:focus-visible { outline: none; }
+.lt-area[aria-current='page'] { color: oklch(0.21 0.055 var(--h)); }
+.lt-area[aria-current='page'] > .lt-area__flag, .lt-area[aria-current='page']:hover > .lt-area__flag { background: oklch(0.95 0.045 var(--h)); }
+.lt-area__icon { font-size: 1.5rem; transition: transform 0.35s var(--ease-spring); }
+.lt-area:hover .lt-area__icon { transform: scale(1.14) rotate(-6deg); }
+.lt-area__name { max-width: calc(100% - 0.5rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; font-weight: 640; font-stretch: 88%; line-height: 1.15; transition: font-stretch 0.35s var(--ease-spring); }
+.lt-area:hover .lt-area__name { font-stretch: 102%; }
+.lt-area[aria-current='page'] .lt-area__name { font-weight: 740; }
+.lt-area > .lt-key { position: absolute; z-index: 2; top: 0.375rem; left: 0.375rem; }
+.lt-area--foot { flex: none; width: var(--lt-spine); height: 4.25rem; max-height: none; }
+.lt-area--foot > .lt-area__flag { background: transparent; }
+.lt-area__count { position: absolute; z-index: 2; top: 0.375rem; right: 0.375rem; min-width: 1.125rem; padding: 0 0.25rem; border-radius: 0.3125rem; background: var(--flare); color: oklch(0.99 0 0); font-size: 0.6875rem; font-weight: 720; line-height: 1.125rem; text-align: center; font-variant-numeric: tabular-nums; }
+.lt-spine__foot { flex: none; display: grid; justify-items: center; gap: 0.25rem; padding: 0.5rem 0 0.25rem; }
+.lt-spine__foot > .iconbtn { background: transparent; }
+.lt-spine__foot > .iconbtn:hover { background: var(--fill-2); }
+
+/* Shortcuts show only as small key caps on the control they press. */
+.lt-key { display: inline-grid; place-items: center; min-width: 1.25rem; height: 1.25rem; padding: 0 0.3125rem; border-radius: 0.3125rem; box-shadow: inset 0 0 0 0.0625rem currentColor; font-family: var(--font); font-size: 0.6875rem; font-weight: 680; font-stretch: 100%; line-height: 1; opacity: 0.6; flex: none; }
+
+/* A choice the keyboard asked for that the browser can't open by itself wears the key that opens it. */
+.input:has(> select[data-lt-open='key']:focus) { position: relative; box-shadow: inset 0 0 0 0.125rem var(--accent); }
+.input:has(> select[data-lt-open='key']:focus)::after { content: 'space'; position: absolute; right: 2.25rem; top: 50%; transform: translateY(-50%); display: grid; place-items: center; height: 1.25rem; padding: 0 0.3125rem; border-radius: 0.3125rem; box-shadow: inset 0 0 0 0.0625rem currentColor; background: var(--lt-under, var(--ground)); font-size: 0.6875rem; font-weight: 680; opacity: 0.8; pointer-events: none; }
+
+/* The stage: the area, with the line along its bottom edge. */
+.lt-stage { position: relative; min-width: 0; min-height: 0; background: var(--ground); }
+.lt-main { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; padding-bottom: var(--lt-strip); overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent; }
+
+/* The line: the scenes of the area as stations, then what the whole app is showing, then LEA. Over a reel
+   it has no ground of its own (the reel draws the floor under it, so a figure can land on it). */
+.lt-strip { position: absolute; inset: auto 0 0 0; z-index: 2; height: var(--lt-strip); display: flex; align-items: stretch; background: var(--lt-floor); color-scheme: dark; color: var(--ink); }
+.lt-frame:has(.lt-reel) .lt-strip { background: none; }
+.lt-strip::before { content: ''; position: absolute; inset: 0 0 auto 0; border-top: 0.125rem solid var(--ink-3); pointer-events: none; }
+.lt-strip__index { flex: 1 1 auto; min-width: 0; display: flex; }
+/* An area that has no scenes yet (it shows its desk version): the line carries its name. */
+.lt-strip__index:empty::after { content: attr(data-title); align-self: center; padding-left: var(--lt-pad); font-weight: 720; font-stretch: 114%; font-size: 1.1875rem; }
+.lt-strip__end { flex: none; display: flex; align-items: center; gap: 0.625rem; padding: 0 1rem 0 1.25rem; min-width: 0; }
+.lt-sync { display: flex; align-items: center; gap: 0.5rem; max-width: 12rem; padding: 0 0.25rem; font-size: 0.8125rem; font-stretch: 92%; color: var(--ink-2); }
+.lt-sync__dot { width: 0.5625rem; height: 0.5625rem; border-radius: 0.125rem; background: var(--pos); flex: none; }
+.lt-sync__dot--busy { background: var(--ink); animation: pulse 1s ease-in-out infinite; }
+.lt-sync__dot--bad { background: var(--flare); }
+.lt-dry { padding: 0.25rem 0.625rem; border-radius: 0.375rem; font-size: 0.8125rem; font-weight: 660; white-space: nowrap; color: var(--warn); background: color-mix(in oklch, var(--warn) 16%, transparent); }
+.lt-chip { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.5rem; max-width: 15rem; padding: 0 0.75rem 0 0.875rem; border-radius: var(--r-ctl); background: var(--fill); font-weight: 640; font-size: 0.9375rem; white-space: nowrap; transition: background-color 0.15s, font-stretch 0.3s var(--ease-spring); }
+.lt-chip:hover, .lt-chip[data-popup-open] { background: var(--fill-2); font-stretch: 108%; }
+.lt-lealine { display: flex; align-items: center; gap: 0.5rem; width: 16rem; height: 2.5rem; padding: 0 0.625rem 0 0.875rem; border-radius: var(--r-ctl); background: var(--chip); color: var(--on-chip); font-weight: 640; font-size: 0.9375rem; transition: transform 0.3s var(--ease-spring); }
+.lt-lealine:hover { transform: translateY(-0.125rem); }
+.lt-lealine:active { transform: scale(0.97); }
+.lt-lealine--open { background: var(--fill-2); color: var(--ink); }
+.lt-lealine > .lt-key { margin-left: auto; }
+
+/* The scenario list rises from its chip. */
+.lt-menu { min-width: 14rem; padding: 0.375rem; border-radius: 0.875rem; background: var(--lt-floor-2); color-scheme: dark; color: var(--ink); outline: none; transform-origin: var(--transform-origin); transition: transform 0.3s var(--ease-spring), opacity 0.15s; }
+.lt-menu[data-starting-style], .lt-menu[data-ending-style] { opacity: 0; transform: translateY(0.5rem) scale(0.97); }
+.lt-menu__item { display: flex; align-items: center; gap: 0.625rem; min-height: 2.5rem; padding: 0 0.75rem; border-radius: 0.5rem; font-weight: 600; cursor: default; outline: none; }
+.lt-menu__item[data-highlighted] { background: var(--fill-2); }
+.lt-menu__item[data-checked] { font-weight: 720; }
+.lt-menu__on { margin-left: auto; display: grid; color: var(--accent); }
+.lt-menu__rule { margin: 0.375rem 0.25rem; border-top: 0.0625rem solid var(--rule); }
+.lt-menu__item > .icon:first-child { color: var(--ink-2); }
+
+/* LEA: the line at the end of the strip opens upward into a sheet that stands on it; the area stays in
+   view and in use beside it. */
+.lt-lea {
+  position: absolute;
+  z-index: 30;
+  right: 0;
+  bottom: var(--lt-strip);
+  width: min(32rem, 100%);
+  height: min(56rem, calc(100% - var(--lt-strip) - 1rem));
+  display: flex;
+  background: var(--lt-floor);
+  color-scheme: dark;
+  color: var(--ink);
+  border-top-left-radius: 1rem;
+  clip-path: inset(100% 0 0 0 round 1rem 0 0 0);
+  visibility: hidden;
+  transition: clip-path 0.36s var(--ease-out), visibility 0s linear 0.36s;
+}
+.lt-lea--open { clip-path: inset(0 0 0 0 round 1rem 0 0 0); visibility: visible; transition: clip-path 0.46s var(--ease-out); }
+.lt-lea .lea__close { display: inline-grid; }
+.lt-lea .lea__head { padding: 1.125rem 1rem 0.5rem 1.5rem; }
+.lt-lea .lea__scroll { padding: 0.25rem 1.5rem 0.75rem; }
+.lt-lea .lea__composer { margin: 0 0.875rem 0.875rem; background: var(--fill); }
+
+/* An editor is a sheet down the right edge: it gets the window's whole height. */
+:root[data-form='laptop'] .dialog { top: 0; right: 0; bottom: 0; left: auto; height: 100dvh; max-height: none; max-width: calc(100vw - var(--lt-spine)); border-radius: 1rem 0 0 1rem; transform: none; transition: transform 0.4s var(--ease-out), opacity 0.2s; }
+:root[data-form='laptop'] .dialog[data-starting-style], :root[data-form='laptop'] .dialog[data-ending-style] { opacity: 0; transform: translateX(3rem); }
+:root[data-form='laptop'] .dialog__body { flex: 1 1 auto; }
+
+/* Changing area: the band's color shoots across the window from the spine, then opens to fill it. */
+:root[data-form='laptop']::view-transition-new(root) { animation: lt-extrude 0.6s var(--ease-out) both; }
+@keyframes lt-extrude {
+  0% { clip-path: inset(var(--lt-from-top, 0px) calc(100% - var(--lt-spine)) var(--lt-from-bottom, 0px) 0); }
+  42% { clip-path: inset(var(--lt-from-top, 0px) 0 var(--lt-from-bottom, 0px) 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+
+/* ------------------------------------------------------------------------------------------------- reel */
+
+/* The reel reaches down under the line, so a scene's figure can fly onto its station. */
+.lt-reel { position: relative; flex: none; height: calc(100% + var(--lt-strip)); margin-bottom: calc(-1 * var(--lt-strip)); min-width: 0; }
+.lt-reel::before { content: ''; position: absolute; inset: auto 0 0 0; height: var(--lt-strip); background: var(--lt-floor); }
+.lt-track {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  padding-bottom: var(--lt-strip);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-timeline: --lt-reel inline;
+}
+.lt-track::-webkit-scrollbar { display: none; }
+
+/* A scene: three bands, as tall as the window leaves. `--lt-ground` is the ground its head and ledger are
+   on, `--lt-ground-b` the other one (a companion column), `--lt-under` whichever a sticky thing sits on. */
+.lt-scene { position: relative; flex: 0 0 100%; min-width: 0; height: 100%; display: flex; flex-direction: column; scroll-snap-align: start; scroll-snap-stop: always; --lt-ground: var(--ground); --lt-ground-b: var(--ground-2); --lt-under: var(--lt-ground); }
+.lt-scene:nth-child(even) { --lt-ground: var(--ground-2); --lt-ground-b: var(--ground); }
+.lt-band { position: relative; min-width: 0; }
+.lt-scene__head { z-index: 3; flex: none; display: flex; align-items: flex-end; gap: 3rem; min-height: calc(var(--lt-display) + 4.5rem); padding: 1.5rem var(--lt-pad) 1.25rem; background: var(--lt-ground); }
+.lt-headline { flex: none; display: grid; gap: 0.5rem; min-width: 0; }
+.lt-fig { width: max-content; font-size: var(--lt-display); white-space: nowrap; transform-origin: 0 0; }
+.lt-caption { font-size: 1.125rem; font-weight: 560; color: var(--ink-2); white-space: nowrap; }
+.lt-scene__aside { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-end; justify-content: flex-end; gap: 2.25rem; }
+.lt-channel { z-index: 2; flex: none; display: grid; grid-template-columns: var(--lt-gutter) minmax(0, 1fr) var(--lt-values); align-items: center; row-gap: 0.5rem; padding: 1.25rem var(--lt-pad) 1rem; }
+.lt-channel--fill { flex: 1 1 0; min-height: 0; align-content: center; }
+.lt-ledger { z-index: 1; flex: 1 1 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent; padding: 0 var(--lt-pad) 1rem; background: var(--lt-ground); }
+.lt-ledger--hug { flex: none; overflow: visible; }
+/* Rows share the height the scene has to spare, up to a point; with more rows than fit, they scroll. */
+.lt-ledger--spread { display: flex; flex-direction: column; }
+.lt-ledger--spread > * { flex: none; }
+.lt-ledger--spread > .lt-row:not(.lt-row--head) { flex: 1 0 auto; max-height: 5.75rem; }
+/* A ledger with a companion column: its rows at the left, a second list beside them on the other ground.
+   Each scrolls by itself. */
+.lt-split { z-index: 1; flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--lt-aside); grid-template-rows: minmax(0, 1fr); background: var(--lt-ground); }
+.lt-split > .lt-ledger { padding-right: 2rem; }
+.lt-aside { --lt-under: var(--lt-ground-b); min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent; padding: 0 var(--lt-pad) 1rem 2rem; background: var(--lt-ground-b); }
+/* The title of a list in a ledger or its companion column; it stays put while the list scrolls. */
+.lt-heading { position: sticky; top: 0; z-index: 3; display: flex; align-items: baseline; gap: 0.625rem; min-height: 3rem; padding: 0.875rem 0 0.375rem; border-bottom: 0.125rem solid var(--ink); background: var(--lt-under); }
+.lt-heading > .title { font-size: 1.25rem; white-space: nowrap; }
+.lt-heading__end { margin-left: auto; align-self: center; display: flex; align-items: center; gap: 0.5rem; }
+* + .lt-heading { margin-top: 0.75rem; }
+/* The three columns every scene shares: what a row is, the line, its figures. */
+.lt-gutter { min-width: 0; padding-right: 1.25rem; }
+.lt-gutter--named { display: grid; align-content: center; gap: 0.1875rem; }
+.lt-gutter__title { font-size: 1.75rem; line-height: 1.1; }
+.lt-line { display: grid; min-width: 0; align-content: center; }
+.lt-values { display: grid; align-content: center; gap: 0.125rem; min-width: 0; padding-left: 1.5rem; }
+.lt-values__figure { font-weight: 740; font-stretch: 116%; font-size: 1.5rem; letter-spacing: -0.025em; line-height: 1.05; }
+.lt-values--facts { gap: 0.625rem; }
+.lt-values--facts .lt-fact__value > strong { font-size: 1.5rem; }
+.lt-values--facts > .tiny { white-space: normal; line-height: 1.3; }
+.lt-values--side { display: flex; align-items: flex-end; gap: 1.5rem; }
+
+/* The line's stations: every scene by name with its figure. The marker rides the line with the reel, and
+   the figure of the scene you're in is lifted out of its station to head the scene. */
+.lt-index { flex: 1 1 auto; min-width: 0; display: flex; align-items: stretch; }
+.lt-index__step { flex: none; display: grid; place-items: center; align-content: center; gap: 0.125rem; width: 3rem; color: var(--ink-2); transition: color 0.15s, transform 0.3s var(--ease-spring); }
+.lt-index__step:hover { color: var(--ink); }
+.lt-index__step:first-child:hover { transform: translateX(-0.125rem); }
+.lt-index__step:last-child:hover { transform: translateX(0.125rem); }
+.lt-index__step:disabled { opacity: 0.3; pointer-events: none; }
+.lt-index__rail { position: relative; flex: 1 1 auto; min-width: 0; max-width: calc(var(--n) * 16rem); display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); touch-action: none; }
+.lt-index__marker { position: absolute; top: 0; left: 0; width: calc(100% / var(--n)); height: 0.375rem; background: var(--chip); border-radius: 0 0 0.1875rem 0.1875rem; transform: translateX(calc(var(--at, 0) * 100%)); transition: transform 0.4s var(--ease-out); pointer-events: none; }
+.lt-station { order: var(--i); display: grid; align-content: center; gap: 0.0625rem; min-width: 0; padding: 0.375rem 1rem 0; text-align: left; color: var(--ink-2); cursor: pointer; transition: color 0.15s, background-color 0.15s; }
+.lt-station:hover { color: var(--ink); background: var(--fill); }
+.lt-station[aria-current='true'] { color: var(--ink); }
+.lt-station__name { font-size: 0.8125rem; font-weight: 600; font-stretch: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: font-stretch 0.35s var(--ease-spring), font-weight 0.2s; }
+.lt-station:hover > .lt-station__name { font-stretch: 104%; }
+.lt-station[aria-current='true'] > .lt-station__name { font-weight: 720; font-stretch: 104%; }
+.lt-station__fig { width: max-content; max-width: 100%; height: 1.4375rem; font-size: 1.1875rem; line-height: 1.4375rem; white-space: nowrap; overflow: hidden; }
+
+/* Travel. Each band of a scene slips against the others while the scene crosses the window, the figure
+   flies between its place and its station, and the station gives its figure up while its scene is open.
+   All of it follows the scroll itself, so it tracks two fingers exactly. */
+@keyframes lt-slip { 0%, 50%, 100% { transform: translateX(0); } 25%, 75% { transform: translateX(var(--slip)); } }
+@keyframes lt-handover {
+  0% { transform: translate(calc(var(--dx, 0px) - var(--lt-w, 100vw)), var(--dy, 0px)) scale(var(--s, 1)); opacity: 0; }
+  5% { opacity: 1; }
+  50% { transform: translate(0px, 0px) scale(1); opacity: 1; }
+  95% { opacity: 1; }
+  100% { transform: translate(calc(var(--dx, 0px) + var(--lt-w, 100vw)), var(--dy, 0px)) scale(var(--s, 1)); opacity: 0; }
+}
+@keyframes lt-station { 0%, 100% { opacity: 1; } 5%, 95% { opacity: 0; } }
+@keyframes lt-marker { from { transform: translateX(0); } to { transform: translateX(calc((var(--n) - 1) * 100%)); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lt-scene__head, .lt-ledger, .lt-split { animation: lt-slip cubic-bezier(0.45, 0, 0.55, 1) both; animation-timeline: view(inline); }
+    .lt-scene__head { --slip: calc(var(--lt-slip) * -1); }
+    .lt-ledger, .lt-split { --slip: var(--lt-slip); }
+    /* Inside a split the two columns move as one band. */
+    .lt-split > .lt-ledger { animation: none; }
+    .lt-fig { animation: lt-handover linear both; animation-timeline: var(--lt-tl); will-change: transform; }
+    .lt-station__fig { animation: lt-station linear both; animation-timeline: var(--lt-tl); }
+    .lt-index__marker { animation: lt-marker linear both; animation-timeline: --lt-reel; transition: none; }
+  }
+}
+
+/* -------------------------------------------------------------------------------------------------- kit */
+
+/* A row of a ledger, on the scene's three columns. */
+.lt-row { display: grid; grid-template-columns: var(--lt-gutter) minmax(0, 1fr) var(--lt-values); align-items: center; min-height: var(--lt-row); border-bottom: 0.0625rem solid var(--rule); font-size: 1rem; transition: background-color 0.15s, opacity 0.25s; }
+.lt-row:last-child { border-bottom-color: transparent; }
+/* The column titles stay put while the rows scroll under them. */
+.lt-row--head { position: sticky; top: 0; z-index: 3; min-height: 2.5rem; align-items: end; padding: 0.625rem 0 0.3125rem; border-bottom: 0.125rem solid var(--ink); background: var(--lt-under); font-size: 0.8125rem; }
+.lt-row--hot { background: var(--fill); }
+.lt-row--on { background: var(--accent-soft); }
+.lt-row--dim { opacity: 0.42; }
+.lt-row__name { display: flex; align-items: center; gap: 0.5625rem; align-self: stretch; min-width: 0; text-align: left; transition: padding 0.3s var(--ease-spring); }
+.lt-row--hot > .lt-row__name, .lt-row--on > .lt-row__name { padding-left: 0.5rem; }
+.lt-row__text { display: grid; min-width: 0; }
+.lt-row__title { font-weight: 620; font-stretch: 100%; transition: font-stretch 0.35s var(--ease-spring); }
+button.lt-row__name:hover .lt-row__title { font-stretch: 112%; }
+.lt-row--on .lt-row__title { font-weight: 720; }
+.lt-row__line { min-width: 0; }
+.lt-row__values { display: grid; justify-items: end; text-align: right; white-space: nowrap; transition: padding 0.3s var(--ease-spring); }
+.lt-row--hot > .lt-row__values, .lt-row--on > .lt-row__values { padding-right: 0.5rem; }
+.lt-row__values strong { font-weight: 720; font-stretch: 110%; font-size: 1.0625rem; }
+.lt-row--head > .lt-row__values { display: flex; justify-content: flex-end; gap: 1rem; }
+
+/* A ledger in two columns, each on its own three columns. */
+.lt-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3.5rem; align-items: start; align-content: start; }
+.lt-two--wide { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+.lt-two__col { min-width: 0; --lt-gutter: 17.5rem; --lt-values: 9.5rem; }
+.lt-two .lt-row:not(.lt-row--head) { min-height: 2.875rem; }
+/* A second line of a row's figures that says more than fits on one line. */
+.lt-wrap { max-width: 100%; white-space: normal; text-align: right; line-height: 1.3; }
+
+/* A table as a ledger: it scrolls inside itself, with its header and first column held. */
+.lt-ledger.lt-table { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; --solid: var(--lt-under); }
+.lt-table__wrap { flex: 1 1 0; min-height: 0; display: flex; }
+.lt-table__wrap--rows { cursor: pointer; }
+.lt-table .pl-yr { font-weight: 640; font-variant-numeric: tabular-nums; }
+.lt-table__wrap--rows .grid__row:hover > .grid__cell, .lt-table__wrap--rows .grid__row:hover > .grid__label, .lt-table .grid__row:has(.lt-pl-period):hover > * { background-color: var(--solid); background-image: linear-gradient(var(--fill), var(--fill)); }
+.lt-table .grid__row:has(.pl-yr--at) > .grid__cell, .lt-table .grid__row:has(.pl-yr--at) > .grid__label { background-color: var(--solid); background-image: linear-gradient(var(--accent-soft), var(--accent-soft)); font-weight: 700; }
+.lt-table .grid__row:has(.pl-yr--at) > .grid__label { box-shadow: inset 0.25rem 0 0 var(--accent); padding-left: 0.75rem; }
+
+/* A column named after something of the user's own (an account, a source) is cut, not run into the next. */
+.lt-table .grid__headlabel, .lt-table .grid__headsub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* A group of rows under its own name, a sum, and the one button of an empty ledger. */
+.lt-sect__head { min-height: 2.5rem; margin-top: 0.5rem; border-bottom: 0.125rem solid var(--ink-3); }
+.lt-sect__head .lt-row__title { font-weight: 720; font-stretch: 112%; }
+.lt-total { border-top: 0.125rem solid var(--ink); font-weight: 720; }
+.lt-none { display: grid; place-items: center start; padding: 1.25rem 0; }
+
+/* A label over a value. */
+.lt-fact { display: grid; gap: 0.125rem; min-width: 0; }
+.lt-fact__value { white-space: nowrap; color: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
+.lt-fact__value > strong { color: var(--ink); font-weight: 720; font-stretch: 112%; font-size: 1.3125rem; }
+.lt-fact__value.warn, .lt-fact__value.warn > strong { color: var(--warn); }
+.lt-fact__value.pos, .lt-fact__value.pos > strong { color: var(--pos); }
+.lt-fact__value.neg, .lt-fact__value.neg > strong { color: var(--neg); }
+.lt-facts { margin: 0; display: flex; align-items: flex-end; gap: 2.25rem; min-width: 0; }
+
+/* A small set of choices; the thumb slides to the one that's on. */
+.lt-tabs { display: inline-flex; padding: 0.1875rem; gap: 0.125rem; border-radius: var(--r-ctl); background: var(--fill); }
+.lt-tabs__item { position: relative; padding: 0.375rem 0.875rem; border-radius: 0.4375rem; font-weight: 620; font-size: 0.875rem; color: var(--ink-2); white-space: nowrap; }
+.lt-tabs__item[aria-pressed='true'] { color: var(--on-accent); }
+.lt-tabs__thumb { position: absolute; inset: 0; border-radius: inherit; background: var(--accent); }
+.lt-tabs__text { position: relative; }
+
+/* The tape: amounts laid end to end along one line, to scale. */
+.lt-tape { position: relative; height: var(--tape-h, 2.5rem); min-width: 0; }
+.lt-tape--hero { --tape-h: var(--lt-tape-hero); }
+.lt-tape--line { --tape-h: var(--lt-tape-line); }
+.lt-tape--row { --tape-h: var(--lt-tape-row); }
+.lt-tape__bed { position: absolute; inset: 0; border-radius: var(--r-block); background: var(--fill); }
+.lt-tape__run { position: absolute; inset: 0; clip-path: inset(-1rem 0 -1rem 0); transition: clip-path 1.15s var(--ease-out); }
+.lt-scene:not(.lt-scene--seen) .lt-tape__run { clip-path: inset(-1rem 100% -1rem 0); transition: none; }
+.lt-piece { position: absolute; top: 0; bottom: 0; min-width: 0; overflow: hidden; background: var(--c); box-shadow: inset 0.0625rem 0 0 oklch(0.16 0.04 var(--hue) / 0.3); transition: left 0.55s var(--ease-out), width 0.55s var(--ease-out), opacity 0.2s, filter 0.15s; }
+.lt-piece:first-child { border-radius: var(--r-block) 0 0 var(--r-block); box-shadow: none; }
+.lt-piece--press { cursor: pointer; }
+.lt-piece--hot { filter: brightness(1.16) saturate(1.15); z-index: 1; }
+.lt-piece--dim { opacity: 0.42; }
+.lt-piece--fine { box-shadow: none; }
+/* A stretch begins (a month in a year). */
+.lt-piece--first { box-shadow: inset 0.125rem 0 0 var(--stage); }
+/* The plan, or a budget: an outline. A forecast: hatching in its own color. */
+.lt-piece--line { background: none; box-shadow: inset 0 0 0 0.09375rem var(--c); }
+.lt-piece--line:first-child { box-shadow: inset 0 0 0 0.09375rem var(--c); }
+.lt-piece--line + .lt-piece--line { box-shadow: inset 0 0.09375rem 0 var(--c), inset 0 -0.09375rem 0 var(--c), inset -0.09375rem 0 0 var(--c); }
+.lt-piece--line > .lt-piece__label { color: var(--ink); }
+.lt-piece--hatch { --hatch: var(--c); background-color: transparent; box-shadow: inset 0 0 0 0.09375rem color-mix(in oklch, var(--c) 60%, transparent); }
+.lt-piece__label { position: absolute; left: 0.625rem; right: 0.375rem; top: 50%; transform: translateY(-50%); display: flex; gap: 0.5rem; overflow: hidden; white-space: nowrap; font-size: 0.8125rem; font-weight: 660; font-stretch: 92%; color: oklch(0.19 0.045 var(--hue)); pointer-events: none; }
+.lt-piece__label > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lt-piece__label > .num { flex: none; opacity: 0.72; }
+/* What hasn't happened: hatching, which moves while the pointer rests on it. Past the mark it is red. */
+.lt-hatch { background-image: repeating-linear-gradient(-45deg, var(--hatch, var(--ink-2)) 0 0.125rem, transparent 0.125rem 0.5rem); background-size: 0.7071rem 0.7071rem; }
+.lt-hatch:hover, .lt-hatch--live { animation: lt-march 0.9s linear infinite; }
+@keyframes lt-march { to { background-position: 0.7071rem 0; } }
+.lt-tape__ahead { position: absolute; top: 0; bottom: 0; box-shadow: inset 0 0 0 0.09375rem var(--ink-3); opacity: 0; transition: left 0.55s var(--ease-out), width 0.55s var(--ease-out), opacity 0.6s var(--ease-out) 0.7s; }
+.lt-tape__ahead--over { --hatch: var(--flare); box-shadow: inset 0 0 0 0.09375rem color-mix(in oklch, var(--flare) 70%, transparent); }
+.lt-scene--seen .lt-tape__ahead, .lt-tape--bare .lt-tape__ahead { opacity: 1; }
+.lt-tape--bare > .lt-tape__run { clip-path: inset(-1rem 0 -1rem 0) !important; }
+.lt-tape--live > .lt-tape__ahead { transition: none; }
+.lt-tape__over { position: absolute; top: -0.3125rem; height: 0.3125rem; background: var(--flare); transition: left 0.55s var(--ease-out), width 0.55s var(--ease-out); }
+/* Words set on a stretch of the tape. */
+.lt-callout { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; pointer-events: none; z-index: 3; }
+.lt-callout > .figure { padding: 0.1875rem 0.625rem; border-radius: 0.375rem; background: var(--stage); font-size: 1.25rem; white-space: nowrap; }
+.lt-callout.neg > .figure { color: var(--neg); }
+/* The mark across the line: the budget, or the plan. */
+.lt-tape__limit { position: absolute; top: -0.4375rem; bottom: -0.4375rem; width: 0; margin-left: -0.0625rem; border-left: 0.125rem solid var(--ink); z-index: 2; pointer-events: none; transition: left 0.55s var(--ease-out); }
+.lt-tape__due { position: absolute; bottom: -0.3125rem; width: 0; height: 0.5rem; margin-left: -0.0625rem; border-left: 0.125rem dotted var(--ink-2); z-index: 2; pointer-events: none; transition: left 0.55s var(--ease-out); }
+
+/* A level against its plan: solid from zero to where it is, hatching on to where it's headed. Red below zero. */
+.lt-level__solid { position: absolute; top: 0; bottom: 0; background: var(--accent); transition: left 0.55s var(--ease-out), width 0.55s var(--ease-out); }
+.lt-level__ahead { position: absolute; top: 0; bottom: 0; --hatch: var(--accent); box-shadow: inset 0 0 0 0.09375rem color-mix(in oklch, var(--accent) 60%, transparent); opacity: 0; transition: left 0.55s var(--ease-out), width 0.55s var(--ease-out), opacity 0.6s var(--ease-out) 0.7s; }
+.lt-scene--seen .lt-level__ahead { opacity: 1; }
+.lt-level__solid.lt-level--under { background: var(--flare); }
+.lt-level__ahead.lt-level--under { --hatch: var(--flare); box-shadow: inset 0 0 0 0.09375rem color-mix(in oklch, var(--flare) 70%, transparent); }
+.lt-level__zero { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 0; border-left: 0.09375rem solid var(--ink-2); pointer-events: none; }
+
+/* Stretches of a tape by name (the days of a month, the months of a year). */
+.lt-spans { position: relative; height: 1.625rem; font-size: 0.75rem; font-stretch: 90%; font-weight: 600; color: var(--ink-2); }
+.lt-span { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; min-width: 0; padding: 0; border-left: 0.0625rem solid var(--ink-3); overflow: hidden; white-space: nowrap; transition: left 0.55s var(--ease-out), width 0.55s var(--ease-out), color 0.15s; }
+.lt-span > span { padding: 0.0625rem 0.375rem; border-radius: 0.25rem; transition: background-color 0.15s, font-stretch 0.3s var(--ease-spring); }
+.lt-span--ahead { border-left-style: dotted; color: var(--ink-3); }
+.lt-span--edge { overflow: visible; justify-items: end; z-index: 1; }
+.lt-span--edge > span { margin-right: -0.0625rem; border-radius: 0.25rem 0.25rem 0 0.25rem; }
+button.lt-span { cursor: pointer; }
+button.lt-span:hover > span, .lt-span--read > span { background: var(--fill-2); color: var(--ink); font-stretch: 104%; }
+.lt-span--on > span, button.lt-span--on:hover > span { background: var(--chip); color: var(--on-chip); font-weight: 720; }
+
+/* A ruler along the tape: ticks at amounts, a few of them named. */
+.lt-ruler { position: relative; height: 1.5rem; font-size: 0.75rem; font-stretch: 88%; font-weight: 560; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.lt-tick { position: absolute; top: 0; bottom: 0; width: 0; border-left: 0.0625rem solid var(--ink-3); transition: left 0.55s var(--ease-out); }
+.lt-ruler--above > .lt-tick { top: auto; height: 0.3125rem; }
+.lt-ruler--below > .lt-tick { bottom: auto; height: 0.3125rem; }
+.lt-tick > span { position: absolute; left: 0; transform: translateX(-50%); padding: 0 0.25rem; border-radius: 0.25rem; white-space: nowrap; }
+.lt-ruler--above > .lt-tick > span { bottom: 0.4375rem; }
+.lt-ruler--below > .lt-tick > span { top: 0.4375rem; }
+.lt-tick--ahead { border-left-style: dotted; }
+.lt-tick--ahead > span { color: var(--ink-3); }
+.lt-tick--on { border-left: 0.125rem solid var(--chip); z-index: 1; }
+.lt-tick--on > span { background: var(--chip); color: var(--on-chip); font-weight: 720; }
+.lt-tick--read { border-left-color: var(--ink); z-index: 2; }
+.lt-tick--read > span { background: var(--fill-2); color: var(--ink); }
+.lt-ruler--axis { height: 1.25rem; color: var(--ink-3); }
+.lt-ruler--axis > .lt-tick { height: 0.25rem; bottom: auto; }
+.lt-ruler--axis > .lt-tick > span { top: 0.3125rem; }
+
+/* What the pointer is on: a tag that follows it. */
+.lt-readout { position: fixed; top: 0; left: 0; z-index: 60; display: grid; gap: 0.125rem; max-width: 30rem; padding: 0.5625rem 0.875rem; border-radius: 0.5rem; background: oklch(0.95 0.045 var(--hue)); color: oklch(0.21 0.055 var(--hue)); font-size: 0.875rem; white-space: nowrap; pointer-events: none; visibility: hidden; transition: transform 0.12s var(--ease-out); }
+.lt-readout--on { visibility: visible; }
+.lt-readout__line { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.lt-readout__line > strong { font-weight: 720; }
+.lt-readout__line > .num:last-child { margin-left: auto; padding-left: 0.75rem; }
+.lt-swatch { width: 0.6875rem; height: 0.6875rem; border-radius: 0.1875rem; flex: none; background: var(--c); }
+.lt-readout .tiny { opacity: 0.74; }
+
+/* A word for a swatch. */
+.lt-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.125rem; font-size: 0.8125rem; color: var(--ink-2); }
+.lt-legend > span { display: inline-flex; align-items: center; gap: 0.4375rem; white-space: nowrap; }
+.lt-legend__solid { width: 0.6875rem; height: 0.6875rem; border-radius: 0.1875rem; background: var(--c, var(--accent)); }
+.lt-legend__hatch { width: 1.375rem; height: 0.6875rem; --hatch: var(--c, var(--ink-2)); box-shadow: inset 0 0 0 0.09375rem var(--c, var(--ink-3)); animation: none; }
+.lt-legend__line { width: 1.25rem; height: 0; border-top: 0.125rem solid var(--c, var(--ink)); }
+.lt-legend__mark { width: 0.25rem; height: 0.9375rem; background: var(--c, var(--pos)); }
+
+/* Reduced motion: nothing travels, runs out or marches; every scene is complete the moment it's shown. */
+@media (prefers-reduced-motion: reduce) {
+  .lt-hatch { animation: none !important; }
+  .lt-tape__run, .lt-tape__ahead, .lt-level__ahead, .lt-piece, .lt-lea, .lt-area__flag { transition: none !important; }
+}

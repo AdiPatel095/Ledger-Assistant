@@ -1,0 +1,32 @@
+/* The laptop Life events: the events along the years, what they add to the budget, what the homes are worth. */
+
+/* Events are named and described at length: the names get the room, in the channel and the ledger alike. */
+.lt-ev { --lt-gutter: 22rem; --lt-values: 17rem; }
+/* An event's row says a good deal: its lines wrap rather than run off the row. */
+.lt-ev .lt-row__sub { white-space: normal; line-height: 1.3; }
+.lt-ev-more { max-width: 100%; white-space: normal; text-align: right; line-height: 1.3; }
+.lt-ev .lt-row { padding: 0.375rem 0; }
+.lt-ev .lt-row--head { padding: 0.5rem 0 0.25rem; }
+.lt-ev-ch .lt-yrs__plot { cursor: crosshair; }
+.lt-ev-next { white-space: normal; color: var(--ink); font-weight: 640; line-height: 1.3; }
+
+/* An event on the years, as a row: a purchase from the month it's bought (an outline while it's kept, its
+   loan hatched over it until it's paid off or sold), a one-off amount at its year, running costs under them. */
+.lt-ev-span { position: relative; height: 2rem; }
+.lt-ev-span__kept, .lt-ev-span__loan, .lt-ev-span__day { top: 0.1875rem; bottom: 0.6875rem; }
+.lt-ev-span__cost { top: auto; bottom: 0.125rem; height: 0.3125rem; opacity: 0.85; }
+.lt-ev-span__cost + .lt-ev-span__cost { bottom: -0.3125rem; }
+.lt-ev-span__at { position: absolute; top: -0.25rem; bottom: -0.25rem; background: var(--fill-2); pointer-events: none; }
+.lt-ev-row--tried .lt-row__title { color: var(--accent); }
+/* The first and last year, at the two ends of the line the rows share. */
+.lt-ev-axis { display: flex; justify-content: space-between; font-size: 0.6875rem; font-stretch: 88%; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* The kinds of event there are to add, when none stands on the years yet. */
+.lt-ev-add { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; padding: 1.5rem 0; }
+.lt-ev-add__kind { display: inline-flex; align-items: center; gap: 0.4375rem; height: 2.75rem; padding: 0 1.125rem 0 0.875rem; border-radius: var(--r-ctl); background: var(--fill); font-size: 0.9375rem; font-weight: 640; white-space: nowrap; transition: background-color 0.15s, transform 0.3s var(--ease-spring), font-stretch 0.3s var(--ease-spring); }
+.lt-ev-add__kind:hover { background: var(--fill-2); font-stretch: 108%; transform: translateY(-0.125rem) rotate(-1.5deg); }
+.lt-ev-add__kind:active { transform: scale(0.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-ev-add__kind { transition: none; }
+}

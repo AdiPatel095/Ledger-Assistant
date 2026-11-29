@@ -1,0 +1,416 @@
+{
+  "records": [
+    {
+      "type": "settings",
+      "id": "settings",
+      "data": {
+        "id": "settings",
+        "federalTaxPct": 17,
+        "stateTaxPct": 4,
+        "ficaPct": 7.65,
+        "inflationPct": 2.5,
+        "cashReserveTarget": 15000,
+        "projectionEndYear": 2060,
+        "retirementSpendMonthly": 4500,
+        "safeWithdrawalPct": 4,
+        "activeScenarioId": "baseline",
+        "debtStrategy": "avalanche",
+        "extraDebtPayment": 0
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "income",
+      "id": "me_salary",
+      "data": {
+        "id": "me_salary",
+        "name": "My salary",
+        "annual": 90000,
+        "growthPct": 3,
+        "bonus": 5000,
+        "startYear": 2026,
+        "endYear": 2060,
+        "enabled": true,
+        "overrides": {
+          "2028": 100000
+        }
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "income",
+      "id": "partner_salary",
+      "data": {
+        "id": "partner_salary",
+        "name": "Partner salary",
+        "annual": 0,
+        "growthPct": 3,
+        "bonus": 0,
+        "startYear": 2026,
+        "endYear": 2060,
+        "enabled": false
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "category",
+      "id": "housing",
+      "data": {
+        "id": "housing",
+        "name": "Housing",
+        "symbol": "house",
+        "color": 0,
+        "monthlyBudget": 2000,
+        "growthPct": 3,
+        "archived": false,
+        "sortOrder": 0,
+        "overrides": {
+          "2030": 2500
+        }
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "category",
+      "id": "food",
+      "data": {
+        "id": "food",
+        "name": "Food",
+        "symbol": "cart",
+        "color": 1,
+        "monthlyBudget": 800,
+        "growthPct": 3,
+        "archived": false,
+        "sortOrder": 1
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "category",
+      "id": "transport",
+      "data": {
+        "id": "transport",
+        "name": "Transportation",
+        "symbol": "car",
+        "color": 2,
+        "monthlyBudget": 400,
+        "growthPct": 3,
+        "archived": false,
+        "sortOrder": 2
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "category",
+      "id": "utilities",
+      "data": {
+        "id": "utilities",
+        "name": "Utilities",
+        "symbol": "bolt",
+        "color": 3,
+        "monthlyBudget": 300,
+        "growthPct": 3,
+        "archived": false,
+        "sortOrder": 3
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "category",
+      "id": "healthcare",
+      "data": {
+        "id": "healthcare",
+        "name": "Healthcare",
+        "symbol": "heart",
+        "color": 4,
+        "monthlyBudget": 250,
+        "growthPct": 3,
+        "archived": false,
+        "sortOrder": 4
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "category",
+      "id": "travel",
+      "data": {
+        "id": "travel",
+        "name": "Travel",
+        "symbol": "airplane",
+        "color": 5,
+        "monthlyBudget": 400,
+        "growthPct": 3,
+        "archived": false,
+        "sortOrder": 5
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "category",
+      "id": "entertainment",
+      "data": {
+        "id": "entertainment",
+        "name": "Entertainment",
+        "symbol": "popcorn",
+        "color": 6,
+        "monthlyBudget": 200,
+        "growthPct": 3,
+        "archived": false,
+        "sortOrder": 6
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "category",
+      "id": "shopping",
+      "data": {
+        "id": "shopping",
+        "name": "Shopping",
+        "symbol": "bag",
+        "color": 7,
+        "monthlyBudget": 300,
+        "growthPct": 3,
+        "archived": false,
+        "sortOrder": 7
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "category",
+      "id": "insurance",
+      "data": {
+        "id": "insurance",
+        "name": "Insurance",
+        "symbol": "shield",
+        "color": 8,
+        "monthlyBudget": 150,
+        "growthPct": 3,
+        "archived": false,
+        "sortOrder": 8
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "category",
+      "id": "other",
+      "data": {
+        "id": "other",
+        "name": "Other",
+        "symbol": "ellipsis.circle",
+        "color": 9,
+        "monthlyBudget": 500,
+        "growthPct": 3,
+        "archived": false,
+        "sortOrder": 9
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "account",
+      "id": "cash",
+      "data": {
+        "id": "cash",
+        "name": "Savings",
+        "kind": "savings",
+        "balance": 10000,
+        "returnPct": 3,
+        "annualContribution": 0,
+        "contributionGrowthPct": 0,
+        "archived": false,
+        "sortOrder": 10
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "account",
+      "id": "taxable",
+      "data": {
+        "id": "taxable",
+        "name": "Taxable investments",
+        "kind": "brokerage",
+        "balance": 25000,
+        "returnPct": 6,
+        "annualContribution": 6000,
+        "contributionGrowthPct": 3,
+        "archived": false,
+        "sortOrder": 11
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "account",
+      "id": "retirement",
+      "data": {
+        "id": "retirement",
+        "name": "401k / retirement",
+        "kind": "retirement",
+        "balance": 40000,
+        "returnPct": 6,
+        "annualContribution": 9000,
+        "contributionGrowthPct": 3,
+        "archived": false,
+        "sortOrder": 12,
+        "contributionOverrides": {
+          "2030": 12000
+        }
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "account",
+      "id": "hsa",
+      "data": {
+        "id": "hsa",
+        "name": "HSA",
+        "kind": "hsa",
+        "balance": 3000,
+        "returnPct": 5,
+        "annualContribution": 3000,
+        "contributionGrowthPct": 3,
+        "archived": false,
+        "sortOrder": 13
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "account",
+      "id": "home_equity",
+      "data": {
+        "id": "home_equity",
+        "name": "Home equity",
+        "kind": "property",
+        "balance": 0,
+        "returnPct": 3,
+        "annualContribution": 0,
+        "contributionGrowthPct": 0,
+        "archived": true,
+        "sortOrder": 14
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "scenario",
+      "id": "baseline",
+      "data": {
+        "id": "baseline",
+        "name": "Baseline",
+        "incomePct": 0,
+        "spendPct": 0,
+        "returnPct": 6,
+        "notes": "Current base assumptions.",
+        "sortOrder": 0
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "scenario",
+      "id": "conservative",
+      "data": {
+        "id": "conservative",
+        "name": "Conservative",
+        "incomePct": -5,
+        "spendPct": 8,
+        "returnPct": 4,
+        "notes": "Lower income, higher spend, lower returns.",
+        "sortOrder": 1
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "scenario",
+      "id": "stretch",
+      "data": {
+        "id": "stretch",
+        "name": "Stretch",
+        "incomePct": 8,
+        "spendPct": -5,
+        "notes": "Upside income and tighter spending.",
+        "sortOrder": 2
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "debt",
+      "id": "car_loan",
+      "data": {
+        "id": "car_loan",
+        "name": "Car loan",
+        "kind": "other",
+        "balance": 12000,
+        "aprPct": 6.5,
+        "minPayment": 350,
+        "archived": false
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "lifeEvent",
+      "id": "wedding",
+      "data": {
+        "id": "wedding",
+        "name": "Wedding",
+        "symbol": "sparkles",
+        "year": 2029,
+        "amount": 20000,
+        "kind": "expense",
+        "years": 1
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "lifeEvent",
+      "id": "inheritance",
+      "data": {
+        "id": "inheritance",
+        "name": "Windfall",
+        "symbol": "sparkles",
+        "year": 2035,
+        "amount": 10000,
+        "kind": "income",
+        "years": 1
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    },
+    {
+      "type": "goal",
+      "id": "trip",
+      "data": {
+        "id": "trip",
+        "name": "Trip fund",
+        "symbol": "star",
+        "color": 0,
+        "kind": "goal",
+        "target": 5000,
+        "saved": 1000,
+        "targetDate": "2027-06-01",
+        "archived": false
+      },
+      "updatedAt": 1762300000000,
+      "deleted": false
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  // The core tests, compiled for Node's built-in test runner (`node --test`); no test libraries.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "../target/web/test",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": []
+  },
+  "include": ["tests", "src/core", "src/lib/node.d.ts"]
+}

@@ -1,0 +1,20 @@
+[package]
+name = "ledger-assistant"
+version = "1.0.0"
+edition = "2024"
+description = "Ledger: the budget, the plan and LEA. A std-only Rust server with the web app built in."
+license = "MIT"
+publish = false
+default-run = "ledger"
+
+[[bin]]
+name = "ledger"
+path = "src/main.rs"
+
+[dependencies]
+# The one crate: SQLite, built in (bundled), so the existing ledger.db and investments.sqlite open as they are.
+rusqlite = { version = "0.37", features = ["bundled"] }
+
+[profile.release]
+opt-level = 3
+debug = false

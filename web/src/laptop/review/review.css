@@ -1,0 +1,108 @@
+/* The laptop To review: the queue as a hatched tape over the solid tape of what's filed, and one merchant's
+   charges one by one. What belongs to it: a piece that's filed drops from the one tape to the other (or off
+   it), and the line closes up. */
+
+.lt-rv { --lt-gutter: 14rem; --lt-values: 17rem; --rv-h1: 6rem; --rv-h2: 2.75rem; --rv-gap: 0.875rem; }
+.lt-rv-acts { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.lt-rv-note { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lt-rv-none { padding-top: 1rem; }
+.lt-rv-more { padding: 0.875rem 0; }
+
+/* ----------------------------------------------------------------------------------------- the two tapes */
+
+/* What's waiting over what's filed: the same two rows in the names, the tapes and the figures. */
+.lt-rv-stack { display: grid; grid-template-rows: var(--rv-h1) var(--rv-h2); row-gap: var(--rv-gap); align-items: center; align-self: stretch; }
+.lt-rv-title { font-size: 1.125rem; line-height: 1.1; }
+.lt-rv-sum { display: grid; gap: 0.0625rem; min-width: 0; }
+.lt-rv-sum--side { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.lt-rv-last { align-self: start; padding-right: 1rem; }
+.lt-rv-legend { align-self: start; padding-left: 1.25rem; }
+
+/* A suggestion is hatched: its name is set on the stage's own color so it reads over the hatching. */
+.lt-rv-waiting .lt-piece__label, .lt-rv-charges .lt-piece__label { left: 0.375rem; right: auto; max-width: calc(100% - 0.75rem); padding: 0.0625rem 0.4375rem; border-radius: 0.3125rem; background: var(--stage); color: var(--ink); }
+.lt-rv-waiting { cursor: grab; touch-action: none; user-select: none; }
+.lt-rv-holding .lt-rv-waiting { cursor: grabbing; }
+/* The piece the keys are on: outlined, its hatching on the move, and marked under the tape. */
+.lt-rv-waiting .lt-piece--hot, .lt-rv-charges .lt-piece--hot { box-shadow: inset 0 0 0 0.125rem var(--ink); animation: lt-march 0.9s linear infinite; }
+.lt-rv-caret { position: absolute; top: calc(100% + 0.1875rem); height: 0.25rem; min-width: 0.25rem; border-radius: 0.125rem; background: var(--chip); pointer-events: none; transition: left 0.32s var(--ease-out), width 0.32s var(--ease-out); }
+/* A piece taken by hand: it follows the pointer down, and turns solid once it's far enough to file. */
+.lt-rv-held { position: absolute; top: 0; height: 100%; z-index: 6; min-width: 0.25rem; background-color: var(--stage); box-shadow: inset 0 0 0 0.125rem var(--c); pointer-events: none; transition: background-color 0.15s; }
+.lt-rv-held--far { background-color: var(--c); background-image: none; }
+
+/* Clearing the line: a piece leaves the queue for what's filed, hatched on the way out and solid when it
+   lands; an undo sends it back up the same way. */
+.lt-rv-fly { position: absolute; z-index: 5; left: var(--x0); top: var(--y0); width: var(--w); min-width: 0.125rem; height: var(--rv-h1); background: var(--stage); box-shadow: inset 0 0 0 0.09375rem var(--c); pointer-events: none; animation: lt-rv-fly-x 0.54s var(--ease-out) var(--d) both, lt-rv-fly-y 0.54s cubic-bezier(0.5, 0, 0.85, 0.5) var(--d) both; }
+.lt-rv-fly::before, .lt-rv-fly::after { content: ''; position: absolute; inset: 0; }
+.lt-rv-fly::before { background-image: repeating-linear-gradient(-45deg, var(--c) 0 0.125rem, transparent 0.125rem 0.5rem); animation: lt-rv-out 0.54s linear var(--d) both; }
+.lt-rv-fly::after { background: var(--c); animation: lt-rv-in 0.54s linear var(--d) both; }
+.lt-rv-fly--up { top: calc(var(--rv-h1) + var(--rv-gap)); height: var(--rv-h2); animation: lt-rv-fly-x 0.5s var(--ease-out) var(--d) both, lt-rv-rise 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) var(--d) both; }
+.lt-rv-fly--up::before { animation-name: lt-rv-in; }
+.lt-rv-fly--up::after { animation-name: lt-rv-out; }
+@keyframes lt-rv-fly-x { to { left: var(--x1); } }
+@keyframes lt-rv-fly-y { to { top: calc(var(--rv-h1) + var(--rv-gap)); height: var(--rv-h2); } }
+@keyframes lt-rv-rise { to { top: 0; height: var(--rv-h1); } }
+@keyframes lt-rv-out { from { opacity: 1; } 60%, to { opacity: 0; } }
+@keyframes lt-rv-in { from, 40% { opacity: 0; } to { opacity: 1; } }
+
+/* One by one: a charge that's filed falls off the merchant's tape. */
+.lt-rv-fall { position: absolute; top: 0; height: 100%; z-index: 5; min-width: 0.125rem; background-color: var(--stage); box-shadow: inset 0 0 0 0.09375rem var(--c); transform-origin: 15% 0; pointer-events: none; animation: lt-rv-fall 0.55s cubic-bezier(0.5, 0, 0.85, 0.5) both; }
+@keyframes lt-rv-fall { to { transform: translateY(8rem) rotate(5deg); opacity: 0; } }
+.lt-rv-one .lt-gutter__title { min-width: 0; font-size: 1.25rem; line-height: 1.15; }
+.lt-rv-one__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.lt-rv-steps { display: flex; gap: 0.25rem; margin-top: 0.5rem; }
+.lt-rv-step { display: inline-flex; align-items: center; gap: 0.1875rem; height: 1.625rem; padding: 0 0.375rem; border-radius: 0.4375rem; background: var(--fill); color: var(--ink-2); font-size: 0.75rem; font-weight: 640; transition: background-color 0.15s, color 0.15s, transform 0.3s var(--ease-spring); }
+.lt-rv-step:hover { background: var(--fill-2); color: var(--ink); }
+.lt-rv-step:active { transform: scale(0.94); }
+.lt-rv-step:disabled { opacity: 0.35; pointer-events: none; }
+
+/* ------------------------------------------------------------------------------------------- the table */
+
+/* The queue, and beside it the merchant the keys are on. Each keeps its titles and scrolls under them. */
+.lt-rv-ledger { display: grid; grid-template-columns: minmax(0, 1fr) 27rem; column-gap: 2.5rem; overflow: hidden; padding-bottom: 0; }
+.lt-rv-ledger--done { grid-template-columns: minmax(0, 1fr); }
+.lt-rv-col, .lt-rv-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.lt-rv-scroll, .lt-rv-side__list { position: relative; flex: 1 1 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent; padding-bottom: 0.75rem; }
+
+.lt-rv-row { position: relative; display: grid; grid-template-columns: var(--rv-who, 14rem) minmax(4rem, 1fr) 14rem 9rem 6.75rem 11.75rem; column-gap: 1.125rem; align-items: center; min-height: 3.5rem; padding: 0 0.5rem 0 0.875rem; border-bottom: 0.0625rem solid var(--rule); background-color: var(--lt-under); user-select: none; }
+.lt-rv-row--head { flex: none; min-height: 2.25rem; align-items: end; padding-bottom: 0.3125rem; border-bottom: 0.125rem solid var(--ink); user-select: auto; }
+.lt-rv-row--filed { grid-template-columns: 16rem minmax(6rem, 1fr) 22rem 8rem; }
+/* A charge is named by the bank's own description, which is longer than a merchant's name. */
+.lt-rv-col--one { --rv-who: 22rem; }
+.lt-rv-row--hot { background-image: linear-gradient(var(--fill), var(--fill)); }
+.lt-rv-row--on { background-image: linear-gradient(var(--accent-soft), var(--accent-soft)); }
+.lt-rv-row--on .lt-row__title { font-weight: 720; }
+.lt-rv-cursor { position: absolute; left: 0; top: 0.375rem; bottom: 0.375rem; width: 0.25rem; border-radius: 0.125rem; background: var(--accent); }
+.lt-rv-row__who { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
+.lt-rv-swatch { flex: none; width: 0.875rem; height: 0.875rem; border-radius: 0.1875rem; --hatch: var(--c, var(--ink-3)); box-shadow: inset 0 0 0 0.09375rem var(--c, var(--ink-3)); animation: none !important; }
+.lt-rv-swatch--solid { background: var(--c, var(--ink-3)); box-shadow: none; }
+.lt-rv-row__tape { min-width: 0; }
+.lt-rv-row__total { text-align: right; font-weight: 660; white-space: nowrap; }
+.lt-rv-row__act { display: flex; align-items: center; justify-content: flex-end; gap: 0.375rem; min-width: 0; }
+.lt-rv-row__act > .iconbtn:disabled { opacity: 0.35; pointer-events: none; }
+.lt-rv-edit { display: inline-flex; gap: 0.25rem; width: auto; min-width: 2rem; padding: 0 0.375rem; }
+.lt-rv-edit:hover { transform: none; }
+
+/* The category a row would be filed under: a quiet choice until it's wanted. */
+.lt-rv-cat { position: relative; display: flex; align-items: center; min-width: 0; }
+.lt-rv-cat > .input { height: 2.125rem; border: 0; background: var(--fill); font-size: 0.875rem; font-weight: 560; transition: background-color 0.15s, box-shadow 0.15s; }
+.lt-rv-cat > .input:hover { background: var(--fill-2); }
+.lt-rv-cat > .input:focus-within { box-shadow: inset 0 0 0 0.125rem var(--accent); }
+.lt-rv-cat--none > .input { box-shadow: inset 0 0 0 0.09375rem var(--warn); color: var(--warn); }
+.lt-rv-cat > .lt-key { position: absolute; right: 2rem; pointer-events: none; }
+.lt-rv-sure { display: grid; min-width: 0; }
+.lt-rv-sure > .meter { margin-top: 0.25rem; }
+
+/* Beside the table: the open merchant's charges as the bank wrote them, or what it was filed under before. */
+.lt-rv-side__head { flex: none; display: flex; align-items: end; gap: 0.75rem; min-height: 2.25rem; padding-bottom: 0.3125rem; border-bottom: 0.125rem solid var(--ink); }
+.lt-rv-side__head > .title { font-size: 1.0625rem; margin-right: auto; }
+.lt-rv-charge { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; row-gap: 0.125rem; width: 100%; padding: 0.625rem 0; border-bottom: 0.0625rem solid var(--rule); text-align: left; transition: padding 0.3s var(--ease-spring), background-color 0.15s; animation: lt-rv-arrive 0.4s var(--ease-out) backwards; animation-delay: calc(var(--i) * 30ms); }
+.lt-rv-charge:hover { padding-left: 0.5rem; padding-right: 0.5rem; background: var(--fill); }
+.lt-rv-charge__what { font-weight: 560; overflow-wrap: anywhere; line-height: 1.25; }
+.lt-rv-charge__amount { font-weight: 660; white-space: nowrap; }
+.lt-rv-charge__when { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+@keyframes lt-rv-arrive { from { opacity: 0; transform: translateX(1rem); } }
+.lt-rv-before { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 0.875rem; align-items: center; padding: 0.625rem 0 0.5rem; border-bottom: 0.0625rem solid var(--rule); animation: lt-rv-arrive 0.4s var(--ease-out) backwards; animation-delay: calc(var(--i) * 30ms); }
+.lt-rv-before__text { display: grid; min-width: 0; font-weight: 560; }
+.lt-rv-before__bar { grid-column: 1 / -1; height: 0.375rem; margin-top: 0.4375rem; border-radius: 0.125rem; background: var(--fill); }
+.lt-rv-before__bar > span { display: block; height: 100%; min-width: 0.125rem; border-radius: inherit; background: var(--c); }
+.lt-rv-side__list > .empty { padding-top: 0.75rem; }

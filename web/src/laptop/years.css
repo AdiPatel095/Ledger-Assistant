@@ -1,0 +1,76 @@
+/*
+ * The years, for the laptop design's Plan, Income and Life events: a strip of columns a year on the scene's
+ * middle column, the marks that stand along it, and stretches of it on a ledger row. Solid is what
+ * happened, hatching is forecast, a line across is the plan.
+ */
+
+.lt-yrs { position: relative; min-width: 0; }
+.lt-yrs__plot { -webkit-user-select: none; user-select: none; position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: var(--yrs-h, 6rem); touch-action: none; }
+.lt-yrs__plot--press { cursor: ew-resize; }
+.lt-yrs__col { position: relative; min-width: 0; transition: background-color 0.15s, opacity 0.25s; }
+.lt-yrs__col--shade { background: var(--fill); }
+.lt-yrs__col--read { background: var(--fill-2); }
+.lt-yrs__col--at { background: color-mix(in oklch, var(--chip) 22%, transparent); }
+.lt-yrs__col--off > .lt-yrs__up, .lt-yrs__col--off > .lt-yrs__down { opacity: 0.34; }
+/* A column rises from the zero line (and what hangs under it drops) the first time its scene is in the window, a year after the year before. */
+.lt-yrs__up, .lt-yrs__down { position: absolute; left: 0; right: 0; transition: transform 0.7s var(--ease-out) calc(var(--i) * 9ms), opacity 0.25s; }
+.lt-yrs__up { top: 0; transform-origin: 50% 100%; }
+.lt-yrs__down { bottom: 0; transform-origin: 50% 0; }
+.lt-scene:not(.lt-scene--seen) .lt-yrs__up, .lt-scene:not(.lt-scene--seen) .lt-yrs__down { transform: scaleY(0); transition: none; }
+.lt-yrs__part { position: absolute; left: 0.0625rem; right: 0.0625rem; min-height: 0.0625rem; background-color: var(--c); transition: bottom 0.4s var(--ease-out), top 0.4s var(--ease-out), height 0.4s var(--ease-out), opacity 0.2s, filter 0.15s; }
+.lt-yrs__part--hatch { --hatch: var(--c); background-color: color-mix(in oklch, var(--c) 16%, transparent); box-shadow: inset 0 0 0 0.0625rem color-mix(in oklch, var(--c) 72%, transparent); }
+.lt-yrs__part--line { background-color: transparent; box-shadow: inset 0 0 0 0.09375rem var(--c); }
+.lt-yrs__part--hot { filter: brightness(1.18) saturate(1.15); z-index: 1; }
+.lt-yrs__part--dim { opacity: 0.3; }
+.lt-yrs--live .lt-yrs__part, .lt-yrs--live .lt-yrs__line, .lt-yrs--live .lt-yrs__ghost { transition-duration: 0.12s; }
+.lt-yrs__line { position: absolute; left: 0; right: 0; height: 0; border-top: 0.125rem solid var(--ink); z-index: 2; pointer-events: none; transition: bottom 0.4s var(--ease-out); }
+.lt-yrs__ghost { position: absolute; left: 0; right: 0; height: 0; border-top: 0.125rem dotted var(--ink-2); z-index: 2; pointer-events: none; }
+.lt-yrs__zero { position: absolute; left: 0; right: 0; height: 0; border-top: 0.09375rem solid var(--ink-3); pointer-events: none; }
+.lt-yrs__names { position: relative; height: 1.25rem; font-size: 0.6875rem; font-stretch: 88%; font-weight: 560; color: var(--ink-3); }
+.lt-yrs__name { position: absolute; top: 0.25rem; transform: translateX(-50%); padding: 0 0.25rem; border-radius: 0.25rem; white-space: nowrap; }
+.lt-yrs__name--read { z-index: 1; background: var(--stage-2); color: var(--ink); }
+.lt-yrs__name--at { z-index: 2; background: var(--chip); color: var(--on-chip); font-weight: 720; }
+
+/* The same years as a row of a ledger. */
+.lt-yrs--slim > .lt-yrs__plot { height: var(--yrs-h, 1.5rem); }
+.lt-yrs--slim .lt-yrs__col--at { background: var(--fill-2); }
+
+/* Marks along the years: a post at the year, and a plate with its icon and name. */
+.lt-marks { -webkit-user-select: none; user-select: none; position: relative; height: calc(var(--rows) * 1.75rem); min-width: 0; }
+.lt-marks__at { display: contents; }
+.lt-mark__post { position: absolute; top: calc(var(--row) * 1.75rem + 0.75rem); bottom: -0.375rem; width: 0; border-left: 0.09375rem solid var(--ink-3); pointer-events: none; transition: left 0.45s var(--ease-spring), opacity 0.2s; }
+.lt-mark__post--dim { opacity: 0.3; }
+.lt-mark { position: absolute; top: calc(var(--row) * 1.75rem); display: inline-flex; align-items: center; gap: 0.3125rem; height: 1.5rem; max-width: 12rem; padding: 0 0.5rem 0 0.375rem; border-radius: 0 0.4375rem 0.4375rem 0; background: var(--stage-2); box-shadow: inset 0 0 0 0.09375rem var(--ink-3); color: var(--ink); font-size: 0.75rem; font-weight: 640; font-stretch: 94%; white-space: nowrap; cursor: pointer; touch-action: none; z-index: 1; transition: left 0.45s var(--ease-spring), top 0.3s var(--ease-out), background-color 0.15s, color 0.15s, opacity 0.2s, transform 0.3s var(--ease-spring), font-stretch 0.3s var(--ease-spring); }
+.lt-mark > .icon { font-size: 0.9375rem; }
+.lt-mark--flip { transform: translateX(-100%); border-radius: 0.4375rem 0 0 0.4375rem; }
+.lt-mark--carry { cursor: grab; }
+.lt-mark--pos > .icon { color: var(--pos); }
+.lt-mark--flag { background: none; box-shadow: inset 0 0 0 0.09375rem var(--ink); }
+.lt-mark:hover, .lt-mark--hot, .lt-mark:focus-visible { background: var(--chip); color: var(--on-chip); box-shadow: none; font-stretch: 104%; z-index: 3; outline: none; }
+.lt-mark:hover > .icon, .lt-mark--hot > .icon { color: inherit; }
+.lt-mark--dim { opacity: 0.4; }
+.lt-mark--tried { box-shadow: inset 0 0 0 0.09375rem var(--accent); }
+.lt-mark__note { font-weight: 560; font-stretch: 86%; opacity: 0.72; }
+/* Carried: it leaves its place and leans the way a thing held by a corner does, until it's put down. */
+.lt-mark--up { background: var(--chip); color: var(--on-chip); box-shadow: none; cursor: grabbing; z-index: 5; transition: transform 0.25s var(--ease-spring); transform: translateY(-0.3125rem) rotate(-4deg) scale(1.06); transform-origin: 0 100%; }
+.lt-mark--up.lt-mark--flip { transform: translateX(-100%) translateY(-0.3125rem) rotate(4deg) scale(1.06); transform-origin: 100% 100%; }
+.lt-marks--carrying .lt-mark__post { transition: none; }
+.lt-marks--small .lt-mark { padding: 0 0.3125rem; }
+
+/* A stretch of the years on a row: a loan until it's paid off, a cost while it runs. */
+.lt-stretch { position: absolute; top: 0; bottom: 0; background-color: var(--c, var(--accent)); border-radius: 0.125rem; transition: left 0.45s var(--ease-out), width 0.45s var(--ease-out); }
+.lt-stretch--hatch { --hatch: var(--c, var(--accent)); background-color: color-mix(in oklch, var(--c, var(--accent)) 16%, transparent); box-shadow: inset 0 0 0 0.09375rem color-mix(in oklch, var(--c, var(--accent)) 70%, transparent); }
+.lt-stretch--line { background-color: transparent; box-shadow: inset 0 0 0 0.09375rem var(--c, var(--ink-2)); }
+
+/* Forecasts carry their names on a plate of the ground they're on, in the page's ink (the kit's are for solid pieces). */
+.lt-fc .lt-channel { --lt-plate: var(--stage); }
+.lt-fc .lt-ledger { --lt-plate: var(--lt-under); }
+.lt-fc .lt-piece--hatch > .lt-piece__label, .lt-fc .lt-piece--line > .lt-piece__label { left: 0.3125rem; color: var(--ink); gap: 0.125rem; }
+.lt-fc .lt-piece--hatch > .lt-piece__label > span, .lt-fc .lt-piece--line > .lt-piece__label > span { padding: 0.0625rem 0.3125rem; border-radius: 0.25rem; background: var(--lt-plate); }
+.lt-fc .lt-piece--hatch { background-color: color-mix(in oklch, var(--c) 14%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-yrs__up, .lt-yrs__down, .lt-yrs__part, .lt-yrs__line, .lt-mark, .lt-mark__post, .lt-stretch { transition: none !important; }
+  .lt-mark--up { transform: none; }
+  .lt-mark--up.lt-mark--flip { transform: translateX(-100%); }
+}

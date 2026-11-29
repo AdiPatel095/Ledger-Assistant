@@ -1,0 +1,65 @@
+/* A security's research run by run (`Past.tsx`), shown by all three designs. It takes its colors from where
+   it stands (the area's accent and inks), and lays out by its own width. */
+
+.past { min-width: 0; container: past / inline-size; }
+.past__in { display: grid; gap: 0.75rem; min-width: 0; }
+.past__now { margin: 0; }
+.past__now > strong { font-size: 1.25rem; font-weight: 740; font-stretch: 116%; }
+
+/* The base value through the runs as a solid line, with the price at each run a thinner one under it. */
+.past__chart { position: relative; height: 7.5rem; margin: 0.5rem 6rem 0.25rem 3.25rem; }
+.past__chart > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.past__chart path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.past__base { stroke: var(--accent); stroke-width: 3; }
+.past__price { stroke: var(--ink-2); stroke-width: 1.5; }
+.past__dot { position: absolute; width: 0.5625rem; height: 0.5625rem; margin: -0.28125rem; border-radius: 0.125rem; background: var(--accent); }
+.past__dot--price { width: 0.4375rem; height: 0.4375rem; margin: -0.21875rem; border-radius: 50%; background: var(--ink-2); }
+.past__first { position: absolute; right: 100%; margin-right: 0.5rem; transform: translateY(-50%); white-space: nowrap; color: var(--ink-2); }
+.past__ends { position: absolute; inset: 0 -6rem 0 100%; }
+.past__ends > span { position: absolute; left: 0.5rem; transform: translateY(-50%); white-space: nowrap; color: var(--ink-2); }
+.past__ends > .past__ends-base { color: var(--ink); font-weight: 700; }
+.past__break { position: absolute; inset-block: 0; border-left: 0.0625rem solid var(--ink-3); }
+.past__break > span { position: absolute; bottom: 100%; right: 0.25rem; color: var(--ink-2); white-space: nowrap; }
+.past__break--first > span { right: auto; left: 0.25rem; }
+.past__break-note { margin: 0 0 0.25rem; }
+.past__chart--stacked { margin-top: calc(0.5rem + var(--past-break-offset)); }
+
+.past__rows { display: grid; gap: 0; min-width: 0; }
+.past__row { display: grid; grid-template-columns: minmax(6.5rem, 1.5fr) repeat(3, minmax(3.25rem, 1fr)) minmax(6.5rem, 1.6fr); gap: 0 0.625rem; align-items: baseline; }
+.past__row > :nth-child(n + 2) { text-align: right; }
+.past__row > :first-child { white-space: nowrap; }
+.past__row--head { color: var(--ink-2); padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); }
+.past__run { padding: 0.5rem 0; border-bottom: 1px solid var(--rule); }
+.past__note, .past__changed { margin: 0.125rem 0 0; }
+.past__changed { color: var(--ink-2); }
+.past__mobile-label { display: none; }
+.past__rows--weighted { container: past-rows / inline-size; }
+.past__rows--weighted .past__row { grid-template-columns: minmax(6.5rem, 1.5fr) repeat(4, minmax(3.25rem, 1fr)) minmax(6.5rem, 1.6fr); }
+
+/* Narrow (the phone, a slim side column): the move goes under the values, and the chart's labels come inside. */
+@container past (max-width: 26rem) {
+  .past__row { grid-template-columns: auto repeat(3, minmax(2.75rem, 1fr)); }
+  .past__rows:not(.past__rows--weighted) .past__moved { grid-column: 1 / -1; text-align: left; }
+  .past__rows:not(.past__rows--weighted) .past__row--head > .past__moved { display: none; }
+  .past__chart { margin-right: 5.5rem; }
+  .past__chart--stacked { margin-right: 6.5rem; }
+  .past__ends { inset: 0 -5.5rem 0 100%; }
+}
+
+@container past-rows (width < 30rem) {
+  .past__rows--weighted .past__row { grid-template-columns: auto repeat(3, minmax(2.75rem, 1fr)); }
+  .past__rows--weighted .past__weighted { grid-column: 1 / span 2; text-align: left; }
+  .past__rows--weighted .past__moved { grid-column: 3 / -1; }
+  .past__rows--weighted .past__row--head > :is(.past__weighted, .past__moved) { position: absolute; clip-path: inset(50%); }
+  .past__mobile-label { display: inline; }
+}
+
+/* Wide (the 4K reader's full width): the latest value and the chart on the left, the runs beside them in a
+   column that scrolls once there are many. */
+@container past (min-width: 52rem) {
+  .past__in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); grid-template-rows: auto minmax(0, 1fr); gap: 0.25rem 2.5rem; }
+  .past__now { grid-column: 1; grid-row: 1; }
+  .past__chart { grid-column: 1; grid-row: 2; height: auto; min-height: 7.5rem; }
+  .past__rows { grid-column: 2; grid-row: 1 / span 2; align-content: start; max-height: 15rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent; padding-right: 0.5rem; }
+  .past__row--head { position: sticky; top: 0; z-index: 1; background: var(--past-ground, var(--ground)); }
+}

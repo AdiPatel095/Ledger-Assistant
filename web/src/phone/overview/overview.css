@@ -1,0 +1,144 @@
+/* The Overview in the hand: the decks under the month. */
+
+/* Worth knowing: a block of color and a sentence, in a row the thumb runs through. */
+.ph-notes { padding-top: 1.25rem; }
+.ph-notes__none { padding: 0 var(--ph-gutter); }
+.ph-note { display: grid; align-content: start; gap: 0.25rem; width: 16.5rem; min-height: 8.25rem; padding: 0.75rem 0.875rem 0.875rem; border-radius: 0.875rem; background: var(--tone, var(--accent)); color: oklch(0.19 0.045 var(--hue)); text-align: left; transition: transform 0.35s var(--ph-settle); }
+button.ph-note:active { transform: scale(0.96); }
+.ph-note[aria-pressed='true'] { outline: 3px solid var(--ink); outline-offset: -3px; }
+.ph-note__icon { font-size: 1.5rem; }
+.ph-note__title { font-weight: 740; font-stretch: 108%; line-height: 1.2; }
+.ph-note__detail { font-size: 0.8125rem; line-height: 1.3; opacity: 0.82; }
+
+/* To review: a merchant a row; swiped to the right, it confirms. */
+.ph-rv { display: grid; }
+.ph-rv__row { display: flex; align-items: center; gap: 0.75rem; min-height: 3.75rem; border-bottom: 1px solid var(--rule); }
+.ph-rv__text { display: grid; gap: 0.0625rem; flex: 1; min-width: 0; padding: 0.5rem 0; text-align: left; }
+.ph-rv__line { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; min-width: 0; font-weight: 640; }
+.ph-rv__line > .num { flex: none; }
+
+/* Twelve months: groups down, months across; a cell fills with how much of its budget the group used. */
+.ph-yr { display: grid; grid-template-columns: minmax(0, 7.25rem) repeat(var(--months), minmax(0, 1fr)); gap: 2px; touch-action: pan-y; }
+.ph-yr__row { display: contents; }
+.ph-yr__month { padding: 0.125rem 0 0.25rem; border-radius: 0.3125rem; text-align: center; font-size: 0.75rem; }
+.ph-yr__month--jan { border-top-left-radius: 0; border-bottom-left-radius: 0; box-shadow: -2px 0 0 var(--ink-3); }
+.ph-yr__month--on { background: var(--accent); color: var(--on-accent); }
+.ph-yr__month--at { background: var(--ink); color: var(--ph-here); }
+.ph-yr__name { display: flex; align-items: center; gap: 0.375rem; min-width: 0; padding-right: 0.25rem; font-size: 0.8125rem; font-stretch: 88%; }
+.ph-yr__name > i { width: 0.5625rem; height: 0.5625rem; border-radius: 0.1875rem; flex: none; }
+.ph-yr__row--at > .ph-yr__name { font-weight: 720; }
+.ph-yr__cell { position: relative; min-height: 1.625rem; overflow: hidden; border-radius: 0.1875rem; background: var(--fill); transition: transform 0.3s var(--ph-settle); }
+.ph-yr__fill { position: absolute; inset: auto 0 0 0; height: calc(var(--fill) * 100%); background: color-mix(in oklch, var(--c, var(--ink)) 62%, transparent); transform-origin: bottom; animation: ph-rise 0.7s var(--ph-settle) both; animation-delay: calc(var(--m) * 30ms); animation-timeline: view(); animation-range: entry 0% entry 100%; }
+@keyframes ph-rise { from { transform: scaleY(0); } }
+@supports not (animation-timeline: view()) { .ph-yr__fill { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ph-yr__fill { animation: none; } }
+.ph-yr__cell--none { background: transparent; box-shadow: inset 0 0 0 1px var(--rule); }
+.ph-yr__cell--over { box-shadow: inset 0 0.1875rem 0 var(--flare); }
+.ph-yr__cell--col { background: var(--fill-2); }
+.ph-yr__row--at > .ph-yr__cell { background: var(--fill-2); }
+.ph-yr__cell--at { z-index: 1; transform: scale(1.3); box-shadow: 0 0 0 2px var(--ink); }
+.ph-yr__cell--at.ph-yr__cell--over { box-shadow: 0 0 0 2px var(--ink), inset 0 0.1875rem 0 var(--flare); }
+.ph-yr__row--total > * { margin-top: 0.375rem; }
+.ph-yr__row--total > .ph-yr__name { font-weight: 720; }
+.ph-yr__row--total > .ph-yr__cell { min-height: 1.875rem; }
+.ph-yr__row--total .ph-yr__fill { background: color-mix(in oklch, var(--ink) 26%, transparent); }
+.ph-year .ph-readout { min-height: 3.5rem; align-items: center; }
+.ph-year .ph-readout__caption { align-self: center; }
+
+/* Monthly plan: a whole split into its parts, one flat stack. */
+.ph-split { display: flex; gap: 2px; height: 1.5rem; }
+.ph-split > span { min-width: 0.25rem; transition: width 0.8s var(--ease-out); }
+.ph-split__free { background: repeating-linear-gradient(-45deg, var(--ink-3) 0 2px, transparent 2px 7px); }
+
+/* Holdings: the whole portfolio twice on one scale (now, and at the 2030 base targets)... */
+.ph-pf { display: grid; gap: 0.25rem; }
+.ph-pf__what { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
+.ph-pf__what + .ph-pf__bar + .ph-pf__what { margin-top: 0.5rem; }
+.ph-pf__figure { font-size: 1.625rem; }
+.ph-pf__bar { display: flex; gap: 1px; height: 1.375rem; min-width: 2rem; transition: width 0.8s var(--ph-settle); }
+.ph-pf__seg { flex: 1 1 0; min-width: 1px; background: var(--accent); }
+.ph-pf__seg:nth-child(even) { background: color-mix(in oklch, var(--accent) 70%, transparent); }
+.ph-pf__bar--then > .ph-pf__seg { background: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent) 45%, transparent); }
+.ph-hold__cuts { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 0.375rem; }
+.ph-hold__cuts .ph-seg__item { padding: 0 0.25rem; font-size: 0.8125rem; }
+
+/* ...then each holding: a block to scale, and its 2030 range measured against today's price (a quarter of
+   it at the left, four times at the right, today down the middle). */
+.ph-hold { --block: 4.5rem; display: grid; }
+.ph-hold__axis, .ph-hrow__bars { display: grid; grid-template-columns: var(--block) minmax(0, 1fr); column-gap: 0.75rem; }
+.ph-hold__axis { padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); }
+.ph-hold__ticks { position: relative; height: 1rem; }
+.ph-hold__ticks > span { position: absolute; bottom: 0; transform: translateX(-50%); white-space: nowrap; }
+.ph-hrow { display: grid; gap: 0.3125rem; width: 100%; min-height: 3.5rem; padding: 0.5rem 0 0.5625rem; border-bottom: 1px solid var(--rule); }
+.ph-hrow__top { display: flex; align-items: baseline; gap: 0.375rem; min-width: 0; }
+.ph-hrow__title { flex: 0 1 auto; font-stretch: 106%; }
+.ph-hrow__sub { flex: 1 1 0; }
+.ph-hrow__caret { align-self: center; font-size: 1.125rem; color: var(--ink-3); transition: transform 0.4s var(--ph-settle); }
+.ph-hrow__caret--open { transform: rotate(180deg); }
+.ph-hrow__value { flex: none; font-weight: 700; }
+.ph-hrow__rate { flex: none; width: 2.75rem; text-align: right; font-weight: 700; }
+.ph-hrow__block { display: flex; align-self: center; height: 0.75rem; min-width: 0; }
+.ph-hrow__direct { background: var(--accent); }
+.ph-hrow__fund { background: color-mix(in oklch, var(--accent) 42%, transparent); }
+.ph-hrow__direct, .ph-hrow__fund { min-width: 0; transition: width 0.8s var(--ph-settle); }
+.ph-hrow__track {
+  position: relative;
+  height: 1rem;
+  background:
+    linear-gradient(var(--ink-2), var(--ink-2)) 50% 0 / 2px 100% no-repeat,
+    linear-gradient(var(--rule), var(--rule)) 25% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--rule), var(--rule)) 75% 0 / 1px 100% no-repeat;
+}
+.ph-hrow__range { position: absolute; top: 0.1875rem; bottom: 0.1875rem; background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--ink-3); transition: left 0.6s var(--ph-settle), width 0.6s var(--ph-settle); }
+.ph-hrow__base { position: absolute; top: 0; bottom: 0; width: 0.3125rem; margin-left: -0.15625rem; background: var(--pos); transition: left 0.6s var(--ph-settle); }
+.ph-hrow__base--down { background: var(--neg); }
+.ph-hrow--member { padding-left: 0.75rem; padding-right: 0.5rem; }
+.ph-hold__members { overflow: hidden; background: var(--fill); }
+.ph-hold__more { padding: 0.5rem 0.75rem 0.625rem; }
+.ph-legend__hatch { width: 1.25rem; height: 0.625rem; background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.ph-legend__hatch--pace { background: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.ph-legend__mark { width: 0.3125rem; height: 0.875rem; background: var(--pos); }
+
+/* The long view: two plots, one over the other, each on its own scale. Solid is what happened, hatching is
+   where your pace leads, the line is the plan. */
+.ph-six { display: grid; grid-template-columns: 2.875rem minmax(0, 1fr); }
+.ph-six__title { grid-column: 1 / -1; padding-bottom: 0.375rem; color: var(--ink-2); }
+.ph-six__title > strong { font-weight: 740; font-stretch: 110%; }
+.ph-six__title.pos { color: var(--pos); }
+.ph-six__title.neg { color: var(--neg); }
+.ph-six__scale { position: relative; }
+.ph-six__tick { position: absolute; right: 0.4375rem; transform: translateY(-50%); white-space: nowrap; font-size: 0.6875rem; font-stretch: 86%; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ph-six__plot { position: relative; border-bottom: 2px solid var(--ink); touch-action: pan-y; }
+.ph-six__plot--past { height: 8.5rem; }
+.ph-six__plot--ahead { height: 11.5rem; }
+.ph-six__grid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--rule); }
+.ph-six__zero { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px solid var(--ink-3); }
+/* Above zero in the area's color, below zero in red. */
+.ph-six__solid { position: absolute; inset: 0; background: linear-gradient(to bottom, var(--accent) 0 var(--zero), color-mix(in oklch, var(--flare) 72%, transparent) var(--zero) 100%); }
+.ph-six__ahead { position: absolute; inset: 0; }
+.ph-six__hatch { position: absolute; inset: 0; overflow: hidden; }
+.ph-six__hatch::before { content: ''; position: absolute; inset: 0 -1rem 0 0; background: repeating-linear-gradient(-45deg, var(--hatch, var(--accent)) 0 2px, transparent 2px 9px); animation: ph-march 1.6s linear infinite; will-change: transform; }
+.ph-six__hatch--under { --hatch: var(--flare); background: var(--ph-here); }
+.ph-six__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ph-six__lines path { fill: none; vector-effect: non-scaling-stroke; }
+.ph-six__plan { stroke: var(--ink); stroke-width: 2; }
+.ph-six__pace { stroke: var(--accent); stroke-width: 2; }
+/* How far ahead of the plan (or behind it) the past year ended: measured where it is, at today's edge. */
+.ph-six__gap { position: absolute; right: 0.25rem; width: 0.4375rem; min-height: 2px; border: 2px solid var(--pos); border-left: 0; pointer-events: none; }
+.ph-six__gap--behind { border-color: var(--neg); }
+.ph-six__cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; }
+.ph-six__years { grid-column: 2; position: relative; height: 1.75rem; margin-bottom: 0.5rem; font-size: 0.6875rem; font-stretch: 86%; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ph-six__years > span { position: absolute; top: 0.3125rem; padding-left: 0.3125rem; border-left: 1px solid var(--ink-3); white-space: nowrap; }
+.ph-six__years--ends { display: flex; justify-content: space-between; align-items: flex-start; padding-top: 0.3125rem; }
+.ph-six__years--ends > span { position: static; padding: 0; border: 0; }
+.ph-long .ph-readout { min-height: 3.75rem; }
+
+/* Every scenario, with where its plan ends up; the one the app is showing is filled in. */
+.ph-scn { display: grid; }
+.ph-scn__head, .ph-scn__row { display: grid; grid-template-columns: minmax(0, 1fr) 7.75rem 5.75rem; align-items: center; padding: 0 0.625rem; }
+.ph-scn__head { padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); }
+.ph-scn__head > :not(:first-child), .ph-scn__row > :not(:first-child) { text-align: right; white-space: nowrap; }
+.ph-scn__row { min-height: var(--ph-tap); border-bottom: 1px solid var(--rule); border-radius: 0.625rem; text-align: left; font-weight: 640; transition: transform 0.35s var(--ph-settle), background-color 0.15s, color 0.15s; }
+.ph-scn__row:active { transform: scale(0.97); }
+.ph-scn__row[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); border-bottom-color: transparent; font-weight: 740; }
+.ph-scn__row[aria-pressed='true'] > .neg { color: inherit; }

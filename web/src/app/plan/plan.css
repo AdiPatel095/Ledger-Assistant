@@ -1,0 +1,323 @@
+/* The Plan area. The stage holds the plan through the years; the bands under it hold every year as a row
+   and everything the plan is built from. Class names start with `pl-`. */
+
+.pl { display: flex; flex-direction: column; flex: 1 0 auto; min-height: 100%; }
+/* A table's header and first column stay opaque: they take the tone of the column they sit in. */
+.pl .band > :nth-child(even) { --solid: var(--ground-2); }
+
+.pl-top { position: relative; flex: none; display: flex; flex-direction: column; }
+.pl-head { display: flex; align-items: center; gap: 0.75rem; min-width: 0; padding: 0.25rem 1.25rem 0.625rem var(--pad); }
+.pl-head__real[aria-pressed='true'] { background: var(--chip); color: var(--on-chip); }
+
+/* The front's stage: figures, the chart, the scenarios; the key to the layers along the bottom. */
+.pl-stage { display: grid; grid-template-columns: minmax(18rem, 23rem) minmax(0, 1fr) minmax(0, 31rem); grid-template-rows: minmax(0, 1fr) auto; height: clamp(29rem, 44vh, 52rem); }
+.pl-stage--compare { grid-template-columns: minmax(18rem, 25rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.pl-aside { grid-column: 1; grid-row: 1; container-type: inline-size; display: flex; flex-direction: column; gap: 0.75rem; min-height: 0; padding: 0.375rem 1.25rem 0.875rem var(--pad); overflow: hidden; }
+.pl-chart { grid-column: 2; grid-row: 1; display: flex; min-width: 0; min-height: 0; padding: 0 0 0.375rem; }
+.pl-rail { grid-column: 1 / 3; grid-row: 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(8.5rem, 1fr); overflow-x: auto; scrollbar-width: none; background: var(--stage-2); }
+.pl-side { grid-column: 3; grid-row: 1 / 3; display: flex; min-width: 0; min-height: 0; background: var(--stage-2); }
+.pl-side > .panel { flex: 1; padding-top: 0.875rem; }
+
+.pl-aside__who { display: flex; align-items: baseline; gap: 0.625rem; min-width: 0; }
+.pl-aside__name { font-size: 1.75rem; }
+.pl-aside__lead { margin: auto 0; }
+.pl-aside__figure { white-space: nowrap; }
+/* A figure that comes from a change being tried is drawn the way forecasts are: in outline. */
+.pl-aside__figure--trying { color: transparent; -webkit-text-stroke: 2px var(--ink); }
+.pl-aside__caption { margin-top: 0.375rem; font-size: 1.0625rem; font-weight: 560; color: var(--ink-2); }
+.pl-aside__was { color: var(--ink-3); }
+
+/* What the playhead reads. */
+/* The figures here roll while the playhead moves; their boxes keep that to themselves. */
+.pl-read { display: grid; gap: 0.125rem; padding-top: 0.625rem; border-top: 2px solid var(--chip); contain: layout; }
+.pl-read__worth { display: flex; align-items: baseline; gap: 0.5rem; white-space: nowrap; }
+.pl-read__worth > .figure { font-size: 2rem; }
+.pl-read__flows { margin: 0.25rem 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem 1rem; }
+.pl-read__flows dd { margin: 0; font-weight: 700; font-stretch: 108%; font-size: 1.0625rem; white-space: nowrap; }
+.pl-read__flows dd > .tiny { font-weight: 560; font-stretch: 100%; }
+/* The income figure is the way over to the Income area. */
+.pl-read__link { font: inherit; letter-spacing: inherit; color: var(--accent); text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 0.1875rem; transition: font-stretch 0.35s var(--ease-spring), text-decoration-color 0.15s; }
+.pl-read__link:hover, .pl-read__link:focus-visible { font-stretch: 104%; text-decoration-color: var(--accent); }
+.pl-facts { margin: 0; display: grid; }
+.pl-fact { display: grid; gap: 0.0625rem; padding: 0.4375rem 0; border-top: 1px solid var(--rule); }
+.pl-fact > dd { margin: 0; }
+.pl-fact__value { color: var(--ink-2); }
+.pl-fact__value > strong { color: var(--ink); font-weight: 720; font-stretch: 112%; font-size: 1.0625rem; }
+.pl-fact__value.neg, .pl-fact__value.neg > strong { color: var(--neg); }
+.pl-fact__value.pos > strong { color: var(--pos); }
+
+/* The chart: a bar of choices, the scale, the plot, the years, what happens in them, and the whole plan in a strip. */
+.pl-hz { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 1.25rem; grid-template-rows: auto minmax(0, 1fr) 1.625rem 1.5rem auto; }
+.pl-hz__bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.625rem; min-width: 0; padding: 0 1.25rem 0.625rem 3.5rem; }
+.pl-hz__bar > .legend { min-width: 0; flex-wrap: nowrap; overflow: hidden; }
+.pl-hz__ticks { position: relative; }
+.pl-hz__at { position: absolute; inset: 0; pointer-events: none; }
+.pl-hz__at--head { z-index: 3; }
+.pl-hz__tick { position: absolute; top: 0; right: 0.625rem; translate: 0 -50%; font-size: 0.6875rem; font-stretch: 88%; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pl-hz__plot { position: relative; contain: layout; overflow: hidden; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.pl-hz__plot:focus-visible { outline-offset: -2px; border-radius: 0; }
+.pl-hz__grid { position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--rule); }
+.pl-hz__zero { position: absolute; top: -2px; left: 0; right: 0; height: 2px; background: var(--ink); }
+
+/* A layer: a tint of its color under hatching, because all of it is a forecast. "Now" is the only solid part. */
+.pl-hz__pic, .pl-hz__layer, .pl-hz__now { position: absolute; inset: 0; }
+.pl-hz__layer, .pl-hz__now { transition: opacity 0.25s; }
+.pl-hz__layer { overflow: hidden; background-color: color-mix(in oklch, var(--c) 24%, transparent); }
+.pl-hz__layer::before { content: ''; position: absolute; inset: 0 -1rem 0 0; background: repeating-linear-gradient(-45deg, var(--c) 0 2px, transparent 2px 9px); }
+/* The layer under the pointer is the one whose hatching moves. */
+.pl-hz__layer--hot::before { animation: pl-march 1.1s linear infinite; will-change: transform; }
+.pl-hz__layer--hot { background-color: color-mix(in oklch, var(--c) 40%, transparent); }
+@keyframes pl-march { to { transform: translateX(-12.728px); } }
+.pl-hz__now { background: var(--c); }
+.pl-hz__layer--dim { opacity: 0.28; }
+.pl-hz__layer--debt { --c: var(--ink-2); background-color: color-mix(in oklch, var(--ink) 9%, transparent); }
+.pl-hz__layer--short { --c: var(--flare); background-color: color-mix(in oklch, var(--flare) 34%, transparent); }
+
+.pl-hz__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.pl-hz__lines path { fill: none; vector-effect: non-scaling-stroke; }
+.pl-hz__top { stroke: var(--ink); stroke-width: 1.5; opacity: 0.85; }
+.pl-hz__top--other { stroke-dasharray: 7 5; opacity: 1; }
+.pl-hz__ahead { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 1 6; stroke-linecap: round; }
+.pl-hz__need { stroke: var(--ink); stroke-width: 2.5; }
+.pl-hz__need--ahead { opacity: 0.26; }
+.pl-hz__saved { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.pl-hz__ghost { stroke: var(--chip); stroke-width: 2; stroke-dasharray: 5 5; }
+.pl-hz__needname { position: absolute; top: 0; left: 0; margin: -1.375rem 0 0 0.5rem; white-space: nowrap; }
+
+.pl-hz__col { position: absolute; inset: 0; transform-origin: left; background: var(--fill); }
+
+/* Flags spring up as the playhead reaches them. */
+.pl-hz__flag { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+.pl-hz__flag::before { content: ''; position: absolute; left: -0.3125rem; top: -0.3125rem; width: 0.625rem; height: 0.625rem; border-radius: 0.125rem; background: var(--chip); transform: rotate(45deg) scale(0); transition: transform 0.5s var(--ease-spring); }
+.pl-hz__flagchip { position: absolute; left: 0.5rem; bottom: 0.4375rem; padding: 0.125rem 0.5rem; border-radius: 0.3125rem; background: var(--chip); color: var(--on-chip); font-size: 0.75rem; font-weight: 720; font-stretch: 94%; white-space: nowrap; transform-origin: 0 100%; transform: scale(0.2) rotate(-14deg); opacity: 0; transition: transform 0.55s var(--ease-spring), opacity 0.18s; }
+.pl-hz__flag--flip > .pl-hz__flagchip { left: auto; right: 0.5rem; transform-origin: 100% 100%; }
+.pl-hz__flag--on::before { transform: rotate(45deg) scale(1); }
+.pl-hz__flag--on > .pl-hz__flagchip { transform: none; opacity: 1; }
+.pl-hz__flag--short::before, .pl-hz__flag--short > .pl-hz__flagchip { background: var(--flare); color: oklch(0.99 0 0); }
+
+/* The retirement year: a mark you can take hold of. */
+.pl-hz__retire { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-left: 2px dashed var(--ink-2); }
+.pl-hz__retirechip { position: absolute; top: 2rem; left: 0; display: inline-flex; align-items: center; gap: 0.125rem; padding: 0.1875rem 0.5rem 0.1875rem 0.375rem; border-radius: 0 0.3125rem 0.3125rem 0; background: var(--stage-2); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-2); font-size: 0.75rem; font-weight: 680; white-space: nowrap; pointer-events: auto; }
+.pl-hz__retirechip--drag { padding-left: 0.125rem; cursor: grab; touch-action: none; transform-origin: 0 50%; transition: transform 0.3s var(--ease-spring), background-color 0.15s, color 0.15s; }
+.pl-hz__retirechip--drag:hover, .pl-hz__retirechip--drag:focus-visible { background: var(--chip); color: var(--on-chip); transform: scale(1.08); }
+.pl-hz__retirechip--drag:active { cursor: grabbing; transform: scale(1.14); }
+
+/* The playhead, and what it reads where it stands. */
+.pl-hz__head { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-left: 2px solid var(--chip); }
+.pl-hz__chip { position: absolute; top: 0; left: -1px; display: inline-flex; align-items: center; gap: 0.0625rem; padding: 0.125rem 0.5rem 0.125rem 0.125rem; border-radius: 0 0.3125rem 0.3125rem 0; background: var(--chip); color: var(--on-chip); font-size: 0.8125rem; font-weight: 740; font-stretch: 104%; white-space: nowrap; transform-origin: 0 0; transition: transform 0.3s var(--ease-spring); }
+.pl-hz__chip--flip { left: auto; right: 1px; flex-direction: row-reverse; padding: 0.125rem 0.125rem 0.125rem 0.5rem; border-radius: 0.3125rem 0 0 0.3125rem; transform-origin: 100% 0; }
+.pl-hz--scrub .pl-hz__chip { transform: scale(1.18); }
+.pl-hz__read { position: absolute; top: 0; left: 0; display: grid; margin: -1.375rem 0 0 0.5rem; padding: 0.125rem 0.5rem; border-radius: 0.375rem; background: var(--stage); white-space: nowrap; }
+.pl-hz__read > .figure { font-size: 1.1875rem; }
+.pl-hz__read > .tiny { color: var(--ink-2); }
+.pl-hz__read--flip { translate: calc(-100% - 1rem) 0; text-align: right; }
+.pl-hz__side { position: absolute; top: 0; max-width: 14rem; padding: 0.125rem 0.5rem; background: var(--chip); color: var(--on-chip); font-size: 0.8125rem; font-weight: 720; }
+.pl-hz__side--a { right: 1px; border-radius: 0.3125rem 0 0 0.3125rem; }
+.pl-hz__side--b { left: -1px; border-radius: 0 0.3125rem 0.3125rem 0; }
+.pl-hz__grip { position: absolute; top: 50%; left: -0.6875rem; display: grid; place-items: center; width: 1.375rem; height: 2.5rem; margin-top: -1.25rem; border-radius: 0.375rem; background: var(--chip); color: var(--on-chip); font-size: 1rem; transition: transform 0.3s var(--ease-spring); }
+.pl-hz--scrub .pl-hz__grip { transform: scale(1.2); }
+
+.pl-hz__tag { position: absolute; top: 0; left: 0; z-index: 5; display: grid; gap: 0.0625rem; padding: 0.4375rem 0.75rem; border-radius: 0.5rem; background: var(--chip); color: var(--on-chip); white-space: nowrap; pointer-events: none; transition: transform 0.12s var(--ease-out); }
+
+.pl-hz__years, .pl-hz__marks { position: relative; overflow: hidden; }
+.pl-hz__year { position: absolute; top: 0.3125rem; left: 0; translate: -50% 0; padding: 0.0625rem 0.3125rem; border-radius: 0.3125rem; font-size: 0.75rem; font-stretch: 88%; font-weight: 560; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pl-hz__year--head { background: var(--chip); color: var(--on-chip); font-weight: 740; z-index: 1; }
+.pl-hz__year--from { translate: 0 0; }
+.pl-hz__year--to { translate: -100% 0; }
+.pl-hz__shortbar { position: absolute; top: 0; left: 0; width: 100%; height: 0.1875rem; background: var(--flare); transform-origin: left; }
+.pl-hz__mark { position: absolute; top: 0.0625rem; left: 0; translate: calc(-50% + var(--nth, 0) * 0.875rem) 0; pointer-events: auto; display: inline-grid; place-items: center; width: 1.375rem; height: 1.375rem; border-radius: 0.3125rem; color: var(--ink-2); font-size: 0.8125rem; transition: background-color 0.15s, color 0.15s, scale 0.3s var(--ease-spring); }
+.pl-hz__mark:hover, .pl-hz__mark:focus-visible { background: var(--chip); color: var(--on-chip); scale: 1.25; z-index: 1; }
+.pl-hz__mark--drag { cursor: grab; touch-action: none; }
+.pl-hz__mark--drag:active { cursor: grabbing; scale: 1.4; background: var(--chip); color: var(--on-chip); }
+
+/* The whole plan in a strip, on a log scale; the lit part is the window the chart shows. */
+.pl-strip { min-width: 0; padding-top: 0.25rem; }
+.pl-strip__plot { position: relative; height: 1.875rem; contain: layout; overflow: hidden; background: var(--fill); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pl-strip__plot:active { cursor: grabbing; }
+.pl-strip__plot:focus-visible { outline-offset: 1px; border-radius: 0; }
+.pl-strip__shape { position: absolute; inset: 0; background: var(--ink-3); transition: clip-path 0.6s var(--ease-out); }
+.pl-strip__shape--other { background: color-mix(in oklch, var(--chip) 30%, transparent); }
+.pl-strip__at { position: absolute; inset: 0; pointer-events: none; }
+.pl-strip__short { position: absolute; left: 0; bottom: 0; width: 100%; height: 0.25rem; background: var(--flare); transform-origin: left; }
+.pl-strip__lit { position: absolute; inset: 0; background: color-mix(in oklch, var(--chip) 24%, transparent); box-shadow: inset 0 2px 0 var(--chip), inset 0 -2px 0 var(--chip); }
+.pl-strip__edge { position: absolute; top: 0; bottom: 0; left: -0.1875rem; width: 0.375rem; border-radius: 0.125rem; background: var(--chip); cursor: ew-resize; }
+.pl-strip__years { position: relative; height: 1rem; font-size: 0.625rem; font-stretch: 88%; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pl-strip__years > span { position: absolute; top: 0.125rem; transform: translateX(-50%); }
+.pl-strip__what { align-self: start; padding: 0.4375rem 0.5rem 0 0; text-align: right; font-size: 0.625rem; line-height: 1.2; color: var(--ink-3); }
+
+/* The key to the layers: a core of each layer down its left edge, and what it holds where the playhead is. */
+.pl-key { position: relative; contain: layout; display: grid; align-content: start; gap: 0.0625rem; min-width: 0; padding: 0.625rem 1rem 0.75rem 1.625rem; text-align: left; transition: background-color 0.2s, opacity 0.25s; }
+.pl-key::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 0.625rem; transform-origin: left; background: repeating-linear-gradient(-45deg, var(--c) 0 2px, color-mix(in oklch, var(--c) 28%, transparent) 2px 7px); transition: transform 0.4s var(--ease-spring); }
+.pl-key:hover, .pl-key--on { background: var(--fill); }
+.pl-key:hover::before, .pl-key--on::before { transform: scaleX(1.7); }
+.pl-key__name { font-weight: 620; font-stretch: 100%; transition: font-stretch 0.35s var(--ease-spring); }
+.pl-key:hover > .pl-key__name, .pl-key--on > .pl-key__name { font-stretch: 116%; }
+.pl-key__value { font-size: 1.3125rem; }
+.pl-key__note { color: var(--ink-2); }
+.pl-key--dim { opacity: 0.45; }
+
+/* Scenarios: each one's years to independence on one shared span. */
+.pl-scns { display: grid; gap: 0.25rem; }
+.pl-scn { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; border-radius: 0.5rem; transition: background-color 0.2s, color 0.2s; }
+.pl-scn:hover { background: var(--fill); }
+.pl-scn--on, .pl-scn--on:hover { background: var(--chip); color: var(--on-chip); }
+.pl-scn__main { display: grid; gap: 0.1875rem; min-width: 0; padding: 0.625rem 0.25rem 0.75rem 0.75rem; border-radius: inherit; text-align: left; }
+.pl-scn__head { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.pl-scn__name { font-size: 1.0625rem; font-weight: 720; font-stretch: 100%; transition: font-stretch 0.35s var(--ease-spring); }
+.pl-scn:hover .pl-scn__name { font-stretch: 116%; }
+.pl-scn__sum { color: var(--ink-2); }
+.pl-scn__track { position: relative; height: 0.5rem; margin: 0.3125rem 0 0.125rem; overflow: hidden; background: var(--fill-2); }
+.pl-scn__run { position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, currentColor 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px currentColor; clip-path: inset(0 calc((1 - var(--to)) * 100%) 0 0); transition: clip-path 0.7s var(--ease-out); animation: pl-run 0.9s var(--ease-out) both; animation-delay: calc(var(--n) * 110ms + 0.25s); }
+@keyframes pl-run { from { clip-path: inset(0 100% 0 0); } }
+.pl-scn__short { position: absolute; top: 0; bottom: 0; background: var(--flare); }
+.pl-scn__out { display: flex; justify-content: space-between; gap: 0.75rem; white-space: nowrap; }
+.pl-scn__out > :first-child { overflow: hidden; text-overflow: ellipsis; }
+.pl-scn__edit { margin: 0.5rem 0.5rem 0 0.25rem; }
+.pl-scn--on .pl-scn__sum { color: inherit; opacity: 0.72; }
+.pl-scn--on .pl-scn__track, .pl-scn--on .pl-scn__edit, .pl-scn--on .pill { background: oklch(0.21 0.055 var(--hue) / 0.14); color: inherit; }
+.pl-setup { display: grid; gap: 0.5rem; padding: 0.125rem 0 0.125rem 0.75rem; border-left: 0.1875rem solid var(--accent); color: var(--ink-2); }
+.pl-setup strong { color: var(--ink); }
+
+/* Lists of plan inputs. */
+.pl-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-top: 0.375rem; padding-bottom: 0.3125rem; border-bottom: 2px solid var(--ink-3); }
+.pl-heading > .title { font-size: 1rem; white-space: nowrap; }
+.pl-heading > .small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-items { display: grid; }
+.pl-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; width: 100%; padding: 0.5rem 0; border-bottom: 1px solid var(--rule); text-align: left; transition: padding 0.25s var(--ease-spring), background-color 0.15s; }
+.pl-item:last-child { border-bottom: 0; }
+.pl-item:hover { padding-left: 0.5rem; padding-right: 0.5rem; background: var(--fill); }
+.pl-item .badge { transition: transform 0.35s var(--ease-spring); }
+.pl-item:hover .badge { transform: rotate(-8deg) scale(1.08); }
+.pl-item__text { display: grid; min-width: 0; }
+.pl-item__value { font-weight: 680; white-space: nowrap; }
+.pl-vest { display: grid; gap: 0.5rem; }
+.pl-vest__row { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 5.5rem auto; align-items: center; gap: 0.75rem; }
+.pl-vest__row > :nth-child(3) { text-align: right; }
+.pl-problem { display: flex; align-items: center; gap: 0.375rem; }
+/* The by-period tables name their columns after income sources and accounts: a long name wraps instead of running into its neighbor. */
+.pl-table .grid__headlabel { white-space: normal; text-align: right; line-height: 1.15; overflow-wrap: break-word; hyphens: auto; }
+.pl-table .grid__headsub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* Levers: the saved value is solid, the change being tried is hatched. */
+.pl-levers { display: grid; gap: 0.75rem; }
+.pl-lever { display: grid; gap: 0.1875rem; }
+.pl-lever__line { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
+.pl-lever__label { flex: 1; font-weight: 560; }
+.pl-follows { margin: 0; padding: 0.4375rem 0; font-size: 1.125rem; }
+.pl-lever__dot { flex: none; align-self: center; width: 0.625rem; height: 0.625rem; border-radius: 0.125rem; }
+.pl-lever__value { font-size: 1.125rem; white-space: nowrap; font-stretch: 116%; transition: font-stretch 0.3s var(--ease-spring); }
+.pl-lever--held .pl-lever__value { font-stretch: 140%; }
+.pl-lever--off .pl-lever__value { font-size: 0.875rem; font-weight: 560; font-stretch: 100%; color: var(--ink-3); }
+.pl-lever__was, .pl-lever__switch { flex: none; padding: 0.0625rem 0.4375rem; border-radius: 0.3125rem; background: var(--fill); color: var(--ink-2); white-space: nowrap; transition: background-color 0.15s, color 0.15s; }
+.pl-lever__was:hover, .pl-lever__switch:hover { background: var(--fill-2); color: var(--ink); }
+.pl-lever__track { position: relative; height: 1.375rem; cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none; outline-offset: 3px; }
+.pl-lever--off .pl-lever__track { opacity: 0.35; cursor: default; }
+.pl-lever__rail, .pl-lever__fill, .pl-lever__try { position: absolute; top: 0.4375rem; left: 0; right: 0; height: 0.5rem; }
+.pl-lever__rail { background: var(--fill-2); }
+.pl-lever__fill { background: var(--ink); transform-origin: left; transform: scaleX(min(var(--v), var(--s))); }
+.pl-lever__try { background: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 6px); box-shadow: inset 0 1.5px 0 var(--accent), inset 0 -1.5px 0 var(--accent); clip-path: inset(0 calc((1 - max(var(--v), var(--s))) * 100%) 0 calc(min(var(--v), var(--s)) * 100%)); }
+.pl-lever__run { position: absolute; inset: 0; transform: translateX(calc(var(--v) * 100%)); pointer-events: none; }
+.pl-lever__run--saved { transform: translateX(calc(var(--s) * 100%)); }
+.pl-lever__mark { position: absolute; left: -1px; top: 0.1875rem; width: 2px; height: 1rem; background: var(--ink-2); opacity: 0; }
+.pl-lever--changed .pl-lever__mark { opacity: 1; }
+.pl-lever__thumb { position: absolute; left: -0.3125rem; top: 0; width: 0.625rem; height: 1.375rem; border-radius: 0.1875rem; background: var(--accent); transition: transform 0.3s var(--ease-spring); }
+.pl-lever__track:hover .pl-lever__thumb { transform: scaleY(1.14); }
+.pl-lever--held .pl-lever__thumb { transform: scale(1.5, 1.22); }
+
+.pl-trying { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 0.625rem; min-width: 0; padding: 0.5rem 0.625rem; background: var(--accent-soft); }
+.pl-trying__hatch { flex: none; width: 1.125rem; height: 1.125rem; background: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.pl-trying__text { flex: 1 1 12rem; min-width: 0; }
+/* The two buttons stay side by side when the bar wraps. */
+.pl-trying__acts { flex: none; display: flex; gap: 0.5rem; }
+.pl-trying--compact { flex-wrap: nowrap; padding: 0.25rem 0.375rem 0.25rem 0.625rem; border-radius: var(--r-ctl); }
+.pl-trying--compact > .pl-trying__text { flex: 0 1 auto; max-width: 36rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Year tables: the row the playhead is on is lit. */
+.pl-years__wrap { flex: 1; min-height: 0; display: flex; cursor: pointer; }
+.pl-yr { font-weight: 640; font-variant-numeric: tabular-nums; }
+/* Fourteen columns side by side: the headings sit a little closer and narrower than the grid's own. */
+.pl-years .grid__head { padding-left: 0.125rem; }
+.pl-years .grid__headlabel { font-stretch: 86%; }
+.pl-years .grid__row:hover > .grid__cell, .pl-years .grid__row:hover > .grid__label { background-color: var(--solid); background-image: linear-gradient(var(--fill), var(--fill)); }
+.pl-years .grid__row:has(.pl-yr--at) > .grid__cell, .pl-years .grid__row:has(.pl-yr--at) > .grid__label { background-color: var(--solid); background-image: linear-gradient(var(--accent-soft), var(--accent-soft)); font-weight: 700; }
+.pl-years .grid__row:has(.pl-yr--at) > .grid__label { box-shadow: inset 0.25rem 0 0 var(--accent); padding-left: 0.75rem; }
+
+/* The slim stage of the table screens: one whole, split into its parts, to scale. */
+.pl-brief { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 28rem); gap: 2.5rem; align-items: end; padding: 0.375rem var(--pad) 1.25rem; }
+.pl-split { display: grid; gap: 0.5rem; min-width: 0; }
+.pl-split__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+.pl-split__total { font-size: 2.25rem; }
+.pl-split__bar { display: flex; gap: 2px; height: 1.75rem; }
+.pl-split__part { flex-basis: 0; min-width: 0.25rem; background: var(--c); animation: pl-part 0.8s var(--ease-out) both; animation-delay: calc(var(--n) * 130ms); }
+.pl-split__part--hatch { background: repeating-linear-gradient(-45deg, var(--c) 0 2px, transparent 2px 7px); box-shadow: inset 0 0 0 1.5px var(--c); }
+@keyframes pl-part { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.pl-split__key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.pl-split__item { display: inline-flex; align-items: baseline; gap: 0.4375rem; white-space: nowrap; }
+.pl-split__item > .row__dot { align-self: center; }
+.pl-split--ground .pl-split__total { font-size: 1.75rem; }
+
+/* Compare: the two scenarios as names to hold. */
+.pl-vs { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.pl-holds { display: grid; gap: 0.375rem; }
+.pl-hold { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 0.625rem; padding: 0.5625rem 0.75rem; border-radius: 0.5rem; background: var(--fill); text-align: left; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: background-color 0.2s, color 0.2s, opacity 0.25s, transform 0.35s var(--ease-spring); }
+.pl-hold:hover { background: var(--fill-2); }
+.pl-hold__line { width: 1.5rem; height: 0; border-top: 0.1875rem solid currentColor; }
+.pl-hold__line--dash { border-top-style: dashed; }
+.pl-hold__name { font-weight: 700; font-stretch: 104%; }
+.pl-hold__worth { font-size: 1.3125rem; }
+.pl-hold__hint { grid-column: 2 / -1; color: var(--ink-2); }
+.pl-hold--on, .pl-hold--on:hover { background: var(--chip); color: var(--on-chip); transform: scale(1.035); cursor: grabbing; }
+.pl-hold--on .pl-hold__hint { color: inherit; opacity: 0.7; }
+.pl-hold--off { opacity: 0.4; }
+
+/* Calculators: the fields in a row, the figures, then a column a year filling what's left of the height. */
+.pl-calc__form { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.pl-calc__figures { flex: none; display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 1.5rem; align-items: start; }
+.pl-calc__big { font-size: 2.5rem; white-space: nowrap; }
+.pl-calc__mid { font-size: 1.5rem; white-space: nowrap; margin-top: 0.75rem; }
+.pl-calc__read { flex: none; min-height: 1.25rem; }
+.pl-calc__term { flex: none; display: flex; align-items: center; gap: 0.75rem; }
+.pl-bars { flex: 1 1 0; min-height: 11rem; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 2px; border-bottom: 2px solid var(--ink); cursor: crosshair; }
+.pl-bar { position: relative; min-width: 0; }
+.pl-bar__all, .pl-bar__in { position: absolute; inset: 0; clip-path: inset(calc((1 - var(--v)) * 100%) 0 0 0); transition: clip-path 0.5s var(--ease-out); transition-delay: calc(var(--n) * 10ms); animation: pl-rise 0.7s var(--ease-out) both; animation-delay: calc(var(--n) * 24ms); }
+.pl-bar__all { background: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 7px); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent) 55%, transparent); }
+.pl-bar__all--cost { background: repeating-linear-gradient(-45deg, var(--c2) 0 2px, transparent 2px 7px); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--c2) 55%, transparent); }
+.pl-bar__in { background: var(--accent); }
+@keyframes pl-rise { from { clip-path: inset(100% 0 0 0); } }
+.pl-bar--at { background: var(--fill-2); }
+.pl-bars__axis { flex: none; display: flex; justify-content: space-between; margin-top: -0.5rem; }
+
+.pl-swatch { width: 1.25rem; height: 0.625rem; }
+.pl-swatch--hatch { background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.pl-swatch--short { background: repeating-linear-gradient(-45deg, var(--flare) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--flare); }
+.pl-swatch--accent { background: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.pl-swatch--line { height: 0; border-top: 0.1875rem solid var(--ink); }
+
+/* Not wide enough for three across: the scenarios go under the chart, still on the stage. */
+@media (max-width: 2399px) {
+  .pl-stage { height: auto; grid-template-columns: minmax(18rem, 23rem) minmax(0, 1fr); grid-template-rows: clamp(27rem, 46vh, 44rem) auto auto; }
+  .pl-stage--compare { grid-template-rows: clamp(27rem, 46vh, 44rem); }
+  .pl-side { grid-column: 1 / -1; grid-row: 3; }
+  .pl-side > .panel--scroll > .panel__body { max-height: none; overflow: visible; }
+}
+@media (max-width: 89.99rem) {
+  .pl-head { flex-wrap: wrap; }
+  .pl-stage, .pl-stage--compare { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 24rem auto auto; }
+  .pl-aside, .pl-chart, .pl-rail, .pl-side { grid-column: 1; grid-row: auto; }
+  .pl-aside__lead { margin: 0.25rem 0; }
+  .pl-brief { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .pl-calc__form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pl-bars { flex: none; height: 14rem; }
+  .pl-hz__bar { flex-wrap: wrap; padding-left: var(--pad); }
+}
+@media (max-width: 59.99rem) {
+  .pl-top { overflow: hidden; }
+  .pl-head { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-right: var(--pad); }
+  .pl-head > * { flex: none; }
+  .pl-stage, .pl-stage--compare { grid-template-rows: auto 26rem auto auto; }
+  /* The key under the chart names the layers; the bar keeps only what you press. */
+  .pl-hz__bar > .legend, .pl-hz__bar > .spacer { display: none; }
+  .pl-hz__bar { padding-right: 0.75rem; }
+  .pl-rail { grid-auto-columns: minmax(8.5rem, 44%); }
+  .pl-calc__figures { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+}

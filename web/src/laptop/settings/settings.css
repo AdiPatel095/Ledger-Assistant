@@ -1,0 +1,128 @@
+/* The laptop Settings: three scenes (how it looks, sync and data, banks). */
+
+/* -------------------------------------------------------------------------------------- text size */
+
+/* The ruler: the text size is dragged along it, and the page re-sizes as it moves. */
+.lt-st-size { --lt-values: 15rem; }
+.lt-st-ruler { position: relative; cursor: ew-resize; touch-action: none; user-select: none; border-radius: var(--r-block); }
+.lt-st-ruler:focus-visible { outline-offset: 0.25rem; }
+.lt-st-ruler .lt-piece { transition: width 0.3s var(--ease-out); }
+.lt-st-ruler--held .lt-piece { transition: none; }
+.lt-st-grip { position: absolute; top: -0.4375rem; bottom: -0.4375rem; width: 1.5rem; margin-left: -0.75rem; z-index: 4; transition: left 0.3s var(--ease-out); }
+.lt-st-grip::before { content: ''; position: absolute; inset: 0 calc(50% - 0.1875rem); border-radius: 0.1875rem; background: var(--chip); transition: transform 0.3s var(--ease-spring); }
+.lt-st-ruler:hover .lt-st-grip::before { transform: scaleX(1.4); }
+.lt-st-ruler--held .lt-st-grip { transition: none; }
+.lt-st-ruler--held .lt-st-grip::before { transform: scaleX(1.7) scaleY(1.06); }
+.lt-st-steps { display: flex; gap: 0.25rem; margin-top: 0.5rem; }
+.lt-st-step { display: inline-flex; align-items: center; gap: 0.25rem; height: 1.75rem; padding: 0 0.4375rem; border-radius: 0.4375rem; background: var(--fill); color: var(--ink-2); font-size: 0.875rem; transition: background-color 0.15s, color 0.15s, transform 0.3s var(--ease-spring); }
+.lt-st-step:hover { background: var(--fill-2); color: var(--ink); }
+.lt-st-step:active { transform: scale(0.94); }
+.lt-st-step:disabled { opacity: 0.35; pointer-events: none; }
+
+/* ------------------------------------------------------------------------- appearance and design */
+
+.lt-st-look { display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: 1.25rem; padding-top: 0.5rem; padding-bottom: 1.25rem; }
+.lt-st-set { display: flex; flex-direction: column; min-height: 0; }
+.lt-st-set__head { flex: none; display: flex; align-items: baseline; gap: 0.75rem; min-height: 2.5rem; padding: 0.5rem 0 0.375rem; border-bottom: 0.125rem solid var(--ink); }
+.lt-st-set__head > .title { font-size: 1.1875rem; }
+.lt-st-options { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.5rem; padding-top: 1rem; }
+.lt-st-options--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* A choice: what it gives, drawn, over its name. The one that's on is underlined in the area's accent. */
+.lt-st-option { display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: 0.625rem; min-height: 0; padding: 0.75rem 0.75rem 0.625rem; border-radius: 0.75rem; text-align: left; transition: background-color 0.15s; }
+.lt-st-option:hover { background: var(--fill); }
+.lt-st-option[aria-pressed='true'] { background: var(--accent-soft); }
+.lt-st-option__draw { min-height: 0; display: flex; gap: 0.5rem; transition: transform 0.4s var(--ease-spring); }
+.lt-st-option:hover > .lt-st-option__draw { transform: translateY(-0.1875rem); }
+.lt-st-option__name { display: flex; align-items: center; gap: 0.5rem; font-weight: 660; font-stretch: 104%; transition: font-stretch 0.3s var(--ease-spring); }
+.lt-st-option:hover > .lt-st-option__name { font-stretch: 114%; }
+.lt-st-option[aria-pressed='true'] > .lt-st-option__name { font-weight: 760; }
+.lt-st-option[aria-pressed='true'] > .lt-st-option__name > .icon { color: var(--accent); }
+
+/* This design's page, small: spine, head, channel, ledger, the line. It takes the colors of the scheme it's given. */
+.lt-st-mini { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: 7% minmax(0, 1fr); grid-template-rows: 22% 26% minmax(0, 1fr) 9%; border-radius: 0.375rem; overflow: hidden; color: var(--ink); }
+.lt-st-mini__spine { grid-row: 1 / -1; background: var(--lt-floor); background-image: linear-gradient(to bottom, transparent 14%, oklch(0.47 0.12 165) 14% 26%, oklch(0.47 0.12 32) 28% 40%, oklch(0.95 0.045 var(--hue)) 42% 54%, oklch(0.47 0.12 228) 56% 68%, oklch(0.47 0.12 292) 70% 82%, transparent 82%); }
+.lt-st-mini__head { display: flex; align-items: center; padding: 0 6%; background: var(--ground); }
+.lt-st-mini__fig { width: 28%; height: 42%; border-radius: 0.125rem; background: var(--ink); }
+.lt-st-mini__channel { display: flex; align-items: center; padding: 0 6%; background: var(--stage); }
+.lt-st-mini__tape { width: 100%; height: 46%; border-radius: 0.125rem; background: linear-gradient(to right, var(--c1) 0 22%, var(--c2) 22% 34%, var(--c0) 34% 58%, var(--c4) 58% 66%, oklch(0.965 0.02 var(--hue) / 0.14) 66%); }
+.lt-st-mini__ledger { display: grid; align-content: space-evenly; padding: 0 6%; background: var(--ground); }
+.lt-st-mini__ledger > span { height: 0.3125rem; border-radius: 0.125rem; background: var(--fill-2); }
+.lt-st-mini__ledger > span:nth-child(1) { width: 64%; background: linear-gradient(to right, var(--c1) 38%, var(--fill-2) 38%); }
+.lt-st-mini__ledger > span:nth-child(2) { width: 64%; background: linear-gradient(to right, var(--c2) 22%, var(--fill-2) 22%); }
+.lt-st-mini__ledger > span:nth-child(3) { width: 64%; background: linear-gradient(to right, var(--c0) 52%, var(--fill-2) 52%); }
+.lt-st-mini__strip { background: var(--lt-floor); }
+
+/* The three designs as the windows they're made for: a wide wall, a laptop's reel, a phone. */
+.lt-st-option__draw--device { align-items: flex-end; justify-content: flex-start; gap: 0.875rem; height: 7rem; overflow: hidden; --u: 1; }
+.lt-st-option__draw--device:has(> :nth-child(3)) { --u: 0.6; }
+.lt-st-device { position: relative; flex: none; display: block; border-radius: 0.375rem; background: var(--fill-2); overflow: hidden; }
+.lt-st-device > span { position: absolute; background: var(--ink-3); border-radius: 0.125rem; }
+.lt-st-device--desk { width: calc(13rem * var(--u)); height: calc(7rem * var(--u)); }
+.lt-st-device--desk > .lt-st-device__a { inset: 8% 6% auto 6%; height: 30%; background: var(--accent); }
+.lt-st-device--desk > .lt-st-device__b { inset: 46% 52% 10% 6%; }
+.lt-st-device--desk > .lt-st-device__c { inset: 46% 6% 10% 52%; }
+.lt-st-device--laptop { width: calc(9.5rem * var(--u)); height: calc(5.5rem * var(--u)); }
+.lt-st-device--laptop > .lt-st-device__a { inset: 0 auto 0 0; width: 8%; border-radius: 0; background: var(--ink-2); }
+.lt-st-device--laptop > .lt-st-device__b { inset: 34% 6% 40% 14%; background: var(--accent); }
+.lt-st-device--laptop > .lt-st-device__c { inset: 68% 6% 14% 14%; }
+.lt-st-device--phone { width: calc(3.5rem * var(--u)); height: calc(7rem * var(--u)); border-radius: 0.5rem; }
+.lt-st-device--phone > .lt-st-device__a { inset: 8% 12% auto 12%; height: 24%; background: var(--accent); }
+.lt-st-device--phone > .lt-st-device__b { inset: 40% 12% 22% 12%; }
+.lt-st-device--phone > .lt-st-device__c { inset: auto 12% 6% 12%; height: 8%; background: var(--ink-2); }
+.lt-st-options--four { flex: none; }
+
+/* ------------------------------------------------------------------------------------ sync and data */
+
+/* The line the data travels: this browser, the Ledger server, the banks. A pulse runs along the stretch that's syncing. */
+.lt-st-chain { --lt-gutter: 13rem; row-gap: 0.5rem; }
+.lt-st-chain__row { margin-top: 0.75rem; }
+.lt-st-wire { display: flex; align-items: center; gap: 0.875rem; min-width: 0; padding: 0.5rem 0; }
+.lt-st-wire__end { flex: none; display: flex; align-items: center; gap: 0.75rem; height: 3.25rem; padding: 0 0.875rem; border-radius: 0.75rem; background: var(--fill-2); font-size: 1.5rem; }
+.lt-st-wire__name { display: grid; font-size: 0.9375rem; line-height: 1.2; }
+.lt-st-wire__name > strong { font-weight: 720; font-stretch: 112%; }
+.lt-st-wire__line { position: relative; flex: 1 1 0; height: 0.375rem; border-radius: 0.1875rem; background: var(--fill-2); overflow: hidden; }
+.lt-st-wire__pulse { position: absolute; top: 0; bottom: 0; left: 0; width: 14%; border-radius: inherit; background: var(--chip); opacity: 0; }
+.lt-st-wire__line--busy > .lt-st-wire__pulse { animation: lt-st-pulse 0.7s var(--ease-out) both; }
+.lt-st-wire__line--busy > .lt-st-wire__pulse--back { animation-name: lt-st-pulse-back; animation-delay: 0.7s; }
+.lt-st-wire__line--loop > .lt-st-wire__pulse { animation-iteration-count: infinite; animation-duration: 1.4s; }
+.lt-st-wire__line--loop > .lt-st-wire__pulse--back { animation: none; }
+@keyframes lt-st-pulse { 0% { transform: translateX(-100%); opacity: 1; } 100% { transform: translateX(720%); opacity: 1; } }
+@keyframes lt-st-pulse-back { 0% { transform: translateX(720%); opacity: 1; } 100% { transform: translateX(-100%); opacity: 1; } }
+.lt-st-spin { animation: spin 0.8s linear infinite; }
+
+/* Columns under the channel; each scrolls by itself. */
+.lt-st-three { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; padding-bottom: 0; overflow: hidden; }
+.lt-st-col { min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent; padding-bottom: 1rem; --lt-gutter: 9.5rem; --lt-values: 6rem; }
+.lt-st-count { min-height: 2.75rem; }
+.lt-st-act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; padding-top: 1rem; }
+.lt-st-act > p { flex-basis: 100%; }
+.lt-st-kv { margin: 0; display: grid; }
+.lt-st-kv > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; min-height: 2.75rem; padding: 0.625rem 0; border-bottom: 0.0625rem solid var(--rule); }
+.lt-st-kv dd { margin: 0; text-align: right; }
+.lt-st-kv dd > strong { font-weight: 720; font-stretch: 110%; font-size: 1.0625rem; }
+.lt-st-address { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 0.75rem 0; border-bottom: 0.0625rem solid var(--rule); text-align: left; transition: padding 0.3s var(--ease-spring), background-color 0.15s; }
+.lt-st-address:hover { padding-left: 0.5rem; padding-right: 0.5rem; background: var(--fill); }
+.lt-st-address__text { display: grid; min-width: 0; margin-right: auto; }
+.lt-st-address__url { font-weight: 660; }
+.lt-st-address__copy { flex: none; display: inline-flex; align-items: center; gap: 0.3125rem; font-size: 0.8125rem; font-weight: 640; color: var(--ink-2); }
+
+/* -------------------------------------------------------------------------------------------- banks */
+
+.lt-st-col--banks { --lt-gutter: 15rem; --lt-values: 8.5rem; }
+.lt-st-set__head--next { margin-top: 1.5rem; }
+.lt-st-note { display: flex; align-items: center; gap: 0.5rem; padding: 0.875rem 0 0.25rem; }
+.lt-st-bank { padding-bottom: 0.75rem; }
+.lt-st-bank__head { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding-top: 0.75rem; padding-bottom: 0.375rem; border-bottom: 0.125rem solid var(--ink); }
+.lt-st-bank__head > .lt-swatch { width: 0.875rem; height: 0.875rem; }
+.lt-st-bank__name { display: grid; min-width: 0; margin-right: auto; }
+.lt-st-bank__name > .title { font-size: 1.1875rem; }
+.lt-st-bank__terms { flex: none; }
+.lt-st-account { min-height: 2.875rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-st-wire__pulse, .lt-st-spin { animation: none !important; }
+  .lt-st-grip, .lt-st-ruler .lt-piece, .lt-st-option__draw { transition: none !important; }
+}
+
+/* A bank's latest statements, between its head and its accounts. */
+.lt-st-bank__statements { margin: 0.4375rem 0 0.3125rem; }

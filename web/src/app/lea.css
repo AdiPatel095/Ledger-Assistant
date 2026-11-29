@@ -1,0 +1,69 @@
+/* LEA's conversation: a column that scrolls, with the composer pinned under it. */
+
+.lea { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.lea__head { display: flex; align-items: center; gap: 0.375rem; padding: 1.25rem 1rem 0.625rem 1.5rem; }
+.lea__head > .title { font-size: 1.3125rem; }
+.lea__close { display: none; }
+.lea__scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent; padding: 0.25rem 1.5rem 0.75rem; display: flex; flex-direction: column; gap: 1rem; }
+.lea__empty { margin: auto; text-align: center; display: grid; gap: 0.375rem; justify-items: center; max-width: 18rem; }
+.lea__spark { font-size: 1.75rem; color: var(--accent); }
+.lea__divider { display: flex; align-items: center; gap: 0.625rem; }
+.lea__divider::before, .lea__divider::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+.lea__exchange { display: grid; gap: 0.5rem; }
+.lea__you { display: grid; justify-items: end; gap: 0.125rem; padding-left: 1.5rem; }
+.lea__bubble { padding: 0.5rem 0.75rem; border-radius: 0.75rem 0.75rem 0.1875rem 0.75rem; background: var(--accent); color: var(--on-accent); overflow-wrap: anywhere; white-space: pre-wrap; }
+.lea__attached { display: flex; align-items: center; gap: 0.25rem; margin-top: 0.25rem; color: inherit; opacity: 0.8; }
+.lea__reply { display: grid; gap: 0.375rem; overflow-wrap: anywhere; }
+.lea__failed { display: grid; gap: 0.5rem; justify-items: start; overflow-wrap: anywhere; }
+.lea__working { display: flex; align-items: center; gap: 0.5rem; }
+.lea__problem { overflow-wrap: anywhere; }
+
+.lea__composer { margin: 0 1rem 1rem; padding: 0.25rem; border-radius: 0.875rem; background: var(--ground-3); display: grid; gap: 0.25rem; border: 2px solid transparent; transition: border-color 0.15s; }
+.lea__composer:focus-within { border-color: var(--accent); }
+.lea__bar { display: flex; align-items: flex-end; gap: 0.25rem; min-height: 2.375rem; }
+.lea__bar > .iconbtn { margin: 0.1875rem; background: transparent; }
+.lea__input { flex: 1; min-width: 0; border: 0; background: none; outline: none; resize: none; padding: 0.5rem 0.25rem; max-height: 9rem; field-sizing: content; line-height: 1.35; }
+.lea__send { display: grid; place-items: center; width: 2rem; height: 2rem; margin: 0.1875rem; border-radius: var(--r-ctl); background: var(--accent); color: var(--on-accent); flex: none; transition: transform 0.3s var(--ease-spring); }
+.lea__send:hover { transform: translateY(-2px); }
+.lea__send:active { transform: scale(0.9); }
+.lea__send--rec { background: var(--flare); color: oklch(0.99 0 0); }
+.lea__listening { flex: 1; display: flex; align-items: center; gap: 0.5rem; align-self: center; font-size: 0.875rem; color: var(--ink-2); }
+.lea__pulse { width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; background: var(--flare); animation: pulse 1s ease-in-out infinite; }
+.lea__files { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem 0.25rem 0; }
+.lea__file { display: flex; align-items: center; gap: 0.25rem; max-width: 100%; padding: 0.125rem 0.125rem 0.125rem 0.5rem; border-radius: 0.375rem; background: var(--fill); }
+.lea__file .iconbtn { width: 1.5rem; height: 1.5rem; background: transparent; }
+
+/* Replies */
+.md { display: grid; gap: 0.5rem; line-height: 1.45; }
+.md code { font-size: 0.875em; padding: 0.0625rem 0.3125rem; border-radius: 0.25rem; background: var(--fill); }
+.md__h { margin-top: 0.25rem; }
+.md__h--big { font-size: 1.0625rem; }
+.md__li { display: flex; gap: 0.5rem; }
+.md__marker { color: var(--ink-2); flex: none; min-width: 0.75rem; text-align: right; }
+.md__quote { margin: 0; padding-left: 0.75rem; border-left: 3px solid var(--fill-2); color: var(--ink-2); }
+.md__code { margin: 0; padding: 0.625rem 0.75rem; border-radius: 0.5rem; background: var(--fill); overflow-x: auto; font-size: 0.8125rem; }
+.md__code code { padding: 0; background: none; }
+.md__hr { border: 0; border-top: 1px solid var(--rule); margin: 0.25rem 0; }
+
+.lea__reply { grid-template-columns: minmax(0, 1fr); }
+.lea__reply > .md { grid-template-columns: minmax(0, 1fr); }
+.md--breaks :is(p, .md__li > span:last-child, .md__quote) { white-space: pre-line; }
+.md__tablewrap { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent; }
+.md__table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; line-height: 1.35; }
+.md__table :is(th, td) { padding: 0.375rem 0 0.375rem 0.75rem; border-bottom: 1px solid var(--rule); vertical-align: top; color: var(--ink); overflow-wrap: break-word; }
+.md__table :is(th, td):first-child { padding-left: 0; }
+.md__table th { font-weight: 660; font-stretch: 92%; vertical-align: bottom; border-bottom: 2px solid var(--ink); }
+.md__table .md__nowrap { white-space: nowrap; }
+.md__table .md__anywhere { overflow-wrap: anywhere; }
+@media (hover: hover) { .md__table tbody tr:hover > td { background: var(--fill); } }
+.md__task { display: inline-flex; align-items: center; height: 1.45em; color: var(--ink-2); }
+.md__task--done { color: var(--accent); }
+.md__task > .icon { font-size: 1.125em; }
+
+/* On a phone LEA is a sheet over the page; where the side column shows, the sheet doesn't exist. */
+.lea-sheet--phone { display: none; }
+@media (max-width: 59.99rem) {
+  .lea-sheet--phone { display: flex; }
+  .lea-sheet { position: fixed; inset: 0; z-index: 30; display: flex; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: var(--ground); }
+  .lea__close { display: inline-grid; }
+}

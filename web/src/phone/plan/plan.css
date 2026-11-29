@@ -1,0 +1,227 @@
+/* The plan in the hand. The first screen is on the stage (dark set of colors); the decks under it alternate.
+   Income and Life events load this too: the trying bar, the strip of periods and the small pieces are shared. */
+
+.ph-plan { display: flex; flex-direction: column; flex: none; min-height: calc(100dvh - var(--ph-bar) - var(--ph-bottom)); }
+.ph-plan > .ph-head { padding-bottom: 0.75rem; }
+/* The figure changes length as the thumb reads the years; its line keeps one height, so the chart under the thumb stays put. */
+.ph-plan__bar { flex: none; display: flex; gap: 0.5rem; padding: 0 calc(var(--ph-gutter) + var(--ph-right)) 0.625rem calc(var(--ph-gutter) + var(--ph-left)); }
+.ph-plan__bar > .ph-seg { flex: 1; min-width: 0; }
+.ph-plan__bar .ph-seg__item { padding: 0 0.125rem; font-size: 0.8125rem; }
+.ph-real { flex: none; gap: 0.25rem; padding: 0 0.625rem; font-size: 0.8125rem; }
+.ph-real > .icon { font-size: 1.125rem; }
+.ph-plan__chart { flex: 1 1 0; display: flex; min-height: 14rem; }
+
+/* ------------------------------------------------------------------------------------------------------
+   The years: columns under the independence line. */
+
+.ph-hz { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) 1.875rem; }
+.ph-hz--mini { grid-template-rows: 7rem; }
+.ph-hz__plot { position: relative; contain: layout; overflow: hidden; touch-action: pan-y; }
+.ph-hz__grid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--rule); pointer-events: none; }
+.ph-hz__tick { position: absolute; left: 0.5rem; bottom: 0.125rem; font-size: 0.6875rem; font-stretch: 86%; font-weight: 560; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ph-hz__layer, .ph-hz__now { position: absolute; inset: 0; transition: opacity 0.25s; }
+/* None of it has happened: hatching over a tint of the layer's color. Today's column is solid. */
+.ph-hz__layer { overflow: hidden; background-color: color-mix(in oklch, var(--c) 28%, transparent); }
+.ph-hz__layer::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, var(--c) 0 2px, transparent 2px 8px); }
+.ph-hz__now { background: var(--c); }
+.ph-hz__layer--dim { opacity: 0.22; }
+.ph-hz__layer--debt { --c: var(--ink-2); background-color: color-mix(in oklch, var(--ink) 9%, transparent); }
+.ph-hz__layer--short { --c: var(--flare); background-color: color-mix(in oklch, var(--flare) 34%, transparent); }
+/* Everything after the year the plan is on. */
+.ph-hz__curtain { position: absolute; top: 0; bottom: 0; right: 0; z-index: 1; pointer-events: none; background: color-mix(in oklch, var(--stage) 64%, transparent); }
+/* The ground the years stand on; what's owed hangs under it. */
+.ph-hz__zero { position: absolute; left: 0; right: 0; height: 0; margin-top: -1px; border-top: 2px solid var(--ink); z-index: 2; pointer-events: none; }
+.ph-hz__lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; overflow: visible; pointer-events: none; }
+.ph-hz__lines path { fill: none; vector-effect: non-scaling-stroke; }
+.ph-hz__top { stroke: var(--ink); stroke-width: 1.5; opacity: 0.5; }
+.ph-hz__need { stroke: var(--ink); stroke-width: 2.5; }
+.ph-hz__saved { stroke: var(--chip); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ph-hz__tag { position: absolute; left: 4rem; z-index: 3; margin-top: 0.3125rem; font-size: 0.8125rem; font-weight: 560; font-stretch: 88%; color: var(--ink-2); white-space: nowrap; pointer-events: none; }
+.ph-hz__retire { position: absolute; top: 0; bottom: 0; width: 0; z-index: 2; border-left: 1.5px dashed var(--ink-2); pointer-events: none; }
+.ph-hz__retirename { position: absolute; bottom: 0.25rem; left: 0.3125rem; font-size: 0.6875rem; font-weight: 620; font-stretch: 86%; color: var(--ink-2); white-space: nowrap; }
+.ph-hz--mini .ph-hz__retirename { bottom: auto; top: 0.25rem; }
+
+/* Where the columns reach the line, and where the money runs short: flags that drop onto their place once
+   the years have climbed, and give once. */
+.ph-hz__flag { position: absolute; width: 0; height: 0; z-index: 4; pointer-events: none; opacity: 0; transform: translateY(-2.5rem); }
+.ph-hz--climbed .ph-hz__flag { opacity: 1; transform: none; transition: transform 0.62s var(--ph-land), opacity 0.15s; }
+.ph-hz__flag::before { content: ''; position: absolute; left: -0.3125rem; top: -0.3125rem; width: 0.625rem; height: 0.625rem; border-radius: 0.125rem; background: var(--chip); box-shadow: 0 0 0 2px var(--stage); }
+.ph-hz__flagchip { position: absolute; left: 0.625rem; bottom: 0.4375rem; padding: 0.125rem 0.4375rem; border-radius: 0.3125rem; background: var(--chip); color: var(--on-chip); font-size: 0.75rem; font-weight: 720; font-stretch: 104%; white-space: nowrap; }
+.ph-hz__flag--flip > .ph-hz__flagchip { left: auto; right: 0.625rem; }
+.ph-hz__flag--short::before, .ph-hz__flag--short > .ph-hz__flagchip { background: var(--flare); color: oklch(0.99 0 0); }
+.ph-hz__flag--short > .ph-hz__flagchip { bottom: auto; top: 0.4375rem; }
+.ph-hz--mini .ph-hz__flagchip { font-size: 0.6875rem; }
+
+/* The year the plan is on: a line at the end of its column, with the year over it. */
+.ph-hz__at { position: absolute; top: 0; bottom: 0; z-index: 3; min-width: 2px; border-right: 2px solid var(--ink); background: color-mix(in oklch, var(--ink) 9%, transparent); pointer-events: none; }
+.ph-hz__year { position: absolute; top: 0.3125rem; right: 0.3125rem; padding: 0.125rem 0.4375rem; border-radius: 0.3125rem; background: var(--ink); color: var(--stage); white-space: nowrap; font-weight: 720; }
+.ph-hz__year--right { right: auto; left: calc(100% + 0.3125rem); }
+.ph-hz__years { position: relative; overflow-x: clip; }
+.ph-hz__yr { position: absolute; top: 0.375rem; transform: translateX(-50%); padding: 0.0625rem 0.3125rem; border-radius: 0.3125rem; font-size: 0.75rem; font-stretch: 86%; font-weight: 560; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ph-hz__yr--at { z-index: 1; background: var(--ink); color: var(--stage); font-weight: 740; }
+/* A life event lands in this year: a mark in Life events' own color. */
+.ph-hz__event { position: absolute; top: -0.1875rem; width: 0.375rem; height: 0.375rem; margin-left: -0.1875rem; background: oklch(0.87 0.115 62); transform: rotate(45deg); }
+
+/* The key to the layers, in the year the plan is on. */
+.ph-plan__keys { flex: none; gap: 0; overflow-anchor: none; padding: 0 var(--ph-right) 0 var(--ph-left); scroll-padding-left: 0; background: var(--stage-2); }
+.ph-pkey { display: grid; align-content: start; gap: 0.0625rem; min-width: 8.25rem; padding: 0.5625rem 0.875rem 0.75rem; border-top: 0.3125rem solid var(--c); transition: transform 0.35s var(--ph-settle), background-color 0.2s, opacity 0.25s, color 0.2s; }
+.ph-pkey__name { font-size: 0.875rem; font-weight: 620; }
+.ph-pkey__value { font-size: 1.25rem; white-space: nowrap; }
+.ph-pkey__note { min-height: 1.125rem; font-size: 0.8125rem; color: var(--ink-2); white-space: nowrap; }
+.ph-pkey--dim { opacity: 0.45; }
+.ph-pkey--on { background: var(--c); color: oklch(0.19 0.045 var(--hue)); }
+.ph-pkey--on > .ph-pkey__note { color: inherit; opacity: 0.75; }
+.ph-pkey--rest { align-content: center; justify-items: start; gap: 0.25rem; border-top-color: var(--accent); color: var(--accent); font-weight: 680; text-align: left; }
+.ph-pkey--rest > .icon { font-size: 1.5rem; }
+
+/* ------------------------------------------------------------------------------------------------------
+   Assumptions: the plan stays in sight while the levers move under it. */
+
+.ph-levers__live { position: sticky; top: calc(var(--ph-top) + var(--ph-tap)); z-index: 3; display: grid; margin: 0 calc(-1 * (var(--ph-gutter) + var(--ph-right))) 0 calc(-1 * (var(--ph-gutter) + var(--ph-left))); padding-top: 0.25rem; background: var(--ph-here); }
+.ph-levers__live > .ph-readout { min-height: 2.5rem; padding: 0 calc(var(--ph-gutter) + var(--ph-right)) 0 calc(var(--ph-gutter) + var(--ph-left)); }
+.ph-levers__h { margin-top: 0.75rem; padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); font-size: 1.0625rem; }
+.ph-lever { display: grid; }
+.ph-lever__line { display: flex; align-items: baseline; gap: 0.5rem; }
+.ph-lever__dot { width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; flex: none; }
+.ph-lever__name { display: grid; align-content: start; flex: 1; min-width: 0; min-height: var(--ph-tap); padding-top: 0.25rem; text-align: left; }
+.ph-lever__label { font-weight: 620; }
+.ph-lever__was { min-height: 1.125rem; color: var(--accent); font-weight: 640; white-space: nowrap; }
+.ph-lever__switch { flex: none; min-height: var(--ph-tap); padding: 0 0.75rem; border-radius: 0.75rem; background: var(--fill); font-size: 0.8125rem; font-weight: 640; font-stretch: 100%; white-space: nowrap; transition: transform 0.35s var(--ph-settle), font-stretch 0.35s var(--ph-settle); }
+.ph-lever__switch:active { transform: scale(0.95); font-stretch: 84%; }
+/* The value widens while the thumb has the lever. */
+.ph-lever__value { flex: none; font-size: 1.3125rem; white-space: nowrap; font-stretch: 112%; transition: font-stretch 0.4s var(--ph-settle); }
+.ph-lever--held .ph-lever__value { font-stretch: 140%; }
+.ph-lever--off .ph-lever__value { font-size: 1rem; color: var(--ink-2); font-stretch: 100%; }
+.ph-lever__row { display: flex; align-items: center; gap: 0.625rem; }
+.ph-lever__track { position: relative; flex: 1; min-width: 0; height: var(--ph-tap); touch-action: pan-y; outline: none; }
+.ph-lever__rail, .ph-lever__fill, .ph-lever__try { position: absolute; top: 50%; height: 0.5rem; margin-top: -0.25rem; border-radius: 0.125rem; }
+.ph-lever__rail { left: 0; right: 0; background: var(--fill-2); }
+.ph-lever__fill { left: 0; width: calc(min(var(--v), var(--s)) * 100%); background: var(--accent); }
+.ph-lever__try { left: calc(min(var(--v), var(--s)) * 100%); width: calc((max(var(--v), var(--s)) - min(var(--v), var(--s))) * 100%); border-radius: 0; background: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--accent) 55%, transparent); }
+.ph-lever__mark { position: absolute; left: calc(var(--s) * 100%); top: 50%; width: 2px; height: 1.375rem; margin: -0.6875rem 0 0 -1px; background: var(--ink-2); opacity: 0; transition: opacity 0.2s; }
+.ph-lever--changed .ph-lever__mark { opacity: 1; }
+.ph-lever__thumb { position: absolute; left: calc(var(--v) * 100%); top: 50%; width: 1.375rem; height: 2rem; margin: -1rem 0 0 -0.6875rem; border-radius: 0.4375rem; background: var(--chip); box-shadow: 0 0 0 2px var(--ph-here); transition: left 0.45s var(--ph-settle), transform 0.4s var(--ph-settle); }
+/* Under the thumb it follows exactly, and squeezes. */
+.ph-lever--held .ph-lever__thumb { transition: transform 0.15s var(--ease-out); transform: scaleX(0.7) scaleY(1.14); }
+.ph-lever__track:focus-visible > .ph-lever__thumb { box-shadow: 0 0 0 2px var(--ph-here), 0 0 0 4px var(--accent); }
+.ph-lever--off .ph-lever__fill, .ph-lever--off .ph-lever__thumb { opacity: 0.3; }
+.ph-levers__rest { display: grid; margin-top: 0.5rem; border-top: 2px solid var(--ink); }
+.ph-line__go { flex: none; font-size: 1.0625rem; color: var(--ink-3); }
+.ph-line__icon { flex: none; font-size: 1.25rem; color: var(--ink-2); }
+
+/* What's being tried, on the bar of areas for as long as it is tried. */
+.ph-trying { position: sticky; bottom: 0; z-index: 4; flex: none; display: flex; align-items: center; gap: 0.5rem; margin-top: auto; padding: 0.5rem calc(var(--ph-gutter) + var(--ph-right)) 0.5rem calc(var(--ph-gutter) + var(--ph-left)); background: var(--chip); color: var(--on-chip); animation: ph-trying 0.5s var(--ph-settle) both; }
+@keyframes ph-trying { from { transform: translateY(110%); } }
+/* While it stands there, the first screen keeps clear of it: the keys under the chart stay in reach. */
+.ph-area:has(> .ph-trying) > :is(.ph-plan, .ph-inc, .ph-ev) { padding-bottom: 3.75rem; }
+.ph-trying__hatch { flex: none; align-self: stretch; width: 0.5rem; background: repeating-linear-gradient(-45deg, var(--on-chip) 0 2px, transparent 2px 6px); }
+.ph-trying__text { flex: 1; min-width: 0; font-size: 0.875rem; font-weight: 660; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.ph-trying > .ph-btn { flex: none; padding: 0 0.75rem; background: oklch(0.21 0.055 var(--hue) / 0.13); color: var(--on-chip); font-size: 0.9375rem; }
+.ph-trying > .ph-btn--primary { background: var(--on-chip); color: var(--chip); }
+
+/* ------------------------------------------------------------------------------------------------------
+   A strip of periods the thumb runs along. */
+
+.ph-strip { display: grid; gap: 0.25rem; }
+.ph-strip__plot { position: relative; height: 3.75rem; border-bottom: 2px solid var(--ink); touch-action: pan-y; }
+.ph-strip__solid, .ph-strip__ahead, .ph-strip__under { position: absolute; inset: 0; }
+.ph-strip__solid { background: var(--c, var(--accent)); }
+.ph-strip__ahead { background-color: color-mix(in oklch, var(--c, var(--accent)) 24%, transparent); background-image: repeating-linear-gradient(-45deg, var(--c, var(--accent)) 0 2px, transparent 2px 7px); }
+.ph-strip__under { background-color: color-mix(in oklch, var(--flare) 30%, transparent); background-image: repeating-linear-gradient(-45deg, var(--flare) 0 2px, transparent 2px 7px); }
+.ph-strip__zero { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px solid var(--ink-3); }
+.ph-strip__at { position: absolute; top: -0.3125rem; bottom: -0.3125rem; min-width: 4px; border-radius: 0.125rem; background: color-mix(in oklch, var(--ink) 20%, transparent); box-shadow: inset 0 0 0 2px var(--ink); pointer-events: none; transition: left 0.4s var(--ph-settle); }
+.ph-strip__ends { display: flex; justify-content: space-between; }
+.ph-steps { display: flex; gap: 0.375rem; margin-left: auto; }
+.ph-yf { display: grid; }
+.ph-yf > .label { padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); }
+
+/* ------------------------------------------------------------------------------------------------------
+   Scenarios, and two of them compared. */
+
+.ph-pscns { display: grid; gap: 0.375rem; }
+.ph-pscn { display: flex; align-items: center; gap: 0.5rem; }
+.ph-pscn__main { display: grid; gap: 0.1875rem; flex: 1; min-width: 0; padding: 0.625rem 0.75rem 0.6875rem; border-radius: 0.875rem; background: var(--fill); text-align: left; transition: transform 0.35s var(--ph-settle), background-color 0.15s, color 0.15s; }
+.ph-pscn__main:active { transform: scale(0.97); }
+.ph-pscn--on > .ph-pscn__main { background: var(--accent); color: var(--on-accent); }
+.ph-pscn__main > * { min-width: 0; }
+.ph-pscn__head { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; font-size: 1.0625rem; font-stretch: 106%; }
+.ph-pscn__own { flex: none; padding: 0 0.375rem; border-radius: 0.3125rem; box-shadow: inset 0 0 0 1.5px currentColor; font-size: 0.75rem; font-weight: 640; font-stretch: 92%; opacity: 0.8; white-space: nowrap; }
+.ph-pscn__sum { opacity: 0.72; }
+.ph-pscn__track { position: relative; height: 0.5rem; margin: 0.1875rem 0 0.0625rem; border-radius: 0.125rem; background: color-mix(in oklch, currentColor 15%, transparent); }
+.ph-pscn__run { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: currentColor; transition: width 0.6s var(--ph-settle); }
+.ph-pscn__short { position: absolute; top: 0; bottom: 0; background: var(--flare); }
+.ph-pscn__out { display: flex; justify-content: space-between; gap: 0.75rem; white-space: nowrap; }
+.ph-cmp__pick { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.375rem 0.75rem; }
+.ph-cmp__chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.ph-cmp__plot { position: relative; height: 11rem; margin: 0 calc(-1 * (var(--ph-gutter) + var(--ph-right))) 0 calc(-1 * (var(--ph-gutter) + var(--ph-left))); overflow: hidden; border-bottom: 2px solid var(--ink); touch-action: pan-y; }
+.ph-cmp__more, .ph-cmp__less { position: absolute; inset: 0; }
+.ph-cmp__more { background-color: color-mix(in oklch, var(--pos) 24%, transparent); background-image: repeating-linear-gradient(-45deg, var(--pos) 0 2px, transparent 2px 7px); }
+.ph-cmp__less { background-color: color-mix(in oklch, var(--flare) 30%, transparent); background-image: repeating-linear-gradient(-45deg, var(--flare) 0 2px, transparent 2px 7px); }
+.ph-cmp__zero { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px solid var(--ink-3); }
+.ph-cmp__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ph-cmp__lines path { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.ph-cmp__b { stroke-dasharray: 5 4; }
+.ph-cmp__at { position: absolute; top: 0; bottom: 0; min-width: 2px; background: color-mix(in oklch, var(--ink) 14%, transparent); box-shadow: inset -2px 0 0 var(--ink); pointer-events: none; }
+.ph-cmp__ends { display: flex; justify-content: space-between; margin-top: -0.5rem; color: var(--ink-2); }
+.ph-cmp__table { display: grid; }
+.ph-cmp__row { display: grid; grid-template-columns: minmax(0, 1fr) 6rem 6rem; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0.25rem 0; border-bottom: 1px solid var(--rule); }
+.ph-cmp__row:last-child { border-bottom: 0; }
+.ph-cmp__row > :not(:first-child) { text-align: right; white-space: nowrap; }
+.ph-cmp__row--head { min-height: 0; padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); }
+.ph-cmp__best { font-weight: 760; }
+
+/* ------------------------------------------------------------------------------------------------------
+   Accounts and their growth. */
+
+.ph-accts__kind { display: grid; }
+.ph-accts__head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); }
+.ph-accts__head > .title { font-size: 1.0625rem; }
+.ph-accts__head > .num { font-weight: 700; }
+.ph-acct { display: grid; gap: 0.1875rem; width: 100%; padding: 0.5625rem 0 0.6875rem; border-bottom: 1px solid var(--rule); text-align: left; transition: transform 0.35s var(--ph-settle); }
+.ph-acct:last-child { border-bottom: 0; }
+.ph-acct:active { transform: scale(0.98); }
+.ph-acct__line { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; font-weight: 640; }
+.ph-acct__value { flex: none; font-weight: 720; }
+.ph-acct__what { line-height: 1.3; }
+.ph-acct__bar { height: 0.375rem; margin-top: 0.125rem; border-radius: 0.125rem; background: var(--fill-2); overflow: hidden; }
+.ph-acct__bar > span { display: block; height: 100%; border-radius: inherit; transition: width 0.8s var(--ph-settle); }
+.ph-acct--out .ph-acct__line { color: var(--ink-2); }
+.ph-accts__more { align-self: flex-start; }
+.ph-growth .ph-readout { align-items: center; }
+.ph-growth .ph-readout > .ph-seg { flex: 0 0 10.5rem; }
+.ph-growth .ph-seg__item { padding: 0 0.25rem; font-size: 0.8125rem; }
+.ph-growth__acct { display: grid; border-top: 2px solid var(--ink); }
+.ph-growth__changed { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 0.125rem; background: var(--accent); }
+
+/* ------------------------------------------------------------------------------------------------------
+   The calculators. */
+
+.ph-calc__bars { position: relative; height: 8rem; border-bottom: 2px solid var(--ink); touch-action: pan-y; }
+.ph-calc__all, .ph-calc__in { position: absolute; inset: 0; }
+.ph-calc__all { --c: var(--accent); background-color: color-mix(in oklch, var(--c) 22%, transparent); background-image: repeating-linear-gradient(-45deg, var(--c) 0 2px, transparent 2px 7px); }
+.ph-calc__bars--cost > .ph-calc__all { --c: var(--c2); }
+.ph-calc__in { background: var(--accent); }
+.ph-calc__at { position: absolute; top: 0; bottom: 0; min-width: 2px; background: color-mix(in oklch, var(--ink) 16%, transparent); box-shadow: inset -2px 0 0 var(--ink); pointer-events: none; }
+.ph-calc__ends { display: flex; justify-content: space-between; margin-top: -0.5rem; }
+.ph-calc__split { display: flex; gap: 2px; height: 1.5rem; }
+.ph-calc__split > span { min-width: 0.25rem; background: var(--c); transition: flex-grow 0.6s var(--ph-settle); }
+.ph-calc__split > .ph-calc__part--hatch { background: color-mix(in oklch, var(--c) 24%, transparent) repeating-linear-gradient(-45deg, var(--c) 0 2px, transparent 2px 6px); }
+.ph-calc .ph-readout__caption { align-self: center; }
+.ph-calc .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+
+/* Held sideways: the head beside the chart. */
+@media (orientation: landscape) and (max-height: 34rem) {
+  .ph-plan { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; min-height: 100dvh; }
+  .ph-plan > .ph-head { grid-row: 1 / 3; padding-bottom: 0.5rem; }
+  .ph-plan .ph-head__detail { display: none; }
+  .ph-plan .ph-figure { font-size: min(3.5rem, 15cqi) !important; height: 3.75rem; }
+  .ph-plan .ph-head__caption { font-size: 0.9375rem; margin-top: 0.25rem; }
+  .ph-plan .ph-facts { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem 0.625rem; margin-top: 0.5rem; }
+  .ph-plan__bar { padding: calc(var(--ph-top) + 0.5rem) var(--ph-gutter) 0.375rem 0; }
+  .ph-plan__chart { min-height: 0; }
+  .ph-plan__keys { grid-column: 1 / -1; }
+  .ph-pkey { padding-top: 0.375rem; padding-bottom: 0.5rem; }
+  .ph-pkey__value { font-size: 1.0625rem; }
+  .ph-levers__live { top: var(--ph-tap); }
+  .ph-hz--mini { grid-template-rows: 5rem; }
+}

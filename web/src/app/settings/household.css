@@ -1,0 +1,4 @@
+/* The household form, shared by the settings of every design. */
+.household { display: grid; gap: 1rem; align-content: start; }
+.household__actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+.lt-household { max-width: 40rem; padding-block: 1.5rem; }

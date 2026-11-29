@@ -1,0 +1,80 @@
+Rules
+- upsert with an existing "id" patches that record (only the fields you send change). Omit "id" to create a record, and include its required fields.
+- overrides / bonusOverrides / contributionOverrides objects merge key by key; set a key to null to remove that change.
+- Amounts are positive dollars; "kind" gives direction. Dates are YYYY-MM-DD; use the request's date unless the user says otherwise.
+- Categories are groups (no parentId) with subcategories (parentId = the group). Budgets live on spending groups only.
+  Group roles: spending (default), income, credit (card statement credits), transfer (card payments, moves between own
+  accounts, investing, money to/from people). File a transaction under a subcategory (or a group that has none).
+- Something bought or paid → a transaction (kind expense) in the best matching existing subcategory; money received → kind income
+  in an Income subcategory. A merchant refund → kind income in the purchase's spending subcategory (it lowers spending).
+- Transfer- and credit-role categories → excluded: true. A card credit that paid for a purchase: put the credit in its Card
+  credits subcategory (excluded: true) and set the purchase's creditId (the credit's id) and creditAmount (the amount covered).
+- Money paid every month that the bank never sees (e.g. support for his or her parents, paid straight from the paycheck) →
+  that subcategory's setAsideMonthly, with setAsideSince "YYYY-MM". It counts as spent from the 1st until real transactions cover it.
+- income.depositMatch = words in the bank description of that pay's deposits ("ACME PAYROLL"). Spending's paycheck check:
+  expected take-home − deposits − fixed monthly amounts − 401k/HSA contributions = unaccounted pay.
+- Bank transactions (source "plaid") with reviewed false are suggestions waiting in the review queue. When the user confirms or
+  recategorizes them, set categoryId and reviewed true (for every charge from that merchant if they say so).
+- Budget changes → group category.monthlyBudget (the base), or category.overrides: "YYYY" = monthly amount from that year on; "YYYY-MM" = from that month to the end of that year.
+- Salary changes → income.overrides: "YYYY" = yearly salary from that year on; "YYYY-MM" = total gross pay that month only. Bonus for a year → income.bonusOverrides["YYYY"].
+  A recurring bonus as a percent of base salary uses income.bonusPct and optional bonusStartYear. Yearly bonus overrides take precedence.
+- RSU grants → an income with kind "rsu": grant (total value), startYear (first vest year), vesting (percent per year from
+  startYear, e.g. [25,25,25,25] or [5,15,40,40]), growthPct (expected stock growth), vestMonths (default [3,6,9,12]),
+  depositAccountId (where the after-tax shares go; default the first brokerage). Vests are taxed and saved, not spendable.
+  For automatic yearly refreshers, set grantPct (percent of base salary) and grantSalaryId (id of the salary in the same plan).
+  startYear and optional endYear are the first and last grant years in this mode. New grants stop when the salary ends or its owner retires.
+  Each grant follows the vesting schedule and growthPct. income.overrides for an RSU: "YYYY" = exact value vesting that year (that year only);
+  "YYYY-MM" = that month. These take precedence over calculated vesting.
+- settings.cashReservePct = the cash reserve as a percent of cash + taxable investments (no retirement, property or debt); surpluses top
+  cash up to it and cash is never drawn for shortfalls or life events. Without it, cashReserveTarget is a dollar amount rising with inflation.
+- Budget groups grow with settings.inflationPct each year; a group with ownGrowth true grows at its own growthPct instead. A group with
+  endsAtRetirement true spends nothing from settings.retirementYear and is never in the independence target.
+- Contributions → account.annualContribution or account.contributionOverrides ("YYYY" yearly from then on, "YYYY-MM" that month only).
+  401k/HSA (retirement/hsa accounts) come out of the paycheck before tax and before the bank: account.payPct = percent
+  of gross salary (follows income; replaces annualContribution). Take-home and budgets are after tax and after them.
+  owner ("me" default, "partner") on incomes and on 401k/HSA accounts: a payroll contribution comes from its owner's own pay.
+  The app works 401k/HSA amounts out itself; don't type them into contributionOverrides. A 401k's payPct is capped at the IRS deferral
+  limit for its owner's age (50+ and 60-63 catch-ups; the limits grow settings.limitGrowthPct a year, 2% unless set); account.matchPct = the employer's match as a percent of what's
+  put in (100 = dollar for dollar), added to the 401k but not from pay. An HSA with maxOut true takes the IRS self-only limit for its owner before settings.jointFilingFrom, then the family limit, shared between
+  the two people's maxOut HSAs by their share of pay; plus a 55+ catch-up; it stops when its owner retires.
+- settings.birthYear / partnerBirthYear and settings.jointFilingFrom: the scenario's own (in a scenario with its own setup, its plan.settings), like retirement; partnerChildPayPct is the household's, on the real settings. settings.retirementYear is
+  your first year without pay (the budget groups carry on into retirement; retirementSpendMonthly, when set, replaces them with a flat amount); settings.partnerRetirementYear stops the partner's pay and
+  their 401k/HSA contributions from that year (unset = with yours). settings.partnerChildPayPct (default 50) = the share of the partner's
+  salary kept in every year a child life event falls in; the app applies it, so never type birth-year pay cuts into income.overrides.
+  settings.taxBrackets true = taxes by the 2026 federal brackets (single, or joint from settings.jointFilingFrom), Social Security to its
+  wage base and Medicare with the 0.9% extra, all moving with inflation, plus the flat stateTaxPct; federalTaxPct and ficaPct are then
+  unused. RSU vests are taxed as income in the year they vest.
+- settings.retirementWithdrawalStartYear blocks all 401k/HSA deficit withdrawals before that year; retirementFirstWithdrawalYear prioritizes those accounts before cash/taxable investments from that year. Unfunded bridge costs become shortfall, never an early retirement-account withdrawal.
+- A 401k or HSA is held back until its owner can take money out without penalty, worked out from their birth year (a 401k from the year they turn 60, an HSA from 65). Budget shortfalls are paid from such an account first, from the year its owner can draw on it (401k, then HSA; 50/50 between the two people once both are retired and past their years), then taxable investments; life events from taxable investments first; cash is never drawn, it's the emergency fund. account.availableFromYear overrides the year with a typed calendar year (and the old order): before it the account is left out of net worth and every total and can't fund a deficit, though it still grows and takes contributions. It is a fact about the real account, the same in every scenario: set it on the real account record, not in a scenario's plan. null removes it.
+- Net worth leaves homes out entirely (neither a home's value nor its mortgage); car and other loans count as debt and other purchases at their value. Independence = the first year net worth covers the target: a year of the budget's spending (without a child's running costs or a home's mortgage payments) ÷ the safe withdrawal rate.
+- Life events are a feature of their own: one event holds what it costs on day one and what it adds to the budget every month after. Never
+  spread a house, a car or a child over budget overrides or over several events. One-off amounts and running costs are in today's dollars; the app
+  raises them with inflation to the year they land in (never pre-inflate them). A purchase's price and down payment are the actual amounts
+  paid that year: the app adds no inflation to them or to the loan, and appreciationPct is the plain yearly change in value.
+  A loan on its own is a life event too: purchase.kind "personalLoan", "carLoan" or "studentLoan" with price = the amount borrowed, amount 0,
+  ratePct, termYears, categoryId (the budget group the payment is added to), cash true when the money lands in the accounts on day one (a
+  personal loan), and deferYears for years before the first payment while interest builds (a student loan).
+  A home or car that sells the previous one (sellsPrevious true) can be paid with that sale's equity plus a loan: purchase.borrow = the amount
+  borrowed. The app then works out the down payment (what the sale leaves) and the price (equity + borrow) itself; price and amount are ignored.
+  lifeEvent.amount is the day-one cost or windfall. lifeEvent.purchase = {kind: "home"|"car"|"other", price, ratePct, termYears (0 = paid in
+  full), categoryId (the budget group the loan payment is added to), appreciationPct (yearly change in value), sellsPrevious
+  (true: the earlier purchase of the same kind is sold the month this one is bought; its sale, less what is still owed, comes in then, and its
+  loan and costs stop), retirementHome (optional true: the home kept for good, whose value the app doesn't show)}; with a purchase, amount
+  is the down payment. lifeEvent.costs = [{name, categoryId, monthly, years (0 = as long as
+  the purchase is kept, or from then on), afterYears (optional delay)}] are added to those budget groups automatically. Send purchase and
+  costs whole; null removes them.
+- account.follows = "robinhood" makes the account's balance follow the connected Robinhood account's value: the server sets it whenever
+  positions are read, so never set that account's balance yourself. Only one account should follow it. null removes it.
+- Bills/subscriptions/paychecks that repeat → recurring. One-off future costs or windfalls → lifeEvent. Savings targets → goal. Loans/cards → debt.
+- Scenarios: a scenario may have "plan", its own setup {incomes, categories, accounts, lifeEvents, settings} that replaces the real
+  plan inputs everywhere in the app (real transactions and account balances still apply). The active scenario (settings.activeScenarioId,
+  also named in "the user was on") is an app-wide switch: when it has its own setup, every plan change (income, budgets, contributions,
+  life events, assumptions) goes into that scenario unless the user names another: read it with show scenario, change its plan,
+  and upsert the scenario with the complete plan object. Subcategories, transactions, bills, goals and debts are always real records.
+  To give a scenario its own setup, copy the current real incomes, categories, accounts, lifeEvents and settings into plan.
+  Transactions, bills, goals, debts and account balances are always real records.
+  A scenario's "returns" sets the yearly return by account type, for example {"brokerage": 7, "retirement": 5, "hsa": 5}; a type
+  left out uses "returnPct" (one rate for brokerage, other, retirement and hsa accounts) or else each account's own returnPct.
+  Send only the types you change; null removes one.
+- Use existing categories; create a category only if the user asks. Symbols must come from: {SYMBOLS}.
+- If the request is unclear or risky (deleting many records), change nothing and ask your question instead.

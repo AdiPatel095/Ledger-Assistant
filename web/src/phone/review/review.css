@@ -1,0 +1,108 @@
+/* To review in the hand: the pile to read, the merchant in hand to work. Everything here is prefixed `ph-rev`. */
+
+.ph-rev { display: flex; flex-direction: column; flex: none; min-height: calc(100dvh - var(--ph-bar) - var(--ph-bottom)); }
+/* What the thumb is reading keeps to one line, so the pile doesn't move under it. */
+.ph-rev__caption { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ------------------------------------------------------------------------------------------------------
+   The pile: one block per merchant, its area the money waiting. It stands on what's under it and grows
+   upward, the next merchant at its foot. */
+
+.ph-rev-pile { position: relative; flex: 1 1 0; min-height: 9rem; margin: 0.5rem calc(var(--ph-gutter) + var(--ph-right)) 0 calc(var(--ph-gutter) + var(--ph-left)); touch-action: pan-y; }
+.ph-rev-pile__stack { position: absolute; inset: 0; isolation: isolate; display: flex; flex-wrap: wrap-reverse; align-content: flex-start; align-items: flex-start; gap: 2px; }
+/* Hatched: suggested, not yet filed. */
+.ph-rev-block { position: relative; flex: none; border-radius: 0.3125rem; background: repeating-linear-gradient(-45deg, var(--c, var(--ink-3)) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--c, var(--ink-3)); }
+.ph-rev-block--none { background-image: repeating-linear-gradient(-45deg, var(--ink-3) 0 1.5px, transparent 1.5px 8px); }
+.ph-rev-block--on { background-color: color-mix(in oklch, var(--c, var(--ink-2)) 36%, transparent); box-shadow: inset 0 0 0 2.5px var(--ink); }
+/* The merchant in hand is being swiped to "yes": its block turns from hatched to solid with the swipe. */
+.ph-rev-block--on::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--c, var(--ink-2)); box-shadow: inherit; opacity: var(--rev-yes, 0); }
+.ph-rev-block--at { z-index: 1; filter: brightness(1.2); box-shadow: 0 0 0 2px var(--stage), 0 0 0 4px var(--ink); }
+.ph-rev-block__label { position: absolute; left: 0.375rem; top: 50%; display: flex; gap: 0.4375rem; max-width: calc(100% - 0.75rem); padding: 0.0625rem 0.375rem; border-radius: 0.3125rem; background: var(--stage); transform: translateY(-50%); overflow: hidden; white-space: nowrap; font-size: 0.75rem; font-weight: 680; font-stretch: 90%; pointer-events: none; }
+.ph-rev-block__label > .num { flex: none; opacity: 0.72; }
+/* Solid: filed. */
+.ph-rev-pile--solid .ph-rev-block { background: var(--c, var(--ink-3)); box-shadow: inset 0 1px 0 oklch(0.15 0.04 var(--hue) / 0.3); }
+.ph-rev-pile--solid .ph-rev-block--at { box-shadow: 0 0 0 2px var(--stage), 0 0 0 4px var(--ink); }
+.ph-rev-pile--solid .ph-rev-block__label { padding: 0; background: none; color: oklch(0.19 0.045 var(--hue)); }
+
+/* ------------------------------------------------------------------------------------------------------
+   The merchant in hand, at the thumb. It falls into the hand when it becomes the one. */
+
+.ph-rev-hand { position: relative; flex: none; margin: 0.5rem calc(var(--ph-gutter) + var(--ph-right)) 0 calc(var(--ph-gutter) + var(--ph-left)); border-radius: 1.125rem; overflow: hidden; animation: ph-rev-fall 0.52s var(--ph-land) both; }
+@keyframes ph-rev-fall { from { transform: translateY(-3.25rem); opacity: 0; } 30% { opacity: 1; } }
+/* What a swipe uncovers: "Confirm" from the left, "Choose" from the right; the word widens as the swipe nears its mark. */
+.ph-rev-hand__under { position: absolute; inset: 0; display: flex; align-items: center; gap: 0.4375rem; padding: 0 0.875rem; visibility: hidden; white-space: nowrap; font-size: 1.125rem; font-weight: 740; font-stretch: calc(70% + 62% * var(--t, 0)); }
+.ph-rev-hand__under > .icon { font-size: 1.5rem; }
+.ph-rev-hand__under--yes { background: var(--pos); color: oklch(0.2 0.06 158); }
+.ph-rev-hand--open > .ph-rev-hand__under--yes { background: var(--fill-2); color: var(--ink); }
+.ph-rev-hand__under--choose { justify-content: flex-end; background: var(--accent); color: var(--on-accent); }
+.ph-rev-hand[data-side='yes'] > .ph-rev-hand__under--yes, .ph-rev-hand[data-side='choose'] > .ph-rev-hand__under--choose { visibility: visible; }
+.ph-rev-hand__top { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; padding: 0.75rem 0.875rem 0.875rem; border-radius: inherit; overflow: hidden; background: var(--stage-2); touch-action: pan-y; transform: translateX(var(--x, 0px)); }
+.ph-rev-hand[data-state='back'] > .ph-rev-hand__top { transition: transform 0.5s var(--ph-settle); }
+.ph-rev-hand[data-state='gone'] > .ph-rev-hand__top { transform: translateX(108%); transition: transform 0.2s cubic-bezier(0.4, 0, 1, 1); }
+.ph-rev-hand__what { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0.125rem; width: 100%; min-height: var(--ph-tap); }
+.ph-rev-hand__line { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; min-width: 0; }
+.ph-rev-hand__name { font-size: 1.25rem; font-stretch: 114%; transition: font-stretch 0.4s var(--ph-settle); }
+.ph-rev-hand__what[data-press] .ph-rev-hand__name { font-stretch: 92%; }
+.ph-rev-hand__total { flex: none; font-size: 1.25rem; }
+.ph-rev-hand__sure { flex: none; white-space: nowrap; }
+.ph-rev-hand__act { display: flex; gap: 0.5rem; }
+.ph-rev-hand__act > .ph-btn { flex: none; }
+.ph-rev-cat { display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 0; min-height: var(--ph-tap); padding: 0 0.5rem 0 0.875rem; border-radius: 0.75rem; background: var(--fill); font-weight: 640; font-stretch: 100%; transition: transform 0.35s var(--ph-settle), font-stretch 0.35s var(--ph-settle); }
+.ph-rev-cat:active { transform: scale(0.96); font-stretch: 86%; }
+.ph-rev-cat > i { width: 0.75rem; height: 0.75rem; border-radius: 0.1875rem; flex: none; background: var(--c, transparent); box-shadow: inset 0 0 0 1.5px var(--c, var(--ink-3)); }
+.ph-rev-cat > .truncate { flex: 1; }
+.ph-rev-cat > .icon { flex: none; font-size: 1.25rem; color: var(--ink-2); }
+
+/* Under the hand: what was just done and the way back, or the key to the pile. */
+.ph-rev__floor { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex: none; min-height: 3.5rem; padding: 0.375rem calc(var(--ph-gutter) + var(--ph-right)) 0.5rem calc(var(--ph-gutter) + var(--ph-left)); color: var(--ink-2); }
+.ph-rev__floor > .ph-btn { flex: none; color: var(--ink); }
+.ph-rev-key { width: 1.125rem; height: 0.625rem; border-radius: 0.125rem; background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+.ph-rev-key--none { background-image: repeating-linear-gradient(-45deg, var(--ink-3) 0 1.5px, transparent 1.5px 8px); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+/* With nothing waiting: undo, and the way to the month. */
+.ph-rev__after { display: grid; gap: 0.5rem; flex: none; padding: 0.75rem calc(var(--ph-gutter) + var(--ph-right)) 1rem calc(var(--ph-gutter) + var(--ph-left)); }
+
+/* ------------------------------------------------------------------------------------------------------
+   The queue as a list; a merchant a row, swiped to the right to confirm. */
+
+.ph-rev-list { display: grid; }
+.ph-rev-row { display: flex; align-items: center; gap: 0.75rem; min-height: 3.75rem; border-bottom: 1px solid var(--rule); background: var(--ph-here); }
+.ph-rev-row__text { display: grid; gap: 0.0625rem; flex: 1; min-width: 0; padding: 0.5rem 0; }
+.ph-rev-row__line { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; min-width: 0; font-weight: 640; }
+.ph-rev-row__line > .truncate { font-stretch: 100%; transition: font-stretch 0.4s var(--ph-settle); }
+.ph-rev-row__line > .num { flex: none; }
+.ph-rev-row--on .ph-rev-row__line > .truncate { font-weight: 740; font-stretch: 114%; }
+.ph-rev-row__under { display: flex; align-items: center; gap: 0.375rem; min-width: 0; }
+.ph-rev-row__under > i { width: 0.5625rem; height: 0.5625rem; border-radius: 0.1875rem; flex: none; background: var(--c, transparent); box-shadow: inset 0 0 0 1.5px var(--c, var(--ink-3)); }
+.ph-rev-row__under > .truncate { flex: 1; }
+.ph-rev-row__when { flex: none; white-space: nowrap; }
+.ph-rev-acts { display: grid; gap: 0.5rem; }
+
+/* ------------------------------------------------------------------------------------------------------
+   Sheets: the choice of category, and a merchant's charges one by one. */
+
+/* A long merchant name gives way to the figures beside it, not the other way round. */
+.ph-rev-nowrap { white-space: nowrap; }
+.ph-rev-choice { display: grid; gap: 0.4375rem; }
+.ph-rev-choice__group { display: flex; align-items: center; gap: 0.4375rem; }
+.ph-rev-choice__group > i { width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; flex: none; }
+.ph-rev-choice__keys { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.ph-rev-charges { display: grid; }
+.ph-rev-charge { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.125rem 0.75rem; padding: 0.625rem 0; border-bottom: 1px solid var(--rule); }
+.ph-rev-charge:last-child { border-bottom: 0; }
+.ph-rev-charge__what { font-weight: 640; overflow-wrap: anywhere; }
+.ph-rev-charge__amount { justify-self: end; font-weight: 680; white-space: nowrap; }
+.ph-rev-charge__text { display: grid; gap: 0.0625rem; min-width: 0; }
+.ph-rev-charge__act { display: flex; gap: 0.375rem; }
+
+/* Held sideways: the head beside the pile and the hand. */
+@media (orientation: landscape) and (max-height: 34rem) {
+  .ph-rev { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; min-height: 100dvh; }
+  .ph-rev > .ph-head { grid-row: 1 / -1; padding-bottom: 0.5rem; }
+  .ph-rev .ph-figure { font-size: min(4.25rem, 22cqi) !important; }
+  .ph-rev .ph-facts { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem 0.625rem; margin-top: 0.5rem; }
+  .ph-rev-pile { min-height: 4.5rem; margin: calc(var(--ph-top) + 0.75rem) var(--ph-gutter) 0 0.5rem; }
+  .ph-rev-hand { margin: 0.5rem var(--ph-gutter) 0 0.5rem; }
+  .ph-rev-hand__top { padding-top: 0.875rem; padding-bottom: 0.625rem; }
+  .ph-rev__floor, .ph-rev__after { padding-left: 0.5rem; padding-right: var(--ph-gutter); }
+  .ph-rev__floor { min-height: 3rem; padding-bottom: calc(0.25rem + var(--ph-bottom)); }
+}

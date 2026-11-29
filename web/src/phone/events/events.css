@@ -1,0 +1,129 @@
+/* Life events in the hand. The first screen is on the stage; the trying bar and the strip of periods are
+   styled by plan.css, which the area loads too. */
+
+.ph-ev { display: flex; flex-direction: column; flex: none; min-height: calc(100dvh - var(--ph-bar) - var(--ph-bottom)); }
+.ph-ev > .ph-head { padding-bottom: 0.75rem; }
+.ph-ev__bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0 calc(var(--ph-gutter) + var(--ph-right)) 0.5rem calc(var(--ph-gutter) + var(--ph-left)); }
+.ph-ev__swatch { width: 0.75rem; height: 0.75rem; border-radius: 0.125rem; background-color: color-mix(in oklch, var(--ink) 22%, transparent); background-image: repeating-linear-gradient(-45deg, var(--ink) 0 2px, transparent 2px 5px); }
+.ph-ev__swatch--in { background-color: color-mix(in oklch, var(--pos) 26%, transparent); background-image: repeating-linear-gradient(-45deg, var(--pos) 0 2px, transparent 2px 5px); }
+/* The road takes what the head leaves, and never less than its four rows of signs, its three lanes at their
+   least and its years need (any less and the last lane is cut off). At the largest text that is a little
+   more than the screen has, and the first screen scrolls by about a row. */
+.ph-ev__chart { flex: 1 1 0; display: flex; min-height: 24.25rem; }
+/* While something is being tried the bar stands on the bar of areas: the road gives up that much height, so
+   its years stay in sight above it. */
+.ph-area:has(> .ph-trying) .ph-ev__chart { min-height: 22rem; }
+
+/* ------------------------------------------------------------------------------------------------------
+   The road. */
+
+.ph-road { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) 1.875rem; padding-top: 0.25rem; }
+.ph-road__signs { position: relative; z-index: 2; }
+
+/* A sign: a plate on a post that reaches down to the road. It comes down in its turn, rocks on its post
+   and stands; carried, it follows the thumb, and put down it settles onto its year and rocks once more. */
+.ph-sign { position: absolute; height: 2.75rem; touch-action: pan-y; transition: left 0.5s var(--ph-settle), top 0.45s var(--ph-settle); animation: ph-plant 0.66s var(--ph-land) both; animation-delay: calc(var(--i) * 85ms); }
+@keyframes ph-plant { from { transform: translateY(-9rem); opacity: 0; } 30% { opacity: 1; } }
+.ph-sign__plate { position: absolute; inset: 0.125rem 0; display: flex; align-items: center; gap: 0.25rem; padding: 0 0.4375rem; border-radius: 0.4375rem; background: var(--chip); color: var(--on-chip); font-size: 0.8125rem; font-weight: 700; font-stretch: 80%; white-space: nowrap; transform-origin: 0 100%; transition: transform 0.35s var(--ph-settle), font-stretch 0.35s var(--ph-settle); animation: ph-rock 0.9s var(--ease-out) both; animation-delay: calc(var(--i) * 85ms + 0.3s); }
+.ph-sign--flip > .ph-sign__plate { transform-origin: 100% 100%; }
+@keyframes ph-rock { 0% { rotate: -9deg; } 35% { rotate: 5deg; } 60% { rotate: -2.5deg; } 80% { rotate: 1deg; } 100% { rotate: 0deg; } }
+.ph-sign__plate > .icon { flex: none; font-size: 1.0625rem; }
+.ph-sign__name { min-width: 0; }
+.ph-sign__year { flex: none; padding-left: 0.3125rem; border-left: 1.5px solid oklch(0.21 0.055 var(--hue) / 0.3); font-stretch: 100%; }
+.ph-sign--tight > .ph-sign__plate { justify-content: center; padding: 0; }
+.ph-sign--in > .ph-sign__plate { background: var(--pos); color: oklch(0.2 0.06 158); }
+.ph-sign--fixed > .ph-sign__plate { background: var(--fill-2); color: var(--ink); }
+.ph-sign__post { position: absolute; top: calc(100% - 0.125rem); left: 0; width: 2px; height: var(--post); background: var(--chip); opacity: 0.55; pointer-events: none; transform-origin: top; animation: ph-post 0.4s var(--ease-out) both; animation-delay: calc(var(--i) * 85ms + 0.25s); }
+.ph-sign--flip > .ph-sign__post { left: auto; right: 0; }
+@keyframes ph-post { from { transform: scaleY(0); } }
+.ph-sign[data-press] > .ph-sign__plate { transform: scale(0.94); font-stretch: 84%; }
+.ph-sign[data-press='held'] > .ph-sign__plate { transform: scale(1.05); }
+.ph-sign--carried { z-index: 3; transition: none; }
+.ph-sign--carried > .ph-sign__plate { transform: translateY(-0.25rem) scale(1.06); rotate: -3deg; transition: transform 0.2s var(--ease-out), rotate 0.2s var(--ease-out); }
+.ph-sign--carried > .ph-sign__post { opacity: 1; }
+.ph-sign--rock > .ph-sign__plate { animation: ph-rock 0.8s var(--ease-out) both; }
+
+/* The lanes under the signs share the years; the thumb reads them by moving across. */
+.ph-road__lanes { position: relative; display: grid; grid-template-rows: minmax(4.5rem, 1.15fr) auto minmax(3.5rem, 1fr); min-height: 0; overflow: hidden; touch-action: pan-y; border-bottom: 2px solid var(--ink); }
+.ph-road__tag { position: absolute; left: 0.5rem; top: 0.125rem; z-index: 1; font-size: 0.75rem; font-weight: 560; font-stretch: 88%; color: var(--ink-2); white-space: nowrap; pointer-events: none; }
+.ph-road__day { position: relative; min-height: 0; }
+.ph-road__road { position: absolute; left: 0; right: 0; top: var(--line); height: 0.25rem; margin-top: -0.125rem; background: var(--ink); }
+/* Day-one money: a block standing on the road (money in) or hanging under it (money out), to one scale. */
+.ph-blk { position: absolute; width: var(--bw); height: var(--h); margin-left: calc(var(--bw) / -2 + var(--nth) * (var(--bw) + 2px)); border-radius: 0.125rem; animation: ph-stamp 0.5s var(--ph-settle) both; animation-delay: calc(var(--i) * 85ms + 0.45s); transition: left 0.5s var(--ph-settle), height 0.5s var(--ph-settle); }
+.ph-road--carrying .ph-blk { transition: none; }
+@keyframes ph-stamp { from { transform: scaleY(0); } }
+.ph-blk--out { top: calc(var(--line) + 0.1875rem); transform-origin: top; background-color: color-mix(in oklch, var(--ink) 22%, transparent); background-image: repeating-linear-gradient(-45deg, var(--ink) 0 2px, transparent 2px 6px); }
+.ph-blk--in { top: calc(var(--line) - 0.1875rem - var(--h)); transform-origin: bottom; background-color: color-mix(in oklch, var(--pos) 26%, transparent); background-image: repeating-linear-gradient(-45deg, var(--pos) 0 2px, transparent 2px 6px); }
+.ph-blk--tried { box-shadow: 0 0 0 1.5px var(--chip); }
+.ph-blk__amount { position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.6875rem; font-weight: 680; font-stretch: 88%; white-space: nowrap; }
+.ph-blk--end > .ph-blk__amount { left: auto; right: 0; transform: none; }
+.ph-blk--start > .ph-blk__amount { left: 0; transform: none; }
+.ph-blk--out > .ph-blk__amount { top: calc(100% + 0.0625rem); }
+.ph-blk--in > .ph-blk__amount { bottom: calc(100% + 0.0625rem); color: var(--pos); }
+.ph-road__was { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1.5px dashed var(--ink-2); pointer-events: none; }
+.ph-road__wasname { position: absolute; bottom: 0.125rem; left: 0.25rem; font-size: 0.6875rem; font-stretch: 86%; color: var(--ink-2); white-space: nowrap; }
+/* What's bought: a bar for as long as its loan runs, a line for as long as it's kept, a notch where it's sold. */
+.ph-road__kept { display: grid; gap: 0.1875rem; padding: 0.25rem 0 0.375rem; }
+.ph-span { position: relative; height: 0.5rem; }
+.ph-span__kept { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--c); transition: left 0.5s var(--ph-settle), width 0.5s var(--ph-settle); }
+.ph-span__loan { position: absolute; top: 0; bottom: 0; border-radius: 0.125rem; background-color: color-mix(in oklch, var(--c) 30%, transparent); background-image: repeating-linear-gradient(-45deg, var(--c) 0 2px, transparent 2px 6px); transition: left 0.5s var(--ph-settle), width 0.5s var(--ph-settle); }
+.ph-span__sold { position: absolute; top: -0.125rem; bottom: -0.125rem; width: 2px; margin-left: -1px; background: var(--ink); }
+.ph-road--carrying :is(.ph-span__kept, .ph-span__loan) { transition: none; }
+/* What's added to the budget each year, stacked by budget group. */
+.ph-road__adds { position: relative; min-height: 0; overflow: hidden; }
+.ph-road__col { position: absolute; top: 1.125rem; bottom: 0; width: calc(100% / var(--years)); transform-origin: bottom; animation: ph-rise-col 0.6s var(--ph-settle) both; animation-delay: calc(var(--i) * 16ms + 0.5s); }
+@keyframes ph-rise-col { from { transform: scaleY(0); } }
+.ph-road__part { position: absolute; left: 0; right: 1px; background-color: color-mix(in oklch, var(--c) 30%, transparent); background-image: repeating-linear-gradient(-45deg, var(--c) 0 2px, transparent 2px 6px); transition: bottom 0.4s var(--ph-settle), height 0.4s var(--ph-settle); }
+.ph-road--carrying .ph-road__part { transition: none; }
+.ph-road__at { position: absolute; top: 0; bottom: 0; z-index: 2; min-width: 2px; border-right: 2px solid var(--ink); background: color-mix(in oklch, var(--ink) 10%, transparent); pointer-events: none; }
+.ph-road__year { position: absolute; top: 0.25rem; right: 0.3125rem; padding: 0.125rem 0.4375rem; border-radius: 0.3125rem; background: var(--ink); color: var(--stage); font-weight: 720; white-space: nowrap; }
+.ph-road__year--right { right: auto; left: calc(100% + 0.3125rem); }
+.ph-road__years { position: relative; }
+.ph-road__yr { position: absolute; top: 0.375rem; transform: translateX(-50%); padding: 0.0625rem 0.3125rem; border-radius: 0.3125rem; font-size: 0.75rem; font-stretch: 86%; font-weight: 560; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ph-road__yr--at { z-index: 1; background: var(--ink); color: var(--stage); font-weight: 740; }
+
+/* Nothing on the road yet: the kinds of event, to add the first. */
+.ph-ev__blank { flex: 1; display: grid; align-content: center; gap: 0.5rem; padding: 1rem calc(var(--ph-gutter) + var(--ph-right)) 1.5rem calc(var(--ph-gutter) + var(--ph-left)); }
+.ph-ev__kind { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0 1rem; border-radius: 0.875rem; background: var(--fill); font-size: 1.0625rem; font-weight: 680; text-align: left; transition: transform 0.35s var(--ph-settle), font-stretch 0.35s var(--ph-settle); animation: ph-plant 0.6s var(--ph-land) both; animation-delay: calc(var(--i) * 70ms); }
+.ph-ev__kind:active { transform: scale(0.96); font-stretch: 86%; }
+.ph-ev__kind > .icon { font-size: 1.5rem; color: var(--accent); }
+
+/* ------------------------------------------------------------------------------------------------------
+   Every event, a row. */
+
+.ph-evs__list { display: grid; }
+.ph-evs__h { padding: 0.5rem 0 0.25rem; border-bottom: 2px solid var(--ink); }
+.ph-evrow { display: grid; gap: 0.1875rem; width: 100%; padding: 0.625rem 0 0.75rem; border-bottom: 1px solid var(--rule); }
+.ph-evrow > * { min-width: 0; }
+.ph-evrow__line { display: flex; align-items: center; gap: 0.5rem; font-weight: 660; }
+.ph-evrow__icon { flex: none; font-size: 1.25rem; color: var(--accent); }
+.ph-evrow__name { flex: 1; font-size: 1.0625rem; }
+.ph-evrow__when { flex: none; font-weight: 720; }
+.ph-evrow__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 0.1875rem; }
+.ph-evrow__col { display: grid; align-content: start; gap: 0.0625rem; min-width: 0; }
+.ph-evrow__figure { font-weight: 700; white-space: nowrap; }
+.ph-evrow__bar { display: flex; height: 0.5rem; margin: 0.125rem 0; border-radius: 0.125rem; background: var(--fill-2); overflow: hidden; }
+.ph-evrow__bar > span { background-color: color-mix(in oklch, var(--ink) 24%, transparent); background-image: repeating-linear-gradient(-45deg, var(--ink) 0 2px, transparent 2px 6px); transition: width 0.8s var(--ph-settle); }
+.ph-evrow__bar > .ph-evrow__in { background-color: color-mix(in oklch, var(--pos) 28%, transparent); background-image: repeating-linear-gradient(-45deg, var(--pos) 0 2px, transparent 2px 6px); }
+.ph-evrow__bar > .ph-evrow__hatch { background-color: color-mix(in oklch, var(--c) 30%, transparent); background-image: repeating-linear-gradient(-45deg, var(--c) 0 2px, transparent 2px 6px); }
+.ph-evrow--gone { opacity: 0.6; }
+
+/* Trying an event a year earlier or later, in its sheet. */
+.ph-ev__try { display: flex; align-items: center; gap: 0.625rem; padding: 0.375rem 0; border-top: 2px solid var(--ink); }
+.ph-ev__trywhat { display: grid; flex: 1; min-width: 0; }
+.ph-ev__tryyear { min-width: 3.5rem; font-size: 1.375rem; text-align: center; }
+
+/* Held sideways: the head beside the road. */
+@media (orientation: landscape) and (max-height: 34rem) {
+  .ph-ev { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); min-height: 100dvh; }
+  .ph-ev > .ph-head { grid-row: 1 / 3; padding-bottom: 0.5rem; }
+  .ph-ev .ph-head__detail { display: none; }
+  .ph-ev .ph-figure { font-size: min(3.5rem, 15cqi) !important; height: 3.75rem; }
+  .ph-ev .ph-head__caption { font-size: 0.9375rem; margin-top: 0.25rem; }
+  .ph-ev .ph-facts { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem 0.625rem; margin-top: 0.5rem; }
+  .ph-ev__bar { padding: calc(var(--ph-top) + 0.5rem) var(--ph-gutter) 0.375rem 0; }
+  .ph-ev__chart { min-height: 0; }
+  .ph-ev__blank { grid-column: 2; grid-row: 1 / 3; }
+  .ph-sign { height: 2.5rem; }
+  .ph-road__lanes { grid-template-rows: minmax(3.5rem, 1fr) auto minmax(3rem, 1fr); }
+}

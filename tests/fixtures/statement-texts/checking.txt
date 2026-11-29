@@ -1,0 +1,7 @@
+Northwind Total Checking
+October 16, 2026 through November 14, 2026
+CHECKING SUMMARY
+Beginning Balance $2,000.00
+Deposits and Additions 3,000.00
+Electronic Withdrawals -3,100.00
+Ending Balance $1,900.00

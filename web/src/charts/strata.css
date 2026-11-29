@@ -1,0 +1,123 @@
+/* The month as layers. Lives on the stage, so every color here is from the dark set. */
+
+.strata {
+  --play: 0;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) 8.5rem;
+  grid-template-rows: minmax(0, 1fr) 2.125rem;
+}
+
+.strata__ticks { position: relative; }
+.strata__tick { position: absolute; right: 0.625rem; transform: translateY(50%); font-size: 0.6875rem; font-stretch: 88%; color: var(--ink-3); font-variant-numeric: tabular-nums; transition: bottom 0.55s var(--ease-out); }
+
+.strata__plot { position: relative; contain: layout; border-bottom: 2px solid var(--ink); cursor: crosshair; touch-action: pan-y; }
+.strata__weekend { position: absolute; top: 0; bottom: 0; background: oklch(0.965 0.02 var(--hue) / 0.035); }
+.strata__grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--rule); transition: bottom 0.55s var(--ease-out); }
+
+/* A deposit: starts on its day and stays. */
+.dep {
+  position: absolute;
+  right: 0;
+  background: var(--c);
+  border-top-left-radius: 0.3125rem;
+  box-shadow: inset 0 1px 0 oklch(0.15 0.04 var(--hue) / 0.3);
+  overflow: hidden;
+  cursor: pointer;
+  transition: bottom 0.55s var(--ease-out), height 0.55s var(--ease-out), opacity 0.25s, filter 0.15s;
+}
+.dep--off { opacity: 0; pointer-events: none; }
+.dep--hot { filter: brightness(1.14) saturate(1.15); z-index: 1; }
+.dep--dim { opacity: 0.5; }
+.dep__label { position: absolute; left: 0.5625rem; top: 50%; transform: translateY(-50%); display: flex; gap: 0.5rem; overflow: hidden; white-space: nowrap; font-size: 0.75rem; font-weight: 660; font-stretch: 92%; color: oklch(0.19 0.045 var(--hue)); pointer-events: none; }
+.dep__name { min-width: 0; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; }
+.dep__label > .num { flex: none; }
+.dep__label > .num { opacity: 0.72; }
+
+/* Topsoil: every purchase too small to be a layer of its own, as one soft layer over the top. */
+.strata__soil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  cursor: pointer;
+  background-color: color-mix(in oklch, var(--soil, var(--ink)) 30%, transparent);
+  background-image: radial-gradient(color-mix(in oklch, var(--soil, var(--ink)) 30%, transparent) 0.75px, transparent 1.25px);
+  background-size: 0.375rem 0.375rem;
+  transition: clip-path 0.55s var(--ease-out), background-color 0.2s, opacity 0.25s;
+}
+.strata__soil--hot { background-color: color-mix(in oklch, var(--soil, var(--ink)) 46%, transparent); }
+.strata__soil--dim { opacity: 0.5; }
+.strata__soillabel { position: absolute; right: calc((1 - var(--play)) * 100% + 0.5625rem); z-index: 1; transform: translateY(50%); white-space: nowrap; font-size: 0.75rem; font-weight: 660; font-stretch: 92%; color: var(--ink); pointer-events: none; transition: bottom 0.55s var(--ease-out); }
+.strata__soillabel > .num { opacity: 0.72; }
+/* At the end of a month the label makes room for what sits at the right edge. */
+.strata__soillabel--in { right: 12rem; }
+
+/* Everything right of the playhead hasn't happened yet: what's spent carries on, dimmed. */
+.strata__curtain { position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--play) * 100%); z-index: 2; pointer-events: none; background: var(--stage); transition: background-color 0.7s var(--ease-out); }
+.strata--settled .strata__curtain { background: color-mix(in oklch, var(--stage) 82%, transparent); }
+
+/* Where the month is headed: hatching that keeps moving, because it hasn't happened. */
+.strata__ghost { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 0.7s var(--ease-out) 0.15s, clip-path 0.55s var(--ease-out); }
+.strata--settled .strata__ghost { opacity: 1; }
+.strata__hatch { position: absolute; inset: 0; overflow: hidden; }
+.strata__hatch::before {
+  content: '';
+  position: absolute;
+  inset: 0 -1rem 0 0;
+  background: repeating-linear-gradient(-45deg, var(--hatch, var(--ink-2)) 0 2px, transparent 2px 9px);
+  animation: march 1.6s linear infinite;
+  will-change: transform;
+}
+.strata__hatch--over { top: 0; --hatch: var(--flare); background: var(--stage); }
+@keyframes march { to { transform: translateX(-12.728px); } }
+
+.strata__lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: visible; }
+.strata__lines path { fill: none; vector-effect: non-scaling-stroke; }
+.strata__usual { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+.strata__ahead { stroke: var(--ink); stroke-width: 1.5; opacity: 0; transition: opacity 0.7s var(--ease-out) 0.15s; }
+.strata--settled .strata__ahead { opacity: 0.85; }
+
+.strata__ceiling { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--ink); z-index: 4; pointer-events: none; transition: bottom 0.55s var(--ease-out); }
+
+.strata__playhead { position: absolute; top: 0; bottom: 0; left: calc(var(--play) * 100%); width: 2px; margin-left: -1px; background: var(--chip); z-index: 5; pointer-events: none; }
+.strata__flag { position: absolute; top: 0; left: 0; padding: 0.125rem 0.4375rem; border-radius: 0 0.25rem 0.25rem 0; background: var(--chip); color: var(--on-chip); white-space: nowrap; }
+
+/* What's left, measured where it is: between what's spent and the budget. */
+.strata__gap {
+  position: absolute;
+  left: calc(var(--play) * 100% + 0.625rem);
+  width: 0.5rem;
+  min-height: 2px;
+  border: 2px solid var(--ink);
+  border-right: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out) 0.3s, bottom 0.55s var(--ease-out), height 0.55s var(--ease-out);
+}
+.strata--settled .strata__gap { opacity: 1; }
+.strata__gaplabel { position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 1.375rem; padding: 0.125rem 0.5rem; border-radius: 0.375rem; background: var(--stage); }
+.strata__gap--over { border-color: var(--flare); }
+.strata__gap--over > .strata__gaplabel { color: var(--neg); }
+.strata__gap--flip { left: auto; right: calc((1 - var(--play)) * 100% + 0.625rem); border-right: 2px solid var(--ink); border-left: 0; }
+.strata__gap--flip > .strata__gaplabel { left: auto; right: 0.875rem; }
+
+.strata__cursor { position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: var(--ink-2); z-index: 6; pointer-events: none; }
+.strata__tag { position: absolute; top: 0; left: 0; z-index: 8; display: grid; gap: 0.0625rem; max-width: 24rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: var(--chip); color: var(--on-chip); white-space: nowrap; pointer-events: none; transition: transform 0.14s var(--ease-out); }
+.strata__tagline { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.strata__swatch { width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; flex: none; }
+
+.strata__margin { position: relative; }
+.strata__note { position: absolute; left: 0.875rem; display: grid; transform: translateY(50%); white-space: nowrap; transition: bottom 0.55s var(--ease-out); }
+.strata__note > .figure { font-size: 1.1875rem; }
+.strata__note--ahead { opacity: 0; transition: opacity 0.7s var(--ease-out) 0.15s, bottom 0.55s var(--ease-out); }
+.strata--settled .strata__note--ahead { opacity: 1; }
+.strata__note.warn > .label { color: inherit; opacity: 0.8; }
+
+.strata__days { grid-column: 2; display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); align-items: center; }
+.strata__day { justify-self: center; min-width: 1.5rem; padding: 0.0625rem 0; border-radius: 0.3125rem; text-align: center; font-size: 0.75rem; font-stretch: 88%; font-weight: 560; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.strata__day--rest { color: var(--ink-3); }
+.strata__day--read { color: var(--ink); background: var(--fill-2); }
+.strata__day--today { background: var(--chip); color: var(--on-chip); font-weight: 720; }

@@ -1,0 +1,77 @@
+/* Income in the hand. The first screen is on the stage; the keys along its bottom, the trying bar and the
+   strip of periods are styled by plan.css, which the area loads too. */
+
+.ph-inc { display: flex; flex-direction: column; flex: none; min-height: calc(100dvh - var(--ph-bar) - var(--ph-bottom)); }
+.ph-inc > .ph-head { padding-bottom: 0.75rem; }
+.ph-inc__bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0 calc(var(--ph-gutter) + var(--ph-right)) 0.5rem calc(var(--ph-gutter) + var(--ph-left)); }
+.ph-inc__bar > .legend { gap: 0.125rem 0.625rem; }
+.ph-inc__chart { flex: 1 1 0; display: flex; min-height: 14rem; }
+
+/* The stream. */
+.ph-st { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) 1.875rem; }
+.ph-st__plot { position: relative; contain: layout; overflow: hidden; border-bottom: 2px solid var(--ink); touch-action: pan-y; }
+.ph-st__grid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--rule); pointer-events: none; }
+.ph-st__tick { position: absolute; left: 0.5rem; bottom: 0.125rem; font-size: 0.6875rem; font-stretch: 86%; font-weight: 560; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ph-st__svg { position: absolute; inset: 0; display: block; overflow: visible; }
+/* None of it has happened: hatching over a tint of the source's color. */
+.ph-rib__tint { fill: color-mix(in oklch, var(--c) 28%, var(--stage)); }
+.ph-rib--bonus > .ph-rib__tint { fill: color-mix(in oklch, var(--c) 13%, var(--stage)); }
+.ph-rib--taxes > .ph-rib__tint { fill: color-mix(in oklch, var(--ink) 9%, var(--stage)); }
+.ph-rib path { stroke: var(--stage); stroke-width: 1; }
+.ph-rib__hatch { pointer-events: none; animation: ph-rib-hatch 0.3s ease-out; }
+@keyframes ph-rib-hatch { from { opacity: 0; } }
+.ph-st__bank { fill: none; stroke: var(--ink); stroke-width: 2.5; pointer-events: none; }
+.ph-st__counted { fill: none; stroke: var(--chip); stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
+.ph-st__name { position: absolute; transform: translate(-50%, -50%); padding: 0 0.3125rem; border-radius: 0.25rem; background: color-mix(in oklch, var(--stage) 78%, transparent); font-size: 0.75rem; font-weight: 660; font-stretch: 90%; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
+.ph-st--settled .ph-st__name { opacity: 1; }
+.ph-st__retire { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1.5px dashed var(--ink-2); pointer-events: none; }
+.ph-st__retirename { position: absolute; top: 0.25rem; left: 0.3125rem; font-size: 0.6875rem; font-weight: 620; font-stretch: 86%; color: var(--ink-2); white-space: nowrap; }
+.ph-st__at { position: absolute; top: 0; bottom: 0; min-width: 2px; border-right: 2px solid var(--ink); background: color-mix(in oklch, var(--ink) 10%, transparent); pointer-events: none; }
+.ph-st__year { position: absolute; top: 0.3125rem; right: 0.3125rem; padding: 0.125rem 0.4375rem; border-radius: 0.3125rem; background: var(--ink); color: var(--stage); font-weight: 720; white-space: nowrap; }
+.ph-st__year--right { right: auto; left: calc(100% + 0.3125rem); }
+.ph-st__years { position: relative; }
+.ph-st__yr { position: absolute; top: 0.375rem; transform: translateX(-50%); padding: 0.0625rem 0.3125rem; border-radius: 0.3125rem; font-size: 0.75rem; font-stretch: 86%; font-weight: 560; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ph-st__yr--at { z-index: 1; background: var(--ink); color: var(--stage); font-weight: 740; }
+
+/* A source left out of the plan: its key is hollow. */
+.ph-pkey--out { border-top-style: dashed; color: var(--ink-2); }
+.ph-pkey--out > .ph-pkey__value { font-size: 1.0625rem; line-height: 1.5rem; }
+
+/* Nothing comes in yet: the five kinds of source, to add the first. */
+.ph-inc__blank { flex: 1; display: grid; align-content: center; gap: 0.5rem; padding: 1rem calc(var(--ph-gutter) + var(--ph-right)) 1.5rem calc(var(--ph-gutter) + var(--ph-left)); }
+.ph-inc__kind { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0 1rem; border-radius: 0.875rem; background: var(--fill); font-size: 1.0625rem; font-weight: 680; text-align: left; transition: transform 0.35s var(--ph-settle), font-stretch 0.35s var(--ph-settle); animation: ph-drop-in 0.6s var(--ph-land) both; animation-delay: calc(var(--i) * 70ms); }
+.ph-inc__kind:active { transform: scale(0.96); font-stretch: 86%; }
+.ph-inc__kind > .icon { font-size: 1.5rem; color: var(--accent); }
+@keyframes ph-drop-in { from { transform: translateY(-3.5rem); opacity: 0; } }
+.ph-inc__acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; }
+
+/* Every source, a row. */
+.ph-srcs__list { display: grid; }
+.ph-src { display: flex; align-items: center; gap: 0.625rem; border-bottom: 1px solid var(--rule); }
+.ph-src__main { display: grid; gap: 0.1875rem; flex: 1; min-width: 0; padding: 0.625rem 0 0.75rem; text-align: left; }
+.ph-src__main > * { min-width: 0; }
+.ph-src__line { display: flex; align-items: baseline; gap: 0.5rem; font-weight: 660; }
+.ph-src__swatch { align-self: center; flex: none; width: 0.75rem; height: 0.75rem; border-radius: 0.1875rem; background: var(--c); }
+.ph-src__name { flex: 1; font-size: 1.0625rem; }
+.ph-src__value { flex: none; font-weight: 720; }
+.ph-src__bar { height: 0.5rem; margin: 0.125rem 0; border-radius: 0.125rem; background: var(--fill-2); overflow: hidden; }
+.ph-src__bar > span { display: block; height: 100%; background-color: color-mix(in oklch, var(--c) 30%, transparent); background-image: repeating-linear-gradient(-45deg, var(--c) 0 2px, transparent 2px 6px); transition: width 0.8s var(--ph-settle); }
+.ph-src__kept { display: flex; justify-content: space-between; gap: 0.75rem; white-space: nowrap; }
+.ph-src__kept > :last-child { overflow: hidden; text-overflow: ellipsis; }
+.ph-src--out .ph-src__line { color: var(--ink-2); }
+.ph-src--out .ph-src__swatch { background: none; box-shadow: inset 0 0 0 2px var(--c); }
+.ph-srcs__add { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.ph-srcs__add > .ph-btn { padding: 0 0.75rem; font-size: 0.9375rem; }
+
+/* Held sideways: the head beside the stream. */
+@media (orientation: landscape) and (max-height: 34rem) {
+  .ph-inc { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; min-height: 100dvh; }
+  .ph-inc > .ph-head { grid-row: 1 / 3; padding-bottom: 0.5rem; }
+  .ph-inc .ph-head__detail { display: none; }
+  .ph-inc .ph-figure { font-size: min(3.5rem, 15cqi) !important; height: 3.75rem; }
+  .ph-inc .ph-head__caption { font-size: 0.9375rem; margin-top: 0.25rem; }
+  .ph-inc .ph-facts { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem 0.625rem; margin-top: 0.5rem; }
+  .ph-inc__bar { padding: calc(var(--ph-top) + 0.5rem) var(--ph-gutter) 0.375rem 0; }
+  .ph-inc__chart { min-height: 0; }
+  .ph-inc > .ph-plan__keys, .ph-inc__blank { grid-column: 1 / -1; }
+}

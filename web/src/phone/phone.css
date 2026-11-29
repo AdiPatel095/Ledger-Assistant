@@ -1,0 +1,392 @@
+/*
+ * The phone design: "Heft". Ledger in the hand.
+ *
+ * The screen is the area's color, edge to edge and under the status bar: a deep head at the top that holds
+ * the one figure (for reading; the thumb doesn't reach it), and everything the thumb works below it, down
+ * to the bar of areas. What the thumb moves has weight: it follows, carries a little past where it's let
+ * go, and settles; and the type gives with it, on its width axis.
+ *
+ * Loaded by the frame (phone/Frame.tsx), so only with this design. Everything is prefixed `ph-`; rules for
+ * shared pieces are scoped under `:root[data-form='phone']`.
+ */
+
+:root[data-form='phone'] {
+  /* The shared kit's gutter, for areas still shown in their desk version. */
+  --pad: 1rem;
+
+  --ph-gutter: 1rem;
+  --ph-top: env(safe-area-inset-top, 0px);
+  --ph-bottom: env(safe-area-inset-bottom, 0px);
+  --ph-left: env(safe-area-inset-left, 0px);
+  --ph-right: env(safe-area-inset-right, 0px);
+  /* The bar of areas, and the smallest thing a thumb is asked to hit (44 points). */
+  --ph-bar: 3.875rem;
+  --ph-tap: 2.75rem;
+  /* How much of the bottom of the screen the keyboard covers; the frame keeps it current. */
+  --ph-kb: 0px;
+
+  /* What the thumb let go of: it carries a little past its place and comes back. */
+  --ph-settle: linear(0, 0.33 8%, 0.72 18%, 1.01 30%, 1.09 39%, 1.07 48%, 1.02 60%, 0.99 74%, 1);
+  /* What falls: it gathers speed, lands, and gives once. */
+  --ph-land: linear(0, 0.04 10%, 0.16 22%, 0.4 34%, 0.74 45%, 1 52%, 0.94 60%, 0.915 66%, 0.94 72%, 1 81%, 0.988 90%, 1);
+
+  /* Text size. The phone takes the setting between 85% and 115%: beyond that the bar's five keys and the
+     first screens (a head and a chart that fill the screen exactly) stop holding. Settings offers that range. */
+  font-size: calc(100% * clamp(0.85, var(--text-scale), 1.15));
+
+  /* The tones the month's notes are written in (app/month.ts names them). */
+  --amber: var(--c2);
+  --mint: var(--c1);
+  --iris: var(--c6);
+
+  background: var(--stage);
+}
+
+/* An app, not a page: nothing scrolls but the area, nothing bounces, and text isn't picked up by a press
+   (except where you'd want to: what you type, and what LEA says). */
+:root[data-form='phone'] body {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font-size: 1rem;
+  background: var(--stage);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:root[data-form='phone'] :is(input, textarea, select, .md, .lea__bubble) { -webkit-user-select: text; user-select: text; }
+/* A finger doesn't hover; these would stay stuck on the last thing pressed. */
+:root[data-form='phone'] .btn:hover { font-stretch: 100%; }
+:root[data-form='phone'] .iconbtn:hover { transform: none; }
+:root[data-form='phone'] .btn:active { transform: scale(0.95); font-stretch: 90%; }
+:root[data-form='phone'] .iconbtn:active { transform: scale(0.88); }
+
+/* ------------------------------------------------------------------------------------------------------
+   The frame */
+
+.ph { position: fixed; inset: 0; overflow: hidden; background: var(--ground); color: var(--ink); }
+
+/* The band under the status bar stays the area's deep color whatever scrolls beneath it. */
+.ph-cap { position: absolute; z-index: 6; top: 0; left: 0; right: 0; height: var(--ph-top); background: var(--stage); }
+
+/* The ledge: where a head docks its figure once it has scrolled away. Pressing it goes back up. */
+.ph-ledge { position: absolute; z-index: 5; top: var(--ph-top); left: 0; right: 0; height: var(--ph-tap); pointer-events: none; }
+.ph-dock { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; height: 100%; padding: 0 calc(var(--ph-gutter) + var(--ph-right)) 0 calc(var(--ph-gutter) + var(--ph-left)); transform: translateY(-110%); transition: transform 0.5s var(--ph-settle); pointer-events: none; }
+.ph-dock::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 1rem; background: inherit; }
+.ph-dock[data-on] { transform: none; pointer-events: auto; }
+.ph-dock__title { font-size: 1.0625rem; }
+.ph-dock__figure { font-size: 1.0625rem; font-stretch: 80%; transition: font-stretch 0.6s var(--ph-settle) 0.06s; white-space: nowrap; }
+.ph-dock[data-on] > .ph-dock__figure { font-stretch: 116%; }
+
+/* Pulled down from the top, the area gives way to the mark; let go far enough and it syncs. */
+.ph-pull { position: absolute; z-index: 4; top: 0; left: 0; right: 0; height: calc(var(--ph-top) + var(--ph-pull, 0px)); display: flex; align-items: flex-end; justify-content: center; gap: 0.75rem; padding-bottom: 1.125rem; overflow: hidden; visibility: hidden; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+.ph[data-pull] > .ph-pull { visibility: visible; }
+.ph-pull__mark { display: grid; gap: 0.1875rem; width: 1.75rem; transform: scaleX(calc(0.45 + 1.15 * var(--ph-pull-t, 0))); transform-origin: center; }
+.ph-pull__mark > span { height: 0.3125rem; border-radius: 0.125rem; transform-origin: left; }
+.ph-pull__mark > :nth-child(1) { width: 50%; background: var(--c11); }
+.ph-pull__mark > :nth-child(2) { width: 77%; background: var(--c3); }
+.ph-pull__mark > :nth-child(3) { width: 100%; background: var(--c5); }
+.ph-pull__text { color: var(--ink-2); opacity: calc(var(--ph-pull-t, 0) * 2 - 1); }
+.ph[data-pull='hold'] .ph-pull__mark > span { animation: ph-breathe 0.9s ease-in-out infinite; }
+.ph[data-pull='hold'] .ph-pull__mark > :nth-child(2) { animation-delay: 0.12s; }
+.ph[data-pull='hold'] .ph-pull__mark > :nth-child(3) { animation-delay: 0.24s; }
+@keyframes ph-breathe { 50% { transform: scaleX(0.55); } }
+
+.ph-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; scrollbar-width: none; padding-bottom: calc(var(--ph-bar) + var(--ph-bottom)); }
+.ph-scroll::-webkit-scrollbar { display: none; }
+.ph[data-pull] > .ph-scroll { transform: translateY(var(--ph-pull, 0px)); }
+.ph[data-pull='hold'] > .ph-scroll, .ph[data-pull='back'] > .ph-scroll { transition: transform 0.5s var(--ph-settle); }
+.ph[data-pull='hold'] > .ph-pull, .ph[data-pull='back'] > .ph-pull { transition: height 0.5s var(--ph-settle); }
+.ph-area { display: flex; flex-direction: column; min-height: 100%; }
+/* While an area is loading (or has faulted) there is no head yet: keep the message clear of the status bar. */
+.ph-area > .band { padding-top: calc(var(--ph-top) + 0.5rem); }
+
+/* What one touch just did, and the way to take it back: it drops onto the bar of areas and stays a few seconds. */
+.ph-undo { position: absolute; z-index: 7; left: calc(0.5rem + var(--ph-left)); right: calc(0.5rem + var(--ph-right)); bottom: calc(var(--ph-bar) + var(--ph-bottom) + 0.5rem); display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0.25rem 0.25rem 0.25rem 1rem; border-radius: 0.875rem; background: var(--ink); color: var(--ground); font-weight: 600; animation: ph-undo 0.5s var(--ph-land) both; }
+.ph-undo > .ph-btn { flex: none; margin-left: auto; background: color-mix(in oklch, var(--ground) 20%, transparent); color: inherit; }
+@keyframes ph-undo { from { transform: translateY(-120%); opacity: 0; } 30% { opacity: 1; } }
+
+/* The bar: the areas used every day, the way to the rest, and LEA, all under the thumb. */
+.ph-bar { position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; height: calc(var(--ph-bar) + var(--ph-bottom)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 3.75rem; gap: 0.25rem; padding: 0.375rem calc(0.5rem + var(--ph-right)) calc(var(--ph-bottom) + 0.25rem) calc(0.5rem + var(--ph-left)); }
+.ph-key { position: relative; display: grid; justify-items: center; align-content: center; gap: 0.0625rem; min-width: 0; min-height: var(--ph-tap); border-radius: 0.875rem; color: var(--ink-2); font-size: 0.6875rem; font-weight: 620; font-stretch: 96%; transition: transform 0.35s var(--ph-settle), font-stretch 0.35s var(--ph-settle), color 0.15s; }
+.ph-key:active { transform: scale(0.92); font-stretch: 78%; }
+.ph-key[aria-current='page'], .ph-key[aria-expanded='true'] { color: var(--on-chip); font-weight: 720; font-stretch: 108%; }
+.ph-key__thumb { position: absolute; inset: 0; border-radius: inherit; background: var(--chip); }
+.ph-key__icon { position: relative; font-size: 1.5rem; }
+.ph-key__text { position: relative; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-key__count { position: absolute; top: 0.1875rem; left: calc(50% + 0.375rem); min-width: 1.125rem; padding: 0 0.3125rem; border-radius: 0.375rem; background: var(--flare); color: oklch(0.99 0 0); font-size: 0.6875rem; font-weight: 760; font-stretch: 100%; font-variant-numeric: tabular-nums; text-align: center; line-height: 1.125rem; }
+.ph-key--lea { background: var(--accent); color: var(--on-accent); font-weight: 760; font-stretch: 110%; }
+.ph-key--lea[data-press] { transform: scale(0.9); transition: transform 0.42s cubic-bezier(0.3, 0, 0.6, 1); }
+.ph-key--lea[data-press='held'] { transform: scale(1.08); transition: transform 0.16s var(--ease-out); }
+
+/* ------------------------------------------------------------------------------------------------------
+   The head */
+
+.ph-head { position: relative; flex: none; padding: calc(var(--ph-top) + 0.125rem) var(--ph-right) 1rem var(--ph-left); overflow: clip; }
+.ph-head__top { display: flex; align-items: center; min-height: var(--ph-tap); padding: 0 var(--ph-gutter); }
+.ph-head__title { font-size: 1.375rem; white-space: nowrap; }
+.ph-head__step { display: grid; place-items: center; width: var(--ph-tap); height: var(--ph-tap); margin: 0 -0.5rem; color: var(--ink-2); font-size: 1.0625rem; transition: transform 0.35s var(--ph-settle); }
+.ph-head__step:first-child { margin-left: -0.9375rem; }
+.ph-head__step:active { transform: scale(0.8); }
+.ph-head__step:disabled { color: var(--ink-3); opacity: 0.5; }
+.ph-head__detail { margin-left: 0.625rem; white-space: nowrap; }
+.ph-status { display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-size: 0.75rem; color: var(--ink-2); }
+.ph-status__dry { padding: 0.125rem 0.4375rem; border-radius: 0.375rem; background: color-mix(in oklch, var(--warn) 18%, transparent); color: var(--warn); font-weight: 640; white-space: nowrap; }
+.ph-status__dot { width: 0.5rem; height: 0.5rem; border-radius: 0.125rem; background: var(--sync, var(--pos)); flex: none; }
+.ph-status__dot--busy { animation: pulse 1s ease-in-out infinite; }
+
+/* A head that holds one height while the thumb reads: the figure's block is fixed and the figure sits on its caption. */
+.ph-head--steady .ph-figure { display: flex; align-items: flex-end; height: 7.375rem; }
+.ph-head--low .ph-figure { height: 6rem; line-height: 1; }
+
+/* Everything under the title line swipes together when the head steps through periods. */
+.ph-head__body { container-type: inline-size; padding: 0 var(--ph-gutter); touch-action: pan-y; transform: translateX(var(--ph-swipe, 0px)); }
+.ph-head__body[data-swipe='drag'] { transition: none; }
+.ph-head__body[data-swipe='out'] { opacity: 0; transition: transform 0.15s cubic-bezier(0.4, 0, 1, 1), opacity 0.15s; }
+.ph-head__body[data-swipe='back'] { transition: transform 0.5s var(--ph-settle), opacity 0.2s; }
+/* The figure spans the head; pulled, it widens on its width axis. */
+.ph-figure { margin-top: 0.125rem; white-space: nowrap; font-stretch: calc(128% + 15% * var(--ph-pull-t, 0)); }
+.ph[data-pull='hold'] .ph-figure, .ph[data-pull='back'] .ph-figure { transition: font-stretch 0.5s var(--ph-settle); }
+.ph-head__caption { margin-top: 0.4375rem; font-size: 1.0625rem; font-weight: 560; color: var(--ink-2); }
+.ph-head__note { display: flex; align-items: center; gap: 0.375rem; margin-top: 0.125rem; min-height: 1.25rem; font-size: 0.8125rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; }
+.ph-facts { margin: 0.75rem 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.625rem; }
+.ph-fact { display: grid; align-content: start; min-width: 0; padding-top: 0.4375rem; border-top: 2px solid var(--fill-2); }
+.ph-fact > dd { margin: 0; }
+.ph-fact__value { font-size: 1.1875rem; white-space: nowrap; }
+.ph-fact__sub { font-size: 0.75rem; color: var(--ink-2); }
+.ph-fact__sub.warn { color: var(--warn); }
+.ph-fact__sub.pos { color: var(--pos); }
+.ph-fact__sub.neg { color: var(--neg); }
+
+/* ------------------------------------------------------------------------------------------------------
+   Decks */
+
+.ph-deck { --ph-here: var(--ground); display: flex; flex-direction: column; gap: 0.875rem; flex: none; min-width: 0; padding: 1.5rem calc(var(--ph-gutter) + var(--ph-right)) 1.75rem calc(var(--ph-gutter) + var(--ph-left)); background: var(--ph-here); }
+.ph-deck:nth-child(even of .ph-deck:not(.ph-deck--stage)) { --ph-here: var(--ground-2); }
+.ph-deck--stage { --ph-here: var(--stage); }
+.ph-deck--flush { padding-left: 0; padding-right: 0; }
+.ph-deck--flush > .ph-deck__head { padding: 0 calc(var(--ph-gutter) + var(--ph-right)) 0 calc(var(--ph-gutter) + var(--ph-left)); }
+.ph-deck__head { display: flex; align-items: baseline; gap: 0.625rem; min-width: 0; }
+.ph-deck__title { font-size: 1.375rem; white-space: nowrap; }
+
+/* A row that scrolls sideways and rests on an item. */
+.ph-rail { display: flex; gap: 0.375rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-left: calc(var(--ph-gutter) + var(--ph-left)); padding: 0 calc(var(--ph-gutter) + var(--ph-right)) 0 calc(var(--ph-gutter) + var(--ph-left)); scrollbar-width: none; }
+.ph-rail::-webkit-scrollbar { display: none; }
+.ph-rail > * { flex: none; scroll-snap-align: start; }
+
+/* A chart's readout: above the chart, clear of the thumb. */
+.ph-readout { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.625rem; min-height: 2.75rem; }
+.ph-readout__figure { font-size: 2rem; white-space: nowrap; }
+.ph-readout__caption { flex: 1 1 9rem; min-width: 0; }
+
+/* What a deck says when it has nothing to show. */
+.ph-empty { display: flex; align-items: center; gap: 0.5rem; color: var(--ink-2); }
+
+.ph-line { display: flex; align-items: center; gap: 0.625rem; min-height: var(--ph-tap); padding: 0.375rem 0; border-bottom: 1px solid var(--rule); text-align: left; width: 100%; }
+.ph-line:last-child { border-bottom: 0; }
+.ph-line__dot { width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; flex: none; }
+.ph-line__label { display: grid; flex: 1; min-width: 0; }
+.ph-line__value { font-weight: 680; white-space: nowrap; }
+
+/* Money to scale: solid is what happened, hatching is where it's headed, the line is the budget, and the
+   notch underneath is where it usually is by today. */
+.ph-scale { position: relative; display: block; height: 0.5rem; border-radius: 0.125rem; background: var(--fill-2); }
+.ph-scale__done { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--ph-scale, var(--ink)); transform: scaleX(0); transform-origin: left; transition: transform 0.8s var(--ph-settle), width 0.5s var(--ease-out); }
+.ph-scale--in > .ph-scale__done { transform: none; }
+.ph-scale__ahead { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(-45deg, var(--ph-scale, var(--ink-2)) 0 2px, transparent 2px 5px); opacity: 0; transition: opacity 0.5s 0.5s; }
+.ph-scale--in > .ph-scale__ahead { opacity: 0.9; }
+.ph-scale__line { position: absolute; top: -0.1875rem; bottom: -0.1875rem; width: 2px; margin-left: -1px; background: var(--ink); }
+.ph-scale__due { position: absolute; top: 100%; width: 0; height: 0; margin: 1px 0 0 -0.25rem; border: 0.25rem solid transparent; border-top: 0; border-bottom-color: var(--ink-2); }
+
+/* ------------------------------------------------------------------------------------------------------
+   Controls. What's pressed squeezes on its width axis and springs back. */
+
+.ph-seg { display: flex; gap: 0.125rem; padding: 0.1875rem; border-radius: 0.75rem; background: var(--fill); }
+.ph-seg__item { position: relative; flex: 1 1 auto; min-width: var(--ph-tap); min-height: var(--ph-tap); padding: 0 0.3125rem; border-radius: 0.5625rem; font-size: 0.875rem; font-weight: 620; font-stretch: 100%; color: var(--ink-2); text-align: center; white-space: nowrap; transition: font-stretch 0.35s var(--ph-settle), color 0.15s; }
+.ph-seg__item:active { font-stretch: 82%; }
+.ph-seg__item[aria-pressed='true'] { color: var(--on-accent); font-weight: 700; font-stretch: 108%; }
+.ph-seg__thumb { position: absolute; inset: 0; border-radius: inherit; background: var(--accent); }
+.ph-seg__text { position: relative; display: block; overflow: hidden; text-overflow: ellipsis; }
+
+.ph-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; min-height: var(--ph-tap); padding: 0 1rem; border-radius: 0.75rem; background: var(--fill); font-weight: 640; font-stretch: 100%; white-space: nowrap; transition: transform 0.35s var(--ph-settle), font-stretch 0.35s var(--ph-settle); }
+.ph-btn:active { transform: scale(0.95); font-stretch: 86%; }
+.ph-btn--primary { background: var(--accent); color: var(--on-accent); }
+.ph-btn--wide { display: flex; width: 100%; }
+.ph-btn:disabled { opacity: 0.4; pointer-events: none; }
+/* What can't be taken back asks once more: outlined in red, then filled when it's armed. */
+.ph-confirm { background: transparent; box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--flare) 45%, transparent); color: var(--neg); }
+.ph-confirm--armed { background: var(--flare); box-shadow: none; color: oklch(0.99 0 0); font-stretch: 108%; }
+.ph-iconbtn { display: inline-grid; place-items: center; flex: none; width: var(--ph-tap); height: var(--ph-tap); border-radius: 0.75rem; background: var(--fill); font-size: 1.125rem; transition: transform 0.35s var(--ph-settle); }
+.ph-iconbtn:active { transform: scale(0.86); }
+.ph-iconbtn--primary { background: var(--accent); color: var(--on-accent); }
+.ph-iconbtn:disabled { opacity: 0.35; pointer-events: none; }
+
+/* The way to another area is a block of that area's own color. */
+.ph-akey { --k: oklch(0.3 0.085 var(--hue)); --k-ink: oklch(0.965 0.02 var(--hue)); --k-hot: oklch(0.87 0.115 var(--hue)); display: flex; align-items: center; gap: 0.625rem; min-width: 0; min-height: 3.25rem; padding: 0 1rem; border-radius: 0.875rem; background: var(--k); color: var(--k-ink); font-weight: 680; font-stretch: 104%; transition: transform 0.35s var(--ph-settle), font-stretch 0.35s var(--ph-settle); }
+.ph-akey:active { transform: scale(0.95); font-stretch: 84%; }
+.ph-akey__icon { color: var(--k-hot); font-size: 1.375rem; }
+.ph-akey__name { flex: 1; }
+.ph-akey__detail { color: var(--k-hot); font-weight: 760; }
+.ph-akey[aria-current='page'] { background: var(--k-hot); color: oklch(0.2 0.055 var(--hue)); }
+.ph-akey[aria-current='page'] > :is(.ph-akey__icon, .ph-akey__detail) { color: inherit; }
+
+/* A press sinks while it's held and gives once when the hold takes. */
+.ph-press { transition: transform 0.35s var(--ph-settle); text-align: left; }
+.ph-press[data-press] { transform: scale(0.955); transition: transform 0.42s cubic-bezier(0.3, 0, 0.6, 1); }
+.ph-press[data-press='held'] { transform: scale(1.035); transition: transform 0.16s var(--ease-out); }
+
+/* A row swiped to the right uncovers its action; the word widens as the swipe nears its mark. */
+.ph-swiperow { position: relative; display: grid; grid-template-rows: 1fr; overflow: hidden; transition: grid-template-rows 0.28s var(--ease-out) 0.14s; }
+.ph-swiperow > * { grid-area: 1 / 1; min-height: 0; min-width: 0; }
+.ph-swiperow__under { display: flex; align-items: center; gap: 0.5rem; padding: 0 1rem; overflow: hidden; background: var(--pos); color: light-dark(oklch(0.98 0.03 158), oklch(0.2 0.06 158)); font-size: 1.0625rem; font-weight: 740; white-space: nowrap; font-stretch: calc(70% + 62% * var(--ph-row-t, 0)); }
+.ph-swiperow__top { position: relative; background: var(--ph-here); touch-action: pan-y; transform: translateX(var(--ph-row, 0px)); }
+.ph-swiperow[data-state='back'] > .ph-swiperow__top { transition: transform 0.5s var(--ph-settle); }
+.ph-swiperow[data-state='gone'] { grid-template-rows: 0fr; }
+.ph-swiperow[data-state='gone'] > .ph-swiperow__top { transform: translateX(105%); transition: transform 0.22s cubic-bezier(0.4, 0, 1, 1); }
+
+/* ------------------------------------------------------------------------------------------------------
+   Sheets: up from the bottom with a spring, dragged down and let go to dismiss. The shared `Dialog` is the
+   same sheet in this design (its rules are in ui/forms.css). */
+
+.ph-sheet__backdrop { position: fixed; inset: 0; z-index: 30; background: oklch(0.14 0.04 var(--hue) / 0.62); transition: opacity 0.3s; }
+.ph-sheet__backdrop[data-starting-style], .ph-sheet__backdrop[data-ending-style] { opacity: 0; }
+.ph-sheet { --ph-here: var(--ground-3); position: fixed; z-index: 31; left: 0; right: 0; bottom: var(--ph-kb, 0px); max-height: calc(100dvh - var(--ph-kb, 0px) - var(--ph-top) - 1.25rem); display: flex; flex-direction: column; border-radius: 1.375rem 1.375rem 0 0; background: var(--ground-3); color: var(--ink); outline: none; transform: translateY(var(--sheet-drag, 0px)); transition: transform 0.55s var(--ease-spring), bottom 0.25s var(--ease-out), max-height 0.25s var(--ease-out); }
+.ph-sheet::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 6rem; background: inherit; }
+.ph-sheet[data-dragging] { transition: none; }
+.ph-sheet[data-starting-style], .ph-sheet[data-ending-style] { transform: translateY(105%); }
+.ph-sheet[data-ending-style] { transition: transform 0.26s cubic-bezier(0.4, 0, 1, 1); }
+.ph-sheet--cut, .ph-sheet--cut[data-ending-style] { transition: none; }
+.ph-sheet--tall { height: 100dvh; }
+.ph-sheet__grab { flex: none; align-self: center; width: 2.5rem; height: 0.3125rem; margin: 0.5rem 0 0.375rem; border-radius: 0.3125rem; background: var(--fill-2); }
+.ph-sheet__head { display: flex; align-items: baseline; gap: 0.625rem; min-width: 0; padding: 0.25rem 1.25rem 0.5rem; }
+.ph-sheet__title { margin: 0; font-size: 1.375rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-sheet__body { display: grid; align-content: start; gap: 0.875rem; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0.25rem 1.25rem calc(1.25rem + max(0px, var(--ph-bottom) - var(--ph-kb, 0px))); }
+
+/* The sheet of areas: every area as a block of its own color, the scenario the app is showing, and sync. */
+.ph-areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.375rem; }
+.ph-areas > .ph-akey { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 0.25rem; min-height: 4.75rem; padding: 0.625rem 0.75rem; font-size: 0.9375rem; }
+.ph-areas > .ph-akey > .ph-akey__name { flex: none; max-width: 100%; }
+.ph-areas > .ph-akey > .ph-akey__detail { position: absolute; top: 0.5rem; right: 0.625rem; padding: 0 0.375rem; border-radius: 0.375rem; background: var(--flare); color: oklch(0.99 0 0); font-size: 0.75rem; line-height: 1.25rem; }
+.ph-areas > .ph-akey { position: relative; }
+.ph-synckey { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 4.75rem; padding: 0.625rem 0.75rem; border-radius: 0.875rem; background: var(--fill); font-size: 0.8125rem; font-weight: 620; text-align: left; transition: transform 0.35s var(--ph-settle); }
+.ph-synckey:active { transform: scale(0.95); }
+.ph-synckey > .icon { font-size: 1.375rem; color: var(--ink-2); }
+.ph-synckey[data-busy] > .icon { animation: spin 0.9s linear infinite; }
+.ph-scenario { display: grid; gap: 0.375rem; }
+.ph-scenario > .ph-rail { margin: 0 -1.25rem; padding: 0 1.25rem; scroll-padding-left: 1.25rem; }
+.ph-chip { display: inline-flex; align-items: center; gap: 0.375rem; min-height: var(--ph-tap); padding: 0 1rem; border-radius: 0.75rem; background: var(--fill); font-weight: 640; font-stretch: 100%; white-space: nowrap; transition: transform 0.35s var(--ph-settle), font-stretch 0.35s var(--ph-settle), background-color 0.15s, color 0.15s; }
+.ph-chip:active { transform: scale(0.95); font-stretch: 84%; }
+.ph-chip[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); font-stretch: 108%; }
+
+/* LEA in its sheet. */
+.ph-sheet--lea > .lea { flex: 1; min-height: 0; }
+:root[data-form='phone'] .lea__head { padding: 0 0.5rem 0.375rem 1.25rem; }
+:root[data-form='phone'] .lea__close { display: inline-grid; }
+:root[data-form='phone'] .lea .iconbtn { width: var(--ph-tap); height: var(--ph-tap); }
+:root[data-form='phone'] .lea__scroll { padding: 0.25rem 1.25rem 0.75rem; }
+:root[data-form='phone'] .lea__composer { background: var(--ground-2); margin: 0 0.75rem calc(0.75rem + max(0px, var(--ph-bottom) - var(--ph-kb, 0px))); }
+:root[data-form='phone'] .lea__bar { min-height: var(--ph-tap); align-items: center; }
+:root[data-form='phone'] .lea__bar > .iconbtn { margin: 0.125rem; }
+:root[data-form='phone'] .lea__send { width: 2.5rem; height: 2.5rem; margin: 0.25rem; }
+:root[data-form='phone'] .lea__input { padding: 0.5rem 0.25rem; }
+:root[data-form='phone'] .lea__file .iconbtn { width: 2rem; height: 2rem; }
+
+/* ------------------------------------------------------------------------------------------------------
+   The shared editors' own pieces. Each is styled by its desk area's stylesheet, which this design doesn't
+   load, so what they need in a sheet is here, in one place, wherever an editor is opened from: sized for a
+   thumb, and nothing on hover. */
+
+/* The transaction editor (app/spending/TransactionEditor.tsx). */
+:root[data-form='phone'] .sp-edit { display: grid; gap: 1rem; }
+:root[data-form='phone'] .sp-edit__facts { margin: 0; display: grid; gap: 0.5rem; padding: 0.75rem 0.875rem; border-radius: var(--r-ctl); background: var(--fill); }
+:root[data-form='phone'] .sp-edit__facts dd { margin: 0; overflow-wrap: anywhere; }
+
+/* The group and subcategory editors (app/budget/CategoryEditors.tsx): color and icon. They carry four
+   actions (archive, delete, cancel, save), which don't fit one row: what's destructive takes the first
+   row, cancel and save the second. Any editor with four actions gets the same. */
+:root[data-form='phone'] .look { display: grid; gap: 0.75rem; }
+:root[data-form='phone'] .look__colors { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.375rem; }
+:root[data-form='phone'] .look__color { display: grid; place-items: center; height: var(--ph-tap); border-radius: 0.625rem; color: oklch(0.2 0.04 var(--hue)); transition: transform 0.35s var(--ph-settle); }
+:root[data-form='phone'] .look__color[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--ink); }
+:root[data-form='phone'] .look__color:active { transform: scale(0.9); }
+:root[data-form='phone'] .look__icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ph-tap), 1fr)); gap: 0.375rem; }
+:root[data-form='phone'] .look__icon { display: grid; place-items: center; height: var(--ph-tap); border-radius: 0.625rem; background: color-mix(in oklch, var(--c) 16%, transparent); font-size: 1.0625rem; transition: transform 0.35s var(--ph-settle), background-color 0.15s; }
+:root[data-form='phone'] .look__icon:active { transform: scale(0.9); }
+:root[data-form='phone'] .look__icon--on { background: var(--c); color: oklch(0.2 0.04 var(--hue)); }
+:root[data-form='phone'] .dialog__foot:has(> .btn:nth-of-type(4)) { flex-wrap: wrap; }
+:root[data-form='phone'] .dialog__foot:has(> .btn:nth-of-type(4)) > .spacer { display: block; flex-basis: 100%; height: 0; }
+
+/* The goal and debt editors (app/goals/Editors.tsx). */
+:root[data-form='phone'] .gl-named { display: flex; align-items: center; gap: 0.625rem; }
+:root[data-form='phone'] .gl-due { display: flex; align-items: center; gap: 0.5rem 1rem; flex-wrap: wrap; min-height: 2.75rem; }
+:root[data-form='phone'] .gl-due > .input { flex: 1 1 11rem; width: auto; }
+:root[data-form='phone'] .gl-swatches { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+:root[data-form='phone'] .gl-swatch { height: 2.75rem; border-radius: 0.625rem; background: var(--c); transition: transform 0.35s var(--ph-settle); }
+:root[data-form='phone'] .gl-swatch:active { transform: scale(0.88); }
+:root[data-form='phone'] .gl-swatch[aria-pressed='true'] { outline: 3px solid var(--ink); outline-offset: 2px; }
+:root[data-form='phone'] .gl-symbols { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: 0.25rem; }
+:root[data-form='phone'] .gl-symbol { display: grid; place-items: center; height: 2.75rem; border-radius: var(--r-ctl); color: var(--ink-2); font-size: 1.25rem; transition: transform 0.35s var(--ph-settle); }
+:root[data-form='phone'] .gl-symbol:active { transform: scale(0.86); }
+:root[data-form='phone'] .gl-symbol--on { background: var(--accent); color: var(--on-accent); }
+
+/* The order dialog and the bet editor (app/investments/Order.tsx, BetEditor.tsx). */
+:root[data-form='phone'] .order__error { display: flex; align-items: flex-start; gap: 0.375rem; overflow-wrap: anywhere; }
+:root[data-form='phone'] .order__facts { margin: 0; display: grid; gap: 0.625rem; }
+:root[data-form='phone'] .order__fact > dd { margin: 0.125rem 0 0; font-weight: 640; }
+:root[data-form='phone'] .order__checking { flex: 1 0 100%; display: flex; align-items: center; gap: 0.5rem; }
+:root[data-form='phone'] .order__ask { flex: 1 0 100%; min-width: 0; display: grid; gap: 0.125rem; }
+:root[data-form='phone'] .order__exact { position: relative; display: grid; gap: 0.375rem; }
+:root[data-form='phone'] .order__lines { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; transition: opacity 0.3s; }
+:root[data-form='phone'] .order__line { display: grid; gap: 0.0625rem; padding: 0.5rem 0; border-top: 1px solid var(--rule); }
+:root[data-form='phone'] .order__line > dt { font-size: 0.8125rem; color: var(--ink-2); }
+:root[data-form='phone'] .order__line > dd { margin: 0; font-size: 1.125rem; font-weight: 700; font-stretch: 110%; }
+:root[data-form='phone'] .order__exact--expired > .order__lines { opacity: 0.38; }
+:root[data-form='phone'] .order__exact--expired .order__line > dd { text-decoration: line-through; text-decoration-thickness: 2px; }
+:root[data-form='phone'] .order__stamp { position: absolute; right: 1rem; top: 50%; padding: 0.125rem 0.75rem 0.25rem; border: 3px solid var(--warn); border-radius: 0.375rem; color: var(--warn); font-size: 1.5rem; font-weight: 800; font-stretch: 120%; letter-spacing: 0.02em; transform: translateY(-50%) rotate(-7deg); animation: ph-order-stamp 0.45s var(--ph-land) both; }
+@keyframes ph-order-stamp { from { opacity: 0; transform: translateY(-50%) rotate(-7deg) scale(1.9); } to { opacity: 1; transform: translateY(-50%) rotate(-7deg); } }
+:root[data-form='phone'] .timer { display: grid; gap: 0.4375rem; }
+:root[data-form='phone'] .timer__line { display: grid; gap: 0.125rem; }
+:root[data-form='phone'] .timer__line strong { font-size: 1.375rem; font-weight: 760; font-stretch: 112%; }
+:root[data-form='phone'] .timer__track { position: relative; height: 0.875rem; overflow: hidden; background: var(--fill-2); }
+/* What's left of the 120 seconds, set from the clock four times a second. */
+:root[data-form='phone'] .timer__left { position: absolute; inset: 0; background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--left)); transition: transform 0.25s linear; }
+:root[data-form='phone'] .timer--late .timer__left { background: var(--flare); }
+:root[data-form='phone'] .timer--late .timer__line strong { color: var(--neg); }
+:root[data-form='phone'] .timer--expired .timer__track { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+:root[data-form='phone'] .timer--expired .timer__line > :first-child { color: var(--warn); }
+:root[data-form='phone'] .order__review { margin: 0.375rem 0 0; max-height: 12rem; overflow: auto; padding: 0.625rem 0.75rem; border-radius: 0.5rem; background: var(--fill); font-size: 0.75rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+/* Its actions: what's asked takes a line of its own, and the action that goes on to Robinhood the full width under the others. */
+:root[data-form='phone'] .dialog:has(.order__exact) > .dialog__foot, :root[data-form='phone'] .dialog__foot:has(> .order__checking) { flex-wrap: wrap; }
+:root[data-form='phone'] .dialog:has(.order__exact) > .dialog__foot:not(:has(> .order__ask)) > .btn--primary { flex: 1 0 100%; order: 3; }
+:root[data-form='phone'] .betpick { display: grid; gap: 0.375rem; }
+:root[data-form='phone'] .betpick__list { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+:root[data-form='phone'] .betpick .btn { height: 2.75rem; font-size: 0.875rem; }
+:root[data-form='phone'] .betpick .btn[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+
+/* An area this design hasn't built yet, shown in its desk version inside the frame. */
+.ph-desk { display: flex; flex-direction: column; flex: 1 0 auto; min-width: 0; padding: 0 var(--ph-right) 0 var(--ph-left); overflow-x: auto; scrollbar-width: none; }
+/* Its own top names it; the frame's head only keeps it clear of the status bar and carries the status. */
+.ph-head--bare { padding-bottom: 0; }
+.ph-head--bare .ph-head__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ph-desk .panel { padding: 1.25rem 1rem; }
+
+/* Held sideways: the bar stands at the right edge, under the right thumb. */
+@media (orientation: landscape) and (max-height: 34rem) {
+  :root[data-form='phone'] { --ph-rail: calc(4.5rem + var(--ph-right)); }
+  .ph-scroll { right: var(--ph-rail); padding-bottom: var(--ph-bottom); }
+  /* The bar stands between the area and the screen's right edge, so inside the area there is no inset on
+     that side: anything that pads or bleeds by --ph-right (a strip run out to the edges) comes out right. */
+  .ph-scroll, .ph-ledge, .ph-pull { --ph-right: 0px; }
+  .ph-ledge, .ph-cap, .ph-pull { right: var(--ph-rail); }
+  .ph-undo { right: calc(var(--ph-rail) + 0.5rem); bottom: calc(var(--ph-bottom) + 0.5rem); }
+  .ph-bar { left: auto; top: 0; width: var(--ph-rail); height: auto; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); padding: calc(0.375rem + var(--ph-top)) calc(0.375rem + var(--ph-right)) calc(0.375rem + var(--ph-bottom)) 0.375rem; }
+  .ph-head, .ph-deck, .ph-deck--flush > .ph-deck__head { padding-right: 0; }
+  .ph-deck { padding-right: var(--ph-gutter); }
+  .ph-deck--flush { padding-right: 0; }
+  .ph-dock { padding-right: var(--ph-gutter); }
+  .ph-sheet { left: max(var(--ph-left), 12vw); right: max(var(--ph-right), 12vw); max-height: calc(100dvh - var(--ph-kb, 0px) - 0.5rem); }
+}

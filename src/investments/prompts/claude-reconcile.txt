@@ -1,0 +1,10 @@
+Share counts and every per-share figure you return, including effectPerShare, are per ordinary share as reported in the issuer's filings; for an ADR, Ledger converts them to the listed basis.
+
+### Evidence for a difference
+Two forecasts of the company follow as Estimate A and Estimate B, with the evidence both rest on. For every row listed under differences, answer which value the evidence supports: A, B, or a stated value with its source IDs. Answer unresolved when no cited evidence separates them. Do not prefer either estimate for any reason other than cited evidence.
+
+### Row, year and case
+Use the exact row, year and case from differences, with null for rows without years. For A, B and unresolved, return value null.
+
+### Evidence IDs
+For A, B and value, give evidenceIds from the register. An unresolved answer needs no evidence.

@@ -1,0 +1,237 @@
+/* The budget in the hand: a period's take-home poured down through the budget groups, under a strip of
+   every period the thumb reads across; then the categories, and bills and regular income. */
+
+.ph-bud { display: flex; flex-direction: column; flex: none; min-height: calc(100dvh - var(--ph-bar) - var(--ph-bottom)); }
+.ph-bud > .ph-head { padding-bottom: 0.875rem; }
+/* The strip under the head is read with the thumb while the figure changes length, so the head keeps one
+   height: room for the widest figure and a caption of two lines, the figure standing on the caption. */
+.ph-bud .ph-head__caption { min-height: 2.9em; }
+
+/* The three screens, just under the head. */
+.ph-bud__screens { flex: none; padding: 0 calc(var(--ph-gutter) + var(--ph-right)) 0.875rem calc(var(--ph-gutter) + var(--ph-left)); }
+.ph-bud__screens .ph-seg__item { padding: 0 0.25rem; }
+
+/* ------------------------------------------------------------------------------------------------------
+   The run: every period as a column under the line of take-home. */
+
+.ph-run { flex: none; display: grid; grid-template-rows: 6rem 1.5rem; padding: 0.625rem var(--ph-right) 0 var(--ph-left); background: var(--stage-2); }
+.ph-run__plot { position: relative; overflow: hidden; border-bottom: 2px solid var(--ink); touch-action: pan-y; }
+.ph-run__col { position: absolute; bottom: 0; min-height: 2px; transition: height 0.6s var(--ph-settle), opacity 0.15s; }
+.ph-run__col--plan { opacity: 0.5; }
+.ph-run__col--at { opacity: 1; }
+.ph-run__years { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--ink-3); pointer-events: none; }
+.ph-run__line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ph-run__line path { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.ph-run__now { position: absolute; bottom: 0; width: 0; height: 0; margin-left: -0.25rem; border: 0.25rem solid transparent; border-top: 0; border-bottom-color: var(--chip); pointer-events: none; }
+/* The period the screen stands on: a line through the strip with its name at the top. It glides when the
+   head steps, and keeps exactly to the thumb while the thumb is on the strip. */
+.ph-run__cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; transition: left 0.5s var(--ph-settle); }
+.ph-run--live .ph-run__cursor { transition: none; }
+.ph-run__flag { position: absolute; top: 0; left: 0.3125rem; padding: 0.125rem 0.4375rem; border-radius: 0.3125rem; background: var(--chip); color: var(--on-chip); white-space: nowrap; }
+.ph-run__flag--left { left: auto; right: 0.3125rem; }
+.ph-run__unit { position: absolute; top: 0.125rem; right: 0.625rem; font-size: 0.6875rem; color: var(--ink-3); pointer-events: none; }
+.ph-run__unit--left { right: auto; left: 0.625rem; }
+.ph-run__axis { position: relative; font-size: 0.6875rem; font-stretch: 86%; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ph-run__axis > span { position: absolute; top: 0.25rem; padding-left: 0.25rem; border-left: 1px solid var(--ink-3); white-space: nowrap; }
+
+/* ------------------------------------------------------------------------------------------------------
+   The pour: take-home comes in at the top and every group takes its share on the way down. Every layer of
+   a row is the whole lane cut down to its own stretch with clip-path, so the steps move without anything
+   being laid out again. */
+
+.ph-bud__pour { flex: 1 0 auto; padding: 0.875rem calc(var(--ph-gutter) + var(--ph-right)) 1.25rem calc(var(--ph-gutter) + var(--ph-left)); }
+.ph-pour { display: grid; }
+.ph-pour__row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 0.75rem; align-items: stretch; width: 100%; min-height: 2.75rem; text-align: left; }
+.ph-pour__text { display: grid; align-content: center; min-width: 0; padding: 0.1875rem 0; line-height: 1.2; border-top: 1px solid var(--rule); transition: opacity 0.2s; }
+.ph-pour__row--source > .ph-pour__text { border-top: 0; }
+.ph-pour__name { font-size: 0.8125rem; font-weight: 600; font-stretch: 92%; color: var(--ink-2); }
+.ph-pour__amount { display: flex; align-items: center; gap: 0.375rem; font-size: 1.125rem; white-space: nowrap; }
+.ph-pour__note { font-size: 0.75rem; font-stretch: 90%; color: var(--ink-2); }
+.ph-pour__set { display: inline-block; width: 0.4375rem; height: 0.4375rem; border-radius: 0.125rem; background: var(--accent); flex: none; }
+.ph-pour__row--editing .ph-pour__name, .ph-pour__row--source .ph-pour__name, .ph-pour__row--end .ph-pour__name { color: var(--ink); font-weight: 700; font-stretch: 104%; }
+.ph-pour__row--quiet > .ph-pour__text { opacity: 0.5; }
+
+.ph-pour__lane { position: relative; min-width: 0; overflow: hidden; }
+.ph-pour__lane > span { position: absolute; inset: 0; transition: clip-path 0.6s var(--ph-settle) calc(var(--i) * 14ms); }
+/* While the thumb is on the strip or on the tape, the steps keep up with it. */
+.ph-bud__pour--live .ph-pour__lane > span { transition-duration: 0.22s; transition-delay: 0s; animation-duration: 0.3s; animation-delay: 0s; }
+.ph-pour__stream { background: color-mix(in oklch, var(--accent) 30%, transparent); clip-path: inset(0 calc((1 - var(--take)) * 100%) 0 calc(var(--to) * 100%)); animation: ph-pour-fall 0.66s backwards; animation-delay: calc(var(--i) * 40ms + 0.12s); }
+.ph-pour__bite { background: var(--c, var(--ink-2)); clip-path: inset(0 min(calc((1 - var(--to)) * 100%), calc(100% - var(--from) * 100% - 2px)) 0 calc(var(--from) * 100%)); }
+.ph-pour__events { background: repeating-linear-gradient(-45deg, oklch(0.19 0.045 var(--hue) / 0.6) 0 2px, transparent 2px 6px); clip-path: inset(0 calc((1 - var(--to)) * 100%) 0 calc(var(--from) * 100%)); }
+.ph-pour__over { background: repeating-linear-gradient(-45deg, var(--flare) 0 3px, transparent 3px 7px); box-shadow: inset 0 0.25rem 0 var(--flare), inset 0 -0.25rem 0 var(--flare); clip-path: inset(0 calc((1 - var(--to)) * 100%) 0 calc(var(--from) * 100%)); }
+.ph-pour__bite, .ph-pour__events, .ph-pour__over, .ph-pour__rest { animation: ph-pour-take 0.66s backwards; animation-delay: calc(var(--i) * 40ms + 0.12s); }
+.ph-pour__rest { background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 7px); clip-path: inset(0 calc((1 - var(--to)) * 100%) 0 calc(var(--from) * 100%)); }
+.ph-pour__row--short .ph-pour__rest { background: var(--flare); }
+/* The stream drops into the row from the one above and gives once as it lands; then the group fills its
+   share out of it, from the left. */
+@keyframes ph-pour-fall {
+  from { transform: translateY(-102%); clip-path: inset(0 calc((1 - var(--take)) * 100%) 0 calc(var(--from) * 100%)); animation-timing-function: var(--ph-land); }
+  60% { transform: none; clip-path: inset(0 calc((1 - var(--take)) * 100%) 0 calc(var(--from) * 100%)); animation-timing-function: var(--ph-settle); }
+}
+@keyframes ph-pour-take {
+  from, 60% { clip-path: inset(0 calc(100% - var(--from) * 100%) 0 calc(var(--from) * 100%)); animation-timing-function: var(--ph-settle); }
+}
+/* Take-home: the line down the right of every lane. */
+.ph-pour__lane::after { content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--take) * 100% - 2px); width: 2px; background: var(--ink); transition: left 0.6s var(--ph-settle); }
+.ph-pour__none { display: grid; gap: 0.375rem; margin-top: 1rem; }
+.ph-pour__none > .ph-rail { margin: 0 calc(-1 * var(--ph-gutter) - var(--ph-right)) 0 calc(-1 * var(--ph-gutter) - var(--ph-left)); }
+.ph-pour__dot { width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; flex: none; }
+.ph-pour__chip--editing { background: var(--accent); color: var(--on-accent); }
+.ph-pour__legend { margin-top: 0.875rem; }
+.ph-pour__key { width: 1.125rem; height: 0.625rem; }
+.ph-pour__key--stream { background: color-mix(in oklch, var(--accent) 30%, transparent); }
+.ph-pour__key--rest { background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 7px); }
+.ph-pour__key--events { background: repeating-linear-gradient(-45deg, oklch(0.19 0.045 var(--hue) / 0.6) 0 2px, transparent 2px 6px), var(--c5); }
+
+/* ------------------------------------------------------------------------------------------------------
+   Changing an amount: a sheet light enough to watch the pour over it. */
+
+.ph-sheet__backdrop:has(~ .ph-cell) { background: oklch(0.14 0.04 var(--hue) / 0.22); }
+/* A field is as wide as its text wants to be; in the sheet it is as wide as the sheet. */
+.ph-cell .ph-sheet__body { grid-template-columns: minmax(0, 1fr); }
+.ph-cell__amount { display: flex; align-items: baseline; gap: 0.375rem; padding: 0.125rem 0.875rem; border-radius: 0.875rem; border: 2px solid var(--fill-2); background: var(--ground); transition: border-color 0.15s; }
+.ph-cell__amount:focus-within { border-color: var(--accent); }
+.ph-cell__sign { font-size: 1.5rem; color: var(--ink-2); }
+/* The amount squeezes while the tape is held and springs back wide when it's let go. */
+:root[data-form='phone'] .ph-cell__input { flex: 1; width: 0; min-width: 0; height: 3.5rem; padding: 0; border: 0; background: none; outline: none; font-size: 2.5rem; font-stretch: 118%; transition: font-stretch 0.5s var(--ph-settle); }
+:root[data-form='phone'] .ph-cell__amount[data-held] > .ph-cell__input { font-stretch: 84%; transition-duration: 0.14s; }
+.ph-cell__delta { min-height: 1.25rem; }
+.ph-cell__delta strong { font-weight: 700; }
+.ph-tape { position: relative; flex: none; height: 3.75rem; overflow: hidden; border-radius: 0.875rem; background: var(--fill); touch-action: none; transition: background-color 0.15s; }
+.ph-tape:active { background: var(--accent-soft); }
+.ph-tape__strip { position: absolute; top: 0; bottom: 0; left: -100px; right: -100px; background:
+  linear-gradient(90deg, var(--ink-2) 0 2px, transparent 2px) 0 100% / 100px 50% repeat-x,
+  linear-gradient(90deg, var(--ink-3) 0 1px, transparent 1px) 0 100% / 10px 26% repeat-x; will-change: transform; }
+.ph-tape__needle { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); }
+.ph-tape__needle::before { content: ''; position: absolute; left: -0.3125rem; top: 0; border: 0.375rem solid transparent; border-top-color: var(--accent); }
+.ph-tape__step { position: absolute; left: 0.75rem; top: 0.375rem; font-size: 0.75rem; font-stretch: 88%; color: var(--ink-2); pointer-events: none; }
+.ph-bud__foot { display: grid; gap: 0.5rem; }
+.ph-bud__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; }
+
+/* A group through time, in its sheet: the table's row as a strip the thumb reads. */
+.ph-gt { position: relative; height: 6rem; overflow: hidden; border-bottom: 2px solid var(--ink); touch-action: pan-y; }
+.ph-gt__col { position: absolute; bottom: 0; min-height: 2px; background: var(--c); }
+.ph-gt__col--plan { opacity: 0.45; }
+.ph-gt__col--at { opacity: 1; }
+.ph-gt__cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; }
+
+/* Held sideways: the head and the screens at the left, the strip and the pour beside them. */
+@media (orientation: landscape) and (max-height: 34rem) {
+  .ph-bud { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-content: start; min-height: 100dvh; }
+  .ph-bud > .ph-head { grid-column: 1; grid-row: 1; padding-bottom: 0.5rem; }
+  .ph-bud > .ph-bud__screens { grid-column: 1; grid-row: 2; padding-right: var(--ph-gutter); }
+  .ph-bud > .ph-run { grid-column: 2; grid-row: 1; padding: calc(var(--ph-top) + 0.75rem) 0 0; align-content: end; }
+  .ph-bud > .ph-bud__pour { grid-column: 2; grid-row: 2 / span 2; padding-left: var(--ph-gutter); }
+  .ph-bud .ph-figure, .ph-bills .ph-figure { height: auto; font-size: min(4.25rem, 22cqi) !important; }
+  .ph-bud .ph-head__caption { min-height: 0; font-size: 0.9375rem; }
+  .ph-bud .ph-facts { margin-top: 0.5rem; }
+}
+
+/* ------------------------------------------------------------------------------------------------------
+   Categories: groups to scale by this month's budget; one opens in place and pushes the rest down. */
+
+.ph-cats { display: grid; }
+.ph-cats + .ph-cats { margin-top: 0.5rem; }
+.ph-cats__tools { display: flex; align-items: center; gap: 0.375rem; align-self: center; }
+.ph-cats__tools > .ph-chip { padding: 0 0.75rem; font-size: 0.875rem; }
+.ph-cats__role { padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); }
+.ph-cat { border-bottom: 1px solid var(--rule); }
+.ph-cat__top { display: flex; align-items: center; gap: 0.5rem; }
+.ph-cat__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; column-gap: 0.75rem; row-gap: 0.375rem; flex: 1; min-width: 0; min-height: 3.75rem; padding: 0.5rem 0 0.5625rem; }
+.ph-cat__icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.625rem; background: var(--c); color: oklch(0.19 0.045 var(--hue)); font-size: 1rem; transition: transform 0.4s var(--ph-settle); }
+.ph-cat--open .ph-cat__icon { transform: scale(1.12) rotate(-6deg); }
+.ph-cat__name { display: grid; min-width: 0; font-weight: 640; }
+.ph-cat__detail { font-size: 0.8125rem; font-weight: 430; color: var(--ink-2); }
+.ph-cat__value { font-size: 1.125rem; white-space: nowrap; }
+.ph-cat__caret { font-size: 1.25rem; color: var(--ink-3); transition: transform 0.4s var(--ph-settle); }
+.ph-cat__caret--open { transform: rotate(180deg); }
+.ph-cat__bar { grid-column: 2 / -1; height: 0.375rem; background: var(--fill); }
+.ph-cat__bar > span { display: block; height: 100%; background: var(--c); transform-origin: left; transition: transform 0.7s var(--ph-settle); }
+.ph-cat__order { display: flex; gap: 0.25rem; flex: none; }
+/* What's inside opens from the row down, with the weight of what it pushes. */
+.ph-cat__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s var(--ph-settle); }
+.ph-cat--open > .ph-cat__body { grid-template-rows: 1fr; }
+.ph-cat__inner { display: grid; align-content: start; gap: 0.75rem; min-height: 0; overflow: hidden; }
+.ph-cat--open .ph-cat__inner { padding: 0.25rem 0 1rem 0.75rem; border-left: 0.25rem solid var(--c); }
+
+.ph-subs { display: grid; grid-template-columns: minmax(0, 1fr) 3.75rem 3.75rem 4.5rem; }
+.ph-subs__head, .ph-sub__main { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.ph-subs__head { padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); }
+.ph-subs__head > :not(:first-child), .ph-sub__main > :not(:first-child) { text-align: right; white-space: nowrap; }
+.ph-subs__none { grid-column: 1 / -1; padding: 0.625rem 0; }
+.ph-sub { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; border-bottom: 1px solid var(--rule); }
+.ph-sub__main { grid-column: 1 / -1; min-height: var(--ph-tap); padding: 0.375rem 0; text-align: left; font-size: 0.9375rem; transition: transform 0.35s var(--ph-settle); }
+.ph-sub__main:active { transform: scale(0.98); }
+.ph-sub:has(> .ph-cat__order) { grid-template-columns: minmax(0, 1fr) auto; }
+.ph-sub:has(> .ph-cat__order) > .ph-sub__main { grid-column: 1; grid-template-columns: minmax(0, 1fr); }
+.ph-sub__name { display: grid; gap: 0.25rem; min-width: 0; padding-right: 0.75rem; }
+.ph-sub__bar { height: 0.25rem; background: var(--fill); }
+.ph-sub__bar > span { display: block; height: 100%; background: var(--c, var(--ink)); transform-origin: left; transition: transform 0.7s var(--ph-settle); }
+.ph-sub--archived { color: var(--ink-3); }
+
+/* Match budgets: what a group costs is solid, its budget is the line; the line moves when it's picked. */
+.ph-match { display: grid; }
+.ph-match__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 0.625rem; row-gap: 0.25rem; min-height: 3.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--rule); text-align: left; transition: transform 0.35s var(--ph-settle); }
+.ph-match__row:active { transform: scale(0.98); }
+.ph-match__row:disabled { opacity: 0.5; }
+.ph-match__tick { grid-row: 1 / span 3; font-size: 1.375rem; color: var(--ink-3); transition: transform 0.35s var(--ph-settle), color 0.15s; }
+.ph-match__row--on > .ph-match__tick { color: var(--accent); transform: scale(1.14); }
+.ph-match__name { font-weight: 640; }
+.ph-match__num { font-weight: 700; white-space: nowrap; }
+.ph-match__track { grid-column: 2 / -1; position: relative; height: 0.75rem; background: var(--fill); }
+.ph-match__cost { position: absolute; inset: 0; background: var(--c); transform-origin: left; transition: transform 0.7s var(--ph-settle); }
+.ph-match__line { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 0; transition: left 0.55s var(--ph-settle); }
+.ph-match__line::before { content: ''; position: absolute; left: -1px; top: 0; bottom: 0; width: 3px; background: var(--ink); }
+.ph-match__was { grid-column: 2 / -1; }
+.ph-match__foot { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: end; gap: 1rem; padding-top: 0.75rem; border-top: 2px solid var(--ink); }
+.ph-match__total { display: grid; }
+.ph-match__total > .figure { font-size: 1.375rem; }
+.ph-match__foot > .ph-btn { justify-self: end; }
+
+
+/* ------------------------------------------------------------------------------------------------------
+   Bills: the month as a strip of days; everything due stands on its day, as tall as its amount. */
+
+.ph-bills { display: flex; flex-direction: column; flex: none; }
+.ph-bills > .ph-head { padding-bottom: 0.875rem; }
+.ph-ruler { flex: none; display: grid; grid-template-rows: 9rem 1.75rem; padding: 0.75rem var(--ph-right) 0 var(--ph-left); background: var(--stage-2); }
+.ph-ruler__plot { position: relative; overflow: hidden; border-bottom: 2px solid var(--ink); background: repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px calc(100% / var(--days))); touch-action: pan-y; }
+/* It drops onto its day and gives once as it lands. */
+.ph-ruler__due { position: absolute; bottom: 0; min-height: 0.375rem; background: repeating-linear-gradient(-45deg, var(--ink) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--ink); animation: ph-ruler-drop 0.6s var(--ph-land) backwards; animation-delay: calc(var(--i) * 55ms + 0.1s); transition: opacity 0.15s, filter 0.15s; }
+@keyframes ph-ruler-drop { from { transform: translateY(-10rem); } }
+.ph-ruler__due--paid { background: var(--ink); }
+.ph-ruler__due--in { --ink: var(--pos); }
+.ph-ruler__due--dim { opacity: 0.4; }
+.ph-ruler__due--at { filter: brightness(1.15); }
+.ph-ruler__today { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--chip); pointer-events: none; }
+.ph-ruler__cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; }
+.ph-ruler__flag { position: absolute; top: 0.125rem; left: 0.3125rem; padding: 0.125rem 0.4375rem; border-radius: 0.3125rem; background: var(--chip); color: var(--on-chip); white-space: nowrap; }
+.ph-ruler__flag--left { left: auto; right: 0.3125rem; }
+.ph-ruler__none { position: absolute; left: var(--ph-gutter); bottom: 0.625rem; color: var(--ink-2); }
+.ph-ruler__days { overflow: hidden; display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); align-items: center; }
+.ph-ruler__day { justify-self: center; min-width: 1.375rem; padding: 0.0625rem 0; border-radius: 0.3125rem; text-align: center; font-size: 0.75rem; font-stretch: 86%; font-weight: 560; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ph-ruler__day--today { background: var(--chip); color: var(--on-chip); font-weight: 740; }
+
+.ph-dues, .ph-recs { display: grid; }
+.ph-due { display: flex; align-items: center; gap: 0.75rem; min-height: 3.75rem; border-bottom: 1px solid var(--rule); }
+.ph-due__text { display: grid; gap: 0.0625rem; flex: 1; min-width: 0; padding: 0.5rem 0; }
+.ph-due__line { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; min-width: 0; font-weight: 640; }
+.ph-due__line > .num { flex: none; }
+.ph-due--paid .ph-due__line { font-weight: 520; color: var(--ink-2); }
+.ph-due__done { width: var(--ph-tap); text-align: center; font-size: 1.375rem; }
+.ph-rec { display: grid; gap: 0.375rem; width: 100%; min-height: 3.75rem; padding: 0.5625rem 0; border-bottom: 1px solid var(--rule); text-align: left; transition: transform 0.35s var(--ph-settle); }
+.ph-rec:active { transform: scale(0.98); }
+.ph-rec__line { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; min-width: 0; }
+.ph-rec__name { display: grid; min-width: 0; font-weight: 640; }
+.ph-rec__name > .small { font-weight: 430; }
+.ph-rec__amount { display: grid; justify-items: end; white-space: nowrap; font-weight: 700; }
+.ph-rec__amount > .small { font-weight: 430; }
+.ph-rec__bar { height: 0.375rem; background: var(--fill); }
+.ph-rec__bar > span { display: block; height: 100%; background: var(--ink); transform-origin: left; transition: transform 0.7s var(--ph-settle); }
+.ph-rec--in .ph-rec__bar > span { background: var(--pos); }
+
+/* Asked for less motion: everything is in its place at once. */
+@media (prefers-reduced-motion: reduce) {
+  .ph-pour__lane > span, .ph-ruler__due { animation: none; }
+}
+

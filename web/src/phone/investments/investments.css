@@ -1,0 +1,317 @@
+/* Investments in the hand: the account as blocks to scale that drop and pack, a block that opens into its
+   company's research, and what a price buys read with the thumb. The first screens live on the stage, so
+   their colors are from the dark set. */
+
+/* Blocks no bet has claimed, cash and remainders. */
+:root[data-form='phone'] { --inv-neutral: light-dark(oklch(0.62 0.03 var(--hue)), oklch(0.7 0.035 var(--hue))); }
+
+.ph-inv, .ph-rep { display: flex; flex-direction: column; flex: none; min-height: calc(100dvh - var(--ph-bar) - var(--ph-bottom)); }
+/* The figure keeps the size of the account's value (or today's price) while the thumb reads, so the chart stays under it. */
+.ph-inv .ph-figure, .ph-rep .ph-figure { font-size: var(--ph-fit) !important; }
+.ph-inv__field { position: relative; flex: 1 1 0; display: flex; min-height: 13rem; }
+.ph-inv__wait { flex: 1; display: grid; place-content: center; justify-items: center; gap: 0.75rem; padding: 1rem var(--ph-gutter); }
+.ph-inv__connect { flex: 1; display: grid; align-content: end; padding: 1rem calc(var(--ph-gutter) + var(--ph-right)) 1.5rem calc(var(--ph-gutter) + var(--ph-left)); }
+.ph-inv__problem { flex: none; padding: 0.5rem calc(var(--ph-gutter) + var(--ph-right)) 0.5rem calc(var(--ph-gutter) + var(--ph-left)); background: var(--stage-2); }
+.ph-problem { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
+.ph-problem__text { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.875rem; }
+.ph-problem > .ph-btn { flex: none; padding: 0 0.75rem; }
+.ph-inv__work { flex: none; display: grid; background: var(--stage-2); }
+.ph-inv__cut { display: flex; align-items: center; gap: 0.5rem; min-width: 0; padding: 0.5rem calc(var(--ph-gutter) + var(--ph-right)) 0.5rem calc(var(--ph-gutter) + var(--ph-left)); }
+.ph-inv__cut > .ph-seg { flex: 1; min-width: 0; }
+.ph-inv__cut .ph-seg__item { padding: 0 0.25rem; font-size: 0.8125rem; }
+.ph-inv__cut > .ph-btn { flex: none; padding: 0 0.875rem; }
+.ph-inv__open { animation: ph-inv-pop 0.4s var(--ph-settle); }
+@keyframes ph-inv-pop { from { transform: scale(0.8); } }
+@keyframes ph-inv-show { from { opacity: 0; } }
+
+/* The bets: the key to the field's colors, and a way to pick one out. */
+.ph-inv__bets { flex: none; gap: 0; overflow-anchor: none; padding: 0 var(--ph-right) 0 var(--ph-left); scroll-padding-left: 0; }
+.ph-bkey { display: grid; align-content: start; gap: 0.0625rem; width: 7.75rem; padding: 0.4375rem 0.75rem 0.625rem; border-top: 0.3125rem solid var(--c); transition: transform 0.35s var(--ph-settle), background-color 0.2s, opacity 0.25s, color 0.2s; }
+.ph-bkey__name { font-size: 0.8125rem; font-weight: 620; }
+.ph-bkey__share { font-size: 1.1875rem; }
+.ph-bkey__value { font-size: 0.75rem; color: var(--ink-2); }
+.ph-bkey--dim { opacity: 0.45; }
+.ph-bkey--on { background: var(--c); color: oklch(0.19 0.045 var(--hue)); }
+.ph-bkey--on > .ph-bkey__value { color: inherit; opacity: 0.75; }
+
+/* ------------------------------------------------------------------------------------------------------
+   The field: every security as a block whose area is what you hold of it. */
+
+.ph-field { position: relative; flex: 1; min-width: 0; overflow: hidden; contain: layout; touch-action: pan-y; }
+/* A block: the part held directly in its bet's color, the part inside SPYG deeper. It drops into its
+   place and gives once; sent somewhere else, it settles there. */
+.ph-blk {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(var(--to), var(--c) var(--d), color-mix(in oklch, var(--c) 44%, var(--stage)) var(--d));
+  transition: translate 0.6s var(--ph-settle), width 0.6s var(--ph-settle), height 0.6s var(--ph-settle), opacity 0.25s, filter 0.15s;
+  transition-delay: calc(var(--k) * 5ms), calc(var(--k) * 5ms), calc(var(--k) * 5ms), 0s, 0s;
+  animation: ph-blk-drop 0.58s var(--ph-land) backwards;
+  animation-delay: calc(var(--k) * 18ms);
+}
+@keyframes ph-blk-drop { from { transform: translateY(calc(-1 * var(--fall))); } }
+.ph-field--packed .ph-blk { animation: none; }
+.ph-blk--other { background: color-mix(in oklch, var(--inv-neutral) 34%, var(--stage)); }
+.ph-blk--dim { opacity: 0.2; }
+.ph-field--reading .ph-blk:not(.ph-blk--lit) { opacity: 0.45; }
+.ph-field--reading .ph-blk--dim:not(.ph-blk--lit) { opacity: 0.15; }
+.ph-blk--lit { z-index: 1; }
+/* The block a company's research was opened from lands back in its place. */
+.ph-field--packed .ph-blk--back { z-index: 2; animation: ph-blk-back 0.7s var(--ph-settle); }
+@keyframes ph-blk-back { from { transform: scale(1.4); filter: brightness(1.35); } }
+.ph-blk__label { position: absolute; left: 0.3125rem; top: 0.1875rem; right: 0.125rem; display: grid; overflow: hidden; white-space: nowrap; line-height: 1.12; font-weight: 760; font-stretch: 104%; color: oklch(0.19 0.045 var(--hue)); pointer-events: none; }
+.ph-blk__label--fund, .ph-blk--other .ph-blk__label { color: var(--ink); }
+.ph-blk__label > .num { font-weight: 600; font-stretch: 90%; opacity: 0.78; }
+.ph-field__tab { position: absolute; left: 0; top: 0; z-index: 2; padding: 0.0625rem 0.375rem 0.125rem; background: var(--stage); color: var(--ink-2); font-size: 0.6875rem; font-stretch: 90%; white-space: nowrap; pointer-events: none; animation: ph-inv-show 0.3s 0.45s backwards; }
+.ph-field__tab > strong { color: var(--ink); font-weight: 720; }
+
+/* The 2030 range of the block under the thumb, grown out of the block: solid to the cautious case, hatching
+   to the hopeful one, the outline is the base target. */
+.ph-grow2030 { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.ph-grow2030 > span { position: absolute; }
+.ph-grow2030__hatch { background: repeating-linear-gradient(-45deg, var(--c) 0 2px, transparent 2px 7px), oklch(0.2 0.06 var(--hue) / 0.88); box-shadow: inset 0 0 0 1.5px var(--c); animation: ph-inv-hatch 0.5s var(--ph-settle) both; }
+@keyframes ph-inv-hatch { from { clip-path: inset(var(--t) var(--r) var(--b) var(--l)); } to { clip-path: inset(0); } }
+.ph-grow2030__solid { background: var(--c); transform-origin: 0 0; animation: ph-inv-move 0.5s var(--ph-settle) both; }
+.ph-grow2030__base { box-shadow: inset 0 0 0 3px var(--pos); transform-origin: 0 0; animation: ph-inv-move 0.5s var(--ph-settle) both; }
+.ph-grow2030--down > .ph-grow2030__base { box-shadow: inset 0 0 0 3px var(--neg); }
+@keyframes ph-inv-move { from { transform: translate(var(--dx), var(--dy)) scale(var(--sx), var(--sy)); } to { transform: none; } }
+.ph-grow2030__today { box-shadow: inset 0 0 0 2px var(--ink); }
+
+/* A company's research grows out of what was pressed: the new screen is uncovered from that block's place. */
+:root[data-ph-open]::view-transition-new(root) { animation: ph-inv-open 0.52s var(--ph-settle) both; }
+@keyframes ph-inv-open { from { clip-path: var(--ph-open); } to { clip-path: inset(0 round 0); } }
+
+/* What grows out of the block starts in the block's own color and clears to the research. */
+.ph-rep { position: relative; }
+:root[data-ph-open] .ph-rep::after { content: ''; position: absolute; inset: 0; z-index: 4; background: var(--c); pointer-events: none; animation: ph-rep-clear 0.5s cubic-bezier(0.5, 0, 0.6, 1) both; }
+@keyframes ph-rep-clear { from { opacity: 0.96; } 35% { opacity: 0.9; } to { opacity: 0; } }
+
+/* ------------------------------------------------------------------------------------------------------
+   One company's research. */
+
+.ph-rep__name { display: inline-block; max-width: 8.5rem; vertical-align: bottom; }
+.ph-rep__standing { white-space: normal; }
+.ph-rep--weighted .ph-facts { grid-template-rows: auto auto auto; }
+.ph-rep__return { margin: 0.5rem 0 0; }
+.ph-rep__return strong { color: var(--ink); }
+.ph-rep--weighted .ph-fact { grid-row: span 3; grid-template-rows: subgrid; }
+.ph-rep--weighted .ph-fact > dt { white-space: normal; }
+.ph-rep__chart { position: relative; flex: 1 1 0; display: flex; min-height: 13rem; padding-top: 0.5rem; }
+.ph-rep__none { flex: 1; display: grid; place-content: center; justify-items: center; gap: 0.375rem; }
+.ph-rep__work { flex: none; display: grid; gap: 0.5rem; padding: 0.625rem calc(var(--ph-gutter) + var(--ph-right)) 0.75rem calc(var(--ph-gutter) + var(--ph-left)); background: var(--stage-2); }
+.ph-rep__back > .ph-akey { --k: oklch(0.41 0.1 var(--hue)); min-height: var(--ph-tap); }
+.ph-rep__text p { line-height: 1.5; }
+.ph-rep__text p + p { margin-top: 0.5rem; }
+.ph-rep__lead { font-size: 1.0625rem; font-weight: 560; }
+.ph-rep__gaps { display: grid; gap: 0.375rem; padding-left: 1.125rem; list-style: disc; }
+.ph-cases { display: grid; }
+.ph-case { display: grid; gap: 0.125rem; padding: 0.5rem 0; border-bottom: 1px solid var(--rule); }
+.ph-case:last-child { border-bottom: 0; }
+.ph-case__top { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.ph-case__top > .num { font-weight: 700; }
+.ph-sources { display: grid; }
+.ph-source { display: flex; align-items: baseline; gap: 0.625rem; min-height: var(--ph-tap); padding: 0.5rem 0; border-bottom: 1px solid var(--rule); color: var(--ink); }
+.ph-source:active { background: var(--fill); }
+.ph-source__id { flex: none; min-width: 1.75rem; font-weight: 700; color: var(--accent); }
+.ph-source__text { display: grid; min-width: 0; overflow-wrap: anywhere; }
+
+/* What a price buys: the line falls as the price rises; the rules are 15% and 20% a year. */
+.ph-curve { position: relative; flex: 1; min-width: 0; overflow: hidden; border-bottom: 2px solid var(--ink); touch-action: pan-y; }
+.ph-curve__rule { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px solid var(--ink-2); }
+.ph-curve__rule--zero { border-top: 1px solid var(--ink-3); }
+.ph-curve__ruletext { position: absolute; right: 0.5rem; bottom: 0.125rem; font-size: 0.75rem; font-weight: 560; font-stretch: 86%; color: var(--ink-2); white-space: nowrap; }
+.ph-curve__range { position: absolute; bottom: 0.3125rem; height: 1rem; background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--ink-3); animation: ph-curve-reveal 0.7s var(--ease-out) 0.5s backwards; }
+.ph-curve__base { position: absolute; bottom: 0; width: 0.3125rem; height: 1.625rem; margin-left: -0.15625rem; background: var(--pos); }
+.ph-curve__base--down { background: var(--neg); }
+.ph-curve__tag { position: absolute; left: 0.5rem; bottom: calc(100% + 0.125rem); font-size: 0.8125rem; font-weight: 560; font-stretch: 88%; color: var(--ink-2); white-space: nowrap; }
+.ph-curve__tag > strong { font-weight: 740; font-stretch: 112%; color: var(--ink); }
+.ph-curve__tag--left { left: auto; right: 0.5rem; }
+/* Today's price is real: a solid post from the ground up to the line, in the bet's color. */
+.ph-curve__today { position: absolute; bottom: 0; width: 0.4375rem; margin-left: -0.21875rem; border-radius: 0.125rem 0.125rem 0 0; background: var(--c); animation: ph-curve-post 0.6s var(--ph-land) backwards; transform-origin: bottom; }
+@keyframes ph-curve-post { from { transform: scaleY(0); } }
+.ph-curve__today > .ph-curve__tag { bottom: auto; top: 46%; }
+.ph-curve__today > .ph-curve__tag--left { top: 34%; }
+.ph-curve__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; animation: ph-curve-reveal 0.9s var(--ease-out) 0.2s backwards; }
+@keyframes ph-curve-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.ph-curve__line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ph-curve__buy { position: absolute; width: 0.5625rem; height: 0.5625rem; margin: -0.28125rem 0 0 -0.28125rem; border-radius: 0.125rem; background: var(--ink); animation: ph-inv-show 0.3s 1s backwards; }
+.ph-curve__buytext { position: absolute; left: 0.75rem; bottom: 0.375rem; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.ph-curve__dot { position: absolute; z-index: 2; width: 0.875rem; height: 0.875rem; margin: -0.4375rem 0 0 -0.4375rem; border: 2px solid var(--stage); border-radius: 0.25rem; background: var(--chip); transition: left 0.5s var(--ph-settle), top 0.5s var(--ph-settle); }
+.ph-curve--reading .ph-curve__dot { transition: none; }
+.ph-curve__cursor { position: absolute; z-index: 1; top: 0; bottom: 0; left: calc(var(--read, 0) * 100%); width: 2px; margin-left: -1px; background: var(--chip); pointer-events: none; }
+.ph-curve__flag { position: absolute; top: 0.25rem; left: 0.3125rem; padding: 0.125rem 0.4375rem; border-radius: 0.3125rem; background: var(--chip); color: var(--on-chip); white-space: nowrap; }
+.ph-curve__flag--left { left: auto; right: 0.3125rem; }
+.ph-curve__case { position: absolute; bottom: 0; width: 0.125rem; height: 0.9375rem; margin-left: -0.0625rem; background: var(--ink-2); }
+.ph-curve--weighted .ph-curve__tag { z-index: 1; padding-inline: 0.125rem; background: var(--stage); }
+.ph-curve--weighted .ph-curve__case > .ph-curve__tag { font-size: 0.6875rem; }
+.ph-curve--weighted .ph-curve__today > .ph-curve__tag { top: auto; bottom: max(40%, 2.875rem); }
+.ph-curve--weighted .ph-curve__buy--earlier > .ph-curve__buytext { left: auto; right: 0.75rem; }
+
+/* ------------------------------------------------------------------------------------------------------
+   The decks. */
+
+.ph-inv-none { color: var(--ink-2); }
+.ph-inv-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; }
+.ph-inv-actions > .ph-btn { min-width: 0; padding: 0 0.5rem; }
+.ph-inv-more { padding: 0.375rem 0; }
+.ph-inv-change { flex: none; padding: 0.25rem 0.625rem; border-radius: 0.5rem; background: var(--fill-2); font-size: 0.8125rem; font-weight: 660; }
+.ph-line:disabled > .ph-inv-change { display: none; }
+.ph-inv-members { display: grid; }
+.ph-inv-members > .label { padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); }
+.ph-inv-now { display: flex; align-items: flex-start; gap: 0.5rem; }
+.ph-inv-now > :is(.icon, .spinner) { flex: none; margin-top: 0.125rem; }
+.ph-inv-toggle .toggle { align-items: center; min-height: var(--ph-tap); }
+.ph-inv-link { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.5rem; border-radius: 0.375rem; background: var(--fill); color: var(--ink-2); font-size: 0.8125rem; font-weight: 640; white-space: nowrap; }
+.ph-inv-link--on { background: color-mix(in oklch, var(--pos) 15%, transparent); color: var(--pos); }
+.ph-inv-armed { background: var(--flare); color: oklch(0.99 0 0); }
+.ph-inv-waiting { justify-content: flex-start; color: var(--warn); }
+.ph-invd__only { flex: none; max-width: 11rem; padding: 0 0.75rem; font-size: 0.875rem; }
+
+/* Every holding with what research says to pay for it. */
+.ph-rrows { display: grid; }
+.ph-rrows__axis { display: grid; grid-template-columns: 1fr auto 1fr; padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); }
+.ph-rrows__axis > :last-child { text-align: right; }
+.ph-rrows__section { margin-top: 0.5rem; padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); font-size: 1.0625rem; }
+.ph-rrow { border-bottom: 1px solid var(--rule); }
+.ph-rrow__press { display: grid; gap: 0.4375rem; width: 100%; padding: 0.6875rem 0 0.8125rem; }
+.ph-rrow__top { display: flex; align-items: baseline; gap: 0.375rem; min-width: 0; }
+.ph-rrow__dot { width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; background: var(--c); flex: none; align-self: center; }
+.ph-rrow__symbol { flex: none; font-weight: 720; font-stretch: 106%; }
+.ph-rrow__name { flex: 1 1 0; min-width: 0; }
+.ph-rrow__value { flex: none; font-weight: 700; }
+.ph-rrow__rate { flex: none; width: 3rem; text-align: right; font-weight: 700; }
+.ph-rrow__split { margin-top: -0.25rem; padding-left: 1rem; }
+.ph-rrow__tag { flex: none; padding: 0.0625rem 0.4375rem; border-radius: 0.375rem; background: var(--fill-2); font-size: 0.75rem; font-weight: 640; }
+.ph-rrow--waiting { padding: 0.6875rem 0; }
+/* Where the prices that buy 15% and 20% a year sit against today's price (down the middle). */
+.ph-lane { position: relative; display: block; height: 0.875rem; background: linear-gradient(var(--ink-2), var(--ink-2)) 50% 0 / 2px 100% no-repeat, var(--fill); }
+.ph-lane__band { position: absolute; top: 0.1875rem; bottom: 0.1875rem; background: var(--ink-3); transition: left 0.6s var(--ph-settle), width 0.6s var(--ph-settle); }
+.ph-lane__band--in { background: var(--pos); }
+.ph-lane__key { width: 1.25rem; height: 0.5rem; background: var(--ink-3); }
+.ph-lane__keynow { width: 2px; height: 0.875rem; background: var(--ink-2); }
+.ph-rrow__facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.ph-rrow__facts > span { display: grid; min-width: 0; }
+.ph-rrow__facts .num { font-size: 0.875rem; font-weight: 660; white-space: nowrap; }
+
+/* Concentration: a share of the account on a 0 to 50% lane, with the line worth a second look. */
+.ph-conc { display: grid; gap: 0.75rem; }
+.ph-conc__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1875rem 0.75rem; align-items: end; }
+.ph-conc__what { display: grid; min-width: 0; }
+.ph-conc__what > .truncate { font-weight: 660; }
+.ph-conc__n { font-size: 1.25rem; }
+.ph-conc__lane { grid-column: 1 / -1; position: relative; display: block; height: 0.625rem; background: var(--fill-2); }
+.ph-conc__fill { position: absolute; inset: 0 auto 0 0; background: var(--c, var(--accent)); transition: width 0.8s var(--ph-settle); }
+.ph-conc__row--over .ph-conc__fill { background: var(--flare); }
+.ph-conc__line { position: absolute; top: -0.1875rem; bottom: -0.1875rem; width: 2px; margin-left: -1px; background: var(--ink); }
+.ph-conc__flag { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.3125rem; }
+/* The account by sector or by bet; a group opens to what's in it. */
+.ph-grps { display: grid; }
+.ph-grp { border-bottom: 1px solid var(--rule); }
+.ph-grp__press { display: grid; gap: 0.3125rem; width: 100%; min-height: 3.25rem; padding: 0.5rem 0 0.625rem; }
+.ph-grp__top { display: flex; align-items: baseline; gap: 0.375rem; min-width: 0; }
+.ph-grp__name { font-weight: 660; }
+.ph-grp__caret { align-self: center; font-size: 1.125rem; color: var(--ink-3); transition: transform 0.4s var(--ph-settle); }
+.ph-grp__caret--open { transform: rotate(180deg); }
+.ph-grp__share { flex: none; width: 3.75rem; text-align: right; font-size: 1.0625rem; }
+.ph-grp__bar { display: flex; height: 0.625rem; }
+.ph-grp__direct { background: var(--c); }
+.ph-grp__fund { background: color-mix(in oklch, var(--c) 42%, transparent); }
+.ph-grp__direct, .ph-grp__fund { min-width: 0; transition: width 0.8s var(--ph-settle); }
+.ph-grp__members { padding: 0 0.75rem; background: var(--fill); animation: ph-inv-show 0.3s; }
+.ph-sens { display: grid; gap: 0.5rem; }
+.ph-sens__head { display: flex; align-items: baseline; gap: 0.625rem; }
+.ph-sens__figure { font-size: 2rem; }
+.ph-sens__bar { display: flex; gap: 1px; height: 0.875rem; }
+.ph-look { display: grid; gap: 0.5rem; }
+
+/* Things that open: the gaps of a run, a digest. */
+.ph-digests, .ph-tracking { display: grid; }
+.ph-tracking > .ph-inv-none { padding-top: 0.5rem; }
+.ph-fold { border-bottom: 1px solid var(--rule); }
+.ph-fold > summary { display: flex; align-items: center; gap: 0.5rem; min-height: var(--ph-tap); padding: 0.375rem 0; list-style: none; cursor: pointer; }
+.ph-fold > summary::-webkit-details-marker { display: none; }
+.ph-fold > summary::before { content: '+'; flex: none; width: 0.875rem; font-weight: 700; color: var(--ink-3); }
+.ph-fold[open] > summary::before { content: '−'; }
+.ph-fold__text { display: grid; min-width: 0; }
+.ph-fold__list { display: grid; gap: 0.25rem; padding: 0 0 0.5rem 1.375rem; }
+.ph-fold--gaps { border-bottom: 0; }
+/* A run's companies: one tight row each (ticker, how far the 2030 target moved, the first sentence of why); a touch opens the rest. */
+.ph-change { margin-left: 1.375rem; border-top: 1px solid var(--rule); }
+.ph-change__head { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.125rem 0.5rem; padding: 0.5rem 0; list-style: none; cursor: pointer; }
+.ph-change__head::-webkit-details-marker { display: none; }
+.ph-change__symbol { font-size: 0.875rem; }
+.ph-change__move { font-weight: 700; }
+.ph-change__prices { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 0.875rem; }
+.ph-change__gist { grid-column: 1 / -1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.35; }
+.ph-change[open] .ph-change__gist { display: none; }
+.ph-change__more { display: grid; gap: 0.375rem; padding: 0 0 0.75rem; line-height: 1.4; }
+.ph-change__more > .ph-btn { justify-self: start; }
+.ph-change--review > .ph-change__head { grid-template-columns: minmax(0, 1fr) auto; min-height: var(--ph-tap); }
+.ph-change__outcome { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.375rem; }
+.ph-change--review .ph-change__move { grid-column: 2; }
+.ph-change--review .ph-change__head > :is(.rv-lane, .rv-review-facts, .ph-change__target) { grid-column: 1 / -1; }
+.ph-change--review .ph-change__head > .rv-lane { margin: 0.25rem 0; }
+.ph-fold--review:not([open]) .rv-lane--draw > .rv-lane-half,
+.ph-change--review:not([open]) > .ph-change__more .rv-lane--draw > .rv-lane-half { animation-name: none; }
+.ph-fold--review > .legend { margin: 0.5rem 0 0.625rem 1.375rem; }
+.ph-tracking__item { display: flex; align-items: center; gap: 0.5rem; min-height: 3.25rem; border-bottom: 1px solid var(--rule); }
+.ph-tracking__text { display: grid; flex: 1; min-width: 0; }
+.ph-tracking__add { display: flex; gap: 0.5rem; padding-top: 0.625rem; }
+.ph-tracking__add > .input, .ph-signin .input { flex: 1; height: 3rem; }
+.ph-signin { display: grid; gap: 0.625rem; }
+.ph-signin__field { display: grid; gap: 0.25rem; }
+
+/* ------------------------------------------------------------------------------------------------------
+   The receipts of orders and the report text carry classes the desk Investments stylesheet styles, which
+   this design doesn't load: what they need here. (The order dialog's and the bet editor's are in phone.css,
+   with every other shared editor's.) */
+
+:root[data-form='phone'] .receipts { display: grid; }
+:root[data-form='phone'] .receipt { display: grid; gap: 0.125rem; width: 100%; min-height: var(--ph-tap); padding: 0.625rem 0; border-bottom: 1px solid var(--rule); text-align: left; }
+:root[data-form='phone'] .receipt:last-child { border-bottom: 0; }
+:root[data-form='phone'] .receipt--press:active { background: var(--fill); }
+:root[data-form='phone'] .receipt__what { font-weight: 680; }
+:root[data-form='phone'] .receipt__state { display: flex; align-items: flex-start; gap: 0.3125rem; }
+:root[data-form='phone'] .receipt--unknown { padding-left: 0.625rem; box-shadow: inset 0.1875rem 0 0 var(--warn); }
+:root[data-form='phone'] .receipt__copy { -webkit-user-select: all; user-select: all; overflow-wrap: anywhere; }
+
+:root[data-form='phone'] .report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; font-size: 1rem; -webkit-user-select: text; user-select: text; }
+:root[data-form='phone'] .report .md { gap: 0.875rem; line-height: 1.55; }
+:root[data-form='phone'] .report .md strong { font-weight: 700; }
+:root[data-form='phone'] .report .md a { font-size: 0.8125em; font-weight: 640; padding: 0 0.125rem; }
+:root[data-form='phone'] .report__scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 calc(-1 * var(--ph-gutter)); padding: 0 var(--ph-gutter); }
+:root[data-form='phone'] .report__table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; line-height: 1.35; }
+:root[data-form='phone'] .report__table th, :root[data-form='phone'] .report__table td { min-width: 5.5rem; padding: 0.375rem 0 0.375rem 0.875rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+:root[data-form='phone'] .report__table th:first-child, :root[data-form='phone'] .report__table td:first-child { padding-left: 0; }
+:root[data-form='phone'] .report__table th { border-bottom: 2px solid var(--ink); font-weight: 660; font-stretch: 92%; vertical-align: bottom; }
+:root[data-form='phone'] .report__table .md { display: contents; }
+:root[data-form='phone'] .report__table .md > p { display: inline; }
+
+/* Held sideways: the head beside the field, the keys under the field. */
+@media (orientation: landscape) and (max-height: 34rem) {
+  .ph-inv, .ph-rep { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; min-height: 100dvh; }
+  .ph-inv > .ph-head, .ph-rep > .ph-head { grid-row: 1 / 4; padding-bottom: 0.5rem; }
+  .ph-inv .ph-head__detail, .ph-rep .ph-head__detail { display: none; }
+  .ph-inv__problem { grid-column: 2; }
+  .ph-inv__field, .ph-rep__chart { grid-column: 2; grid-row: 2; min-height: 0; margin-top: calc(var(--ph-top) + 0.5rem); }
+  .ph-inv__work, .ph-rep__work { grid-column: 2; grid-row: 3; }
+  .ph-inv .ph-facts, .ph-rep .ph-facts { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem 0.625rem; margin-top: 0.5rem; }
+  .ph-inv .ph-head__caption, .ph-rep .ph-head__caption { margin-top: 0.25rem; font-size: 0.9375rem; }
+  .ph-inv .ph-figure, .ph-rep .ph-figure { font-size: min(4.25rem, var(--ph-fit)) !important; }
+  .ph-inv__cut, .ph-rep__work { padding-left: var(--ph-gutter); padding-right: var(--ph-gutter); }
+  .ph-inv__bets { padding: 0; }
+  .ph-bkey { padding-top: 0.25rem; padding-bottom: 0.375rem; }
+  .ph-bkey__value { display: none; }
+  .ph-rep__work { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; }
+}
+
+/* With reduced motion everything is where it belongs at once: nothing waits its turn. */
+@media (prefers-reduced-motion: reduce) {
+  .ph-blk, .ph-field__tab, .ph-curve__range, .ph-curve__today, .ph-curve__lines, .ph-curve__buy, .ph-inv__open { animation: none; }
+}
+
+/* The account read again from Robinhood: at the thumb, under how the account is arranged. */
+.ph-inv__refresh { align-self: flex-start; margin: 0 calc(var(--ph-gutter) + var(--ph-right)) 0.5rem calc(var(--ph-gutter) + var(--ph-left)); max-width: calc(100% - 2 * var(--ph-gutter)); }

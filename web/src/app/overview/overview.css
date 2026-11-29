@@ -1,0 +1,155 @@
+.ov { display: flex; flex-direction: column; flex: 1 0 auto; min-height: 100%; }
+
+/* Twelve months: groups down, months across. A cell fills from the bottom with how much of that month's
+   budget the group used, and caps in red when it went over. */
+.yt { padding-top: 0.75rem; display: grid; grid-template-columns: minmax(6.5rem, 10rem) repeat(var(--months), minmax(2.25rem, 1fr)) 3.25rem; gap: 2px; align-items: stretch; font-size: 0.75rem; }
+.yt__row { display: contents; }
+.yt__month { position: relative; padding: 0.25rem 0; border-radius: 0.3125rem; text-align: center; white-space: nowrap; transition: background-color 0.15s, color 0.15s, font-stretch 0.3s var(--ease-spring); }
+button.yt__month:hover, .yt__month--at { background: var(--fill-2); color: var(--ink); font-stretch: 100%; }
+.yt__month--on, button.yt__month--on:hover { background: var(--accent); color: var(--on-accent); }
+.yt__month--avg { text-align: right; padding-right: 0.125rem; }
+.yt__yr { position: absolute; left: 50%; top: -0.8125rem; transform: translateX(-50%); font-size: 0.625rem; opacity: 0.7; }
+.yt__name { display: flex; align-items: center; gap: 0.4375rem; min-width: 0; padding: 0 0.25rem 0 0; font-size: 0.8125rem; text-align: left; font-stretch: 100%; transition: font-stretch 0.3s var(--ease-spring); }
+button.yt__name:hover { font-stretch: 110%; }
+.yt__name[aria-pressed='true'], .yt__row--at > .yt__name { font-weight: 700; }
+.yt__name--total { font-weight: 700; }
+.yt__cell { position: relative; display: grid; place-items: center; min-height: 1.875rem; overflow: hidden; border-radius: 0.1875rem; background: var(--fill); font-stretch: 90%; transition: transform 0.25s var(--ease-spring), box-shadow 0.15s; }
+.yt__fill { position: absolute; inset: auto 0 0 0; height: calc(var(--fill) * 100%); background: color-mix(in oklch, var(--c, var(--ink)) 52%, transparent); transform-origin: bottom; animation: yt-rise 0.7s var(--ease-out) both; animation-delay: calc(var(--m) * 35ms); }
+@keyframes yt-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.yt__n { position: relative; }
+.yt__cell--none { background: transparent; box-shadow: inset 0 0 0 1px var(--rule); }
+.yt__cell--over { box-shadow: inset 0 0.1875rem 0 var(--flare); color: var(--neg); font-weight: 700; }
+.yt__cell--col { background: var(--fill-2); }
+.yt__row--at > .yt__cell { background: var(--fill-2); }
+.yt__cell:hover { transform: scale(1.14); z-index: 1; box-shadow: 0 0 0 2px var(--ink); }
+.yt__row--dim > * { opacity: 0.28; }
+.yt__avg { display: grid; align-items: center; justify-items: end; padding-right: 0.125rem; color: var(--ink-2); }
+.yt__row--total > * { margin-top: 0.375rem; font-weight: 700; }
+.yt__cell--total { min-height: 2.125rem; }
+.yt__cell--total > .yt__fill { background: color-mix(in oklch, var(--ink) 20%, transparent); }
+.yt__row--total > .yt__avg { color: var(--ink); }
+
+/* Holdings: the whole portfolio twice on one scale (now, and at the 2030 base targets)... */
+.pf { display: grid; gap: 0.5rem; padding-bottom: 0.375rem; }
+.pf__line { display: grid; grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr); align-items: center; gap: 1rem; }
+.pf__what { display: grid; min-width: 0; }
+.pf__figure { font-size: 1.75rem; }
+.pf__bar { display: flex; gap: 1px; height: 1.5rem; min-width: 2rem; transition: width 0.8s var(--ease-out); }
+.pf__seg { flex: 1 1 0; min-width: 1px; background: var(--accent); transition: transform 0.3s var(--ease-spring), background-color 0.15s; }
+.pf__seg:nth-child(even) { background: color-mix(in oklch, var(--accent) 70%, transparent); }
+.pf__bar--then > .pf__seg { background: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent) 45%, transparent); }
+.pf__bar > .pf__seg--hot { background: var(--ink); transform: scaleY(1.4); }
+.pf__bar--then > .pf__seg--hot { background: repeating-linear-gradient(-45deg, var(--ink) 0 2px, transparent 2px 6px); }
+
+/* ...then each holding: a block to scale, and its 2030 range measured against today's price. */
+.hold { display: grid; grid-template-columns: minmax(7rem, 10.5rem) minmax(4rem, 0.6fr) 4.25rem minmax(13rem, 2fr) 3.5rem; column-gap: 0.875rem; }
+.hold--groups { grid-template-columns: minmax(9rem, 15rem) minmax(4rem, 0.6fr) 4.25rem minmax(13rem, 2fr) 3.5rem; }
+.hold__head, .hold__group, .hold__members, .hrow { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+.hold__members { overflow: hidden; background: var(--fill); }
+.hold__more { grid-column: 1 / -1; padding: 0.375rem 1rem 0.5rem; }
+.hrow__title { display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
+.hrow__caret { font-size: 1.125rem; color: var(--ink-3); transition: transform 0.35s var(--ease-spring); }
+.hrow__caret--open { transform: rotate(180deg); }
+.hrow--member { min-height: 2.875rem; }
+.hrow--member > .hrow__name { padding-left: 1rem; }
+.hrow--member.hrow--hot > .hrow__name { padding-left: 1.5rem; }
+.hold__head { align-items: end; padding-bottom: 0.375rem; border-bottom: 2px solid var(--ink); }
+.hold__num { text-align: right; white-space: nowrap; }
+.hold__axis { position: relative; height: 1rem; }
+.hold__axis > span { position: absolute; bottom: 0; transform: translateX(-50%); white-space: nowrap; }
+.hrow { align-items: stretch; min-height: 3.375rem; border-bottom: 1px solid var(--rule); text-align: left; transition: background-color 0.15s; }
+.hrow > :not(.hrow__track) { align-self: center; }
+.hrow--hot { background: var(--fill); }
+.hrow__name { display: grid; min-width: 0; padding-left: 0; transition: padding 0.3s var(--ease-spring); }
+.hrow--hot > .hrow__name { padding-left: 0.5rem; }
+.hrow__block { display: flex; height: 1.125rem; min-width: 0; }
+.hrow__direct { background: var(--accent); }
+.hrow__fund { background: color-mix(in oklch, var(--accent) 42%, transparent); }
+.hrow__direct, .hrow__fund { min-width: 0; transition: width 0.8s var(--ease-out); }
+.hrow__value { font-weight: 680; }
+.hrow__rate { font-weight: 680; }
+/* The track: a quarter of today's price at the left, four times at the right, today down the middle. */
+.hrow__track {
+  position: relative;
+  background:
+    linear-gradient(var(--ink-2), var(--ink-2)) 50% 0 / 2px 1.875rem no-repeat,
+    linear-gradient(var(--rule), var(--rule)) 25% 0 / 1px 1.875rem no-repeat,
+    linear-gradient(var(--rule), var(--rule)) 75% 0 / 1px 1.875rem no-repeat;
+}
+.hrow__range { position: absolute; top: 0.5625rem; height: 0.8125rem; background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 6px); background-size: 8.485px 8.485px; box-shadow: inset 0 0 0 1.5px var(--ink-3); transition: left 0.6s var(--ease-out), width 0.6s var(--ease-out); }
+.hrow--hot .hrow__range { animation: range-march 0.9s linear infinite; }
+@keyframes range-march { to { background-position: 8.485px 0; } }
+.hrow__base { position: absolute; top: 0.3125rem; width: 0.3125rem; height: 1.3125rem; margin-left: -0.15625rem; background: var(--pos); transition: left 0.6s var(--ease-out), transform 0.3s var(--ease-spring); }
+.hrow__base--down { background: var(--neg); }
+.hrow--hot .hrow__base { transform: scaleY(1.25); }
+.hrow__prices { position: absolute; left: 0; right: 0; bottom: 0.3125rem; padding: 0 0.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.hrow__prices > strong { color: var(--ink); }
+.legend__hatch { width: 1.25rem; height: 0.625rem; background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.legend__mark { width: 0.3125rem; height: 0.875rem; background: var(--pos); }
+
+/* A figure with its caption. */
+.readout { display: flex; align-items: baseline; gap: 0.625rem; min-width: 0; flex-wrap: wrap; }
+.readout--line { flex-wrap: nowrap; white-space: nowrap; }
+.readout__figure { font-size: 2.25rem; }
+.outlook { display: flex; align-items: center; gap: 0.375rem; }
+
+/* The long view: six years as two plots, each on its own scale. Solid is what happened, hatching is where
+   your pace leads, the line is the plan. */
+.six { flex: none; display: grid; grid-template-columns: 3.25rem minmax(0, 0.46fr) 3.5rem minmax(0, 1fr) 7.25rem; }
+.six__title { padding-bottom: 0.4375rem; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.six__title > strong { font-weight: 720; font-stretch: 110%; }
+.six__title.pos { color: var(--pos); }
+.six__title.neg { color: var(--neg); }
+.six__scale { position: relative; }
+.six__tick { position: absolute; right: 0.5rem; transform: translateY(-50%); white-space: nowrap; font-size: 0.6875rem; font-stretch: 88%; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.six__plot { position: relative; height: clamp(11rem, 20vh, 18rem); border-bottom: 2px solid var(--ink); cursor: crosshair; }
+.six__grid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--rule); }
+.six__zero { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px solid var(--ink-3); }
+/* Above zero in the area's color, below zero in red. */
+.six__solid { position: absolute; inset: 0; background: linear-gradient(to bottom, var(--accent) 0 var(--zero), color-mix(in oklch, var(--flare) 72%, transparent) var(--zero) 100%); animation: six-in 0.8s var(--ease-out) both; }
+.six__ahead { position: absolute; inset: 0; animation: six-in 0.8s var(--ease-out) 0.35s both; }
+@keyframes six-in { from { opacity: 0; } to { opacity: 1; } }
+.six__hatch { position: absolute; inset: 0; overflow: hidden; }
+.six__hatch::before { content: ''; position: absolute; inset: 0 -1rem 0 0; background: repeating-linear-gradient(-45deg, var(--hatch, var(--accent)) 0 2px, transparent 2px 9px); animation: march 1.6s linear infinite; will-change: transform; }
+.six__hatch--under { --hatch: var(--flare); background: var(--ground-2); }
+.six__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.six__lines path { fill: none; vector-effect: non-scaling-stroke; }
+.six__plan { stroke: var(--ink); stroke-width: 2; }
+.six__pace { stroke: var(--accent); stroke-width: 2; }
+/* How far ahead of the plan (or behind it) the past year ended: measured where it is, at today's edge. */
+.six__gap { position: absolute; right: 0.25rem; width: 0.5rem; min-height: 2px; border: 2px solid var(--pos); border-left: 0; pointer-events: none; }
+.six__gap--behind { border-color: var(--neg); }
+.six__cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink-2); pointer-events: none; }
+.six__margin { position: relative; }
+.six__note { position: absolute; left: 0.75rem; display: grid; transform: translateY(50%); white-space: nowrap; }
+.six__note > .figure { font-size: 1.125rem; }
+.six__note.pos > .label, .six__note.neg > .label { color: inherit; opacity: 0.8; }
+.six__years { position: relative; height: 1.625rem; font-size: 0.6875rem; font-stretch: 88%; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.six__years > span { position: absolute; top: 0.3125rem; padding-left: 0.3125rem; border-left: 1px solid var(--ink-3); white-space: nowrap; }
+.six__years--ends { display: flex; justify-content: space-between; align-items: flex-start; padding-top: 0.3125rem; }
+.six__years--ends > span { position: static; padding: 0; border: 0; }
+.six__facts { margin: 0; display: grid; grid-template-columns: 0.7fr 1.2fr 1.2fr; column-gap: 1.25rem; }
+.legend__hatch--pace { background: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+.review { display: grid; gap: 0.25rem; padding: 0.625rem 0; border-bottom: 1px solid var(--rule); }
+.review:last-child { border-bottom: 0; }
+.review__line { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-width: 0; }
+.review__line > .num, .review__line > .btn { flex: none; white-space: nowrap; }
+
+/* Notes: a block of color and a sentence. The ones you can press lean toward the pointer. */
+.notes { display: grid; }
+.note { display: flex; align-items: flex-start; gap: 0.75rem; width: 100%; padding: 0.625rem 0; border-bottom: 1px solid var(--rule); transition: padding 0.3s var(--ease-spring), background-color 0.15s; }
+.note:last-child { border-bottom: 0; }
+button.note:hover { padding-left: 0.5rem; background: var(--fill); }
+button.note[aria-pressed='true'] { padding-left: 0.5rem; background: var(--accent-soft); }
+.note .badge { transition: transform 0.35s var(--ease-spring); }
+button.note:hover .badge { transform: rotate(-8deg) scale(1.08); }
+.note__text { display: grid; gap: 0.125rem; min-width: 0; }
+.note__title { font-weight: 660; line-height: 1.25; }
+.note__detail { font-size: 0.8125rem; color: var(--ink-2); line-height: 1.35; }
+
+/* A whole split into its parts: one flat stack. */
+.split { display: flex; gap: 2px; height: 1.25rem; }
+.split > span { min-width: 0.25rem; transition: width 0.8s var(--ease-out); }
+.split__free { background: repeating-linear-gradient(-45deg, var(--ink-3) 0 2px, transparent 2px 7px); }
+

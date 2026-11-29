@@ -1,0 +1,205 @@
+/* Spending in the hand: the decks under the month. Everything here is prefixed `ph-sp-`. */
+
+/* The search and the way to add a purchase stand at the foot of the first screen, under the thumb. */
+@media (orientation: portrait) {
+  :root[data-form='phone'][data-area='spending'] .ph-month { min-height: calc(100dvh - var(--ph-bar) - var(--ph-bottom) - 4.75rem); }
+}
+
+.ph-sp-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ph-sp-none { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; color: var(--ink-2); }
+.ph-sp-none > p { flex: 1 1 12rem; }
+
+/* ------------------------------------------------------------------------------------------------------
+   Transactions */
+
+.ph-sp-list { position: relative; padding-top: 1rem; scroll-margin-top: calc(var(--ph-top) + var(--ph-tap)); }
+/* A row that drops out of a list falls a little past the list's foot: the decks further down stand in
+   front of the ones above them, so it goes behind the next deck rather than across it. */
+.ph-sp-list { z-index: 0; }
+.ph-sp-list ~ .ph-deck { position: relative; z-index: 1; }
+.ph-sp-tools { display: flex; gap: 0.5rem; }
+.ph-sp-search { display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 0; height: var(--ph-tap); padding-left: 0.875rem; border-radius: 0.75rem; background: var(--fill); }
+.ph-sp-search:focus-within { background: var(--fill-2); box-shadow: inset 0 0 0 2px var(--accent); }
+.ph-sp-search > .icon { flex: none; font-size: 1.25rem; color: var(--ink-2); }
+.ph-sp-search > input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; outline: none; -webkit-appearance: none; appearance: none; }
+.ph-sp-search > input::placeholder { color: var(--ink-2); opacity: 1; }
+.ph-sp-search > input::-webkit-search-cancel-button { display: none; }
+.ph-sp-search__clear { display: grid; place-items: center; flex: none; width: var(--ph-tap); height: var(--ph-tap); color: var(--ink-2); font-size: 1.125rem; transition: transform 0.35s var(--ph-settle); }
+.ph-sp-search__clear:active { transform: scale(0.8); }
+
+.ph-sp-list .ph-seg__item { padding: 0 0.25rem; }
+.ph-sp-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.ph-sp-chip { max-width: 100%; padding: 0 0.625rem 0 0.875rem; }
+.ph-sp-chip > i { width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; flex: none; }
+.ph-sp-chip > .icon { font-size: 1.125rem; color: var(--ink-2); }
+.ph-sp-count { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; min-height: 1.625rem; }
+.ph-sp-count__net { flex: none; font-size: 1.125rem; white-space: nowrap; }
+
+/* The days. Rows that leave are drawn in this element while they go (see `useRows`). */
+.ph-sp-days { position: relative; isolation: isolate; display: grid; }
+.ph-sp-day { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1rem 0 0.375rem; border-bottom: 2px solid var(--ink); background: var(--ph-here); }
+.ph-sp-day:first-child { padding-top: 0; }
+.ph-sp-day > .title { font-size: 1.0625rem; }
+.ph-sp-item { background: var(--ph-here); }
+
+/* A purchase: its group's color, what and where, the amount, and the amount to scale along its foot. */
+.ph-sp-tx { position: relative; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; width: 100%; min-height: 3.75rem; padding: 0.5rem 0 0.75rem; border-bottom: 1px solid var(--rule); background: var(--ph-here); }
+.ph-sp-tx__tile { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.625rem; background: var(--c); color: oklch(0.2 0.04 var(--hue)); font-size: 1.1875rem; }
+.ph-sp-tx__text { display: grid; gap: 0.0625rem; min-width: 0; }
+.ph-sp-tx__payee { font-weight: 640; }
+.ph-sp-tx__what { display: flex; align-items: center; gap: 0.375rem; min-width: 0; }
+.ph-sp-tag { flex: none; padding: 0 0.375rem; border-radius: 0.3125rem; background: var(--fill-2); color: var(--ink); font-size: 0.6875rem; font-weight: 640; line-height: 1.125rem; }
+.ph-sp-tag.warn { background: color-mix(in oklch, var(--warn) 18%, transparent); color: var(--warn); }
+.ph-sp-tx__amount { display: grid; justify-items: end; font-weight: 680; white-space: nowrap; }
+.ph-sp-tx__scale { position: absolute; left: 0; right: 0; bottom: -1px; height: 0.25rem; pointer-events: none; }
+.ph-sp-tx__scale > span { display: block; height: 100%; min-width: 3px; border-radius: 0 0.125rem 0.125rem 0; background: var(--c); transition: width 0.6s var(--ph-settle); }
+.ph-sp-tx--off { color: var(--ink-2); }
+.ph-sp-tx--off > .ph-sp-tx__tile { opacity: 0.5; }
+/* Leaving something out isn't a "yes": its action is drawn in ink, not in green. */
+.ph-sp-list .ph-swiperow__under { background: var(--ink); color: var(--ph-here); }
+
+/* What a swipe just did, with the way back; it stays above the bar while the list is on the screen (the
+   scroller's own padding already keeps what sticks to its foot clear of the bar). */
+
+/* Where a purchase is filed, and where it sits in its group's month. */
+.ph-sp-filed { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.ph-sp-filed > i { width: 0.75rem; height: 0.75rem; border-radius: 0.1875rem; flex: none; }
+.ph-sp-place { position: relative; height: 1.5rem; border-radius: 0.1875rem; background: var(--fill-2); }
+.ph-sp-place__spent { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: light-dark(oklch(from var(--c) calc(l + 0.22) calc(c * 0.45) h), oklch(from var(--c) calc(l - 0.34) calc(c * 0.5) h)); }
+.ph-sp-place__here { position: absolute; top: 0; bottom: 0; min-width: 3px; background: var(--c); }
+.ph-sp-place__line { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 2px; margin-left: -1px; background: var(--ink); }
+/* What's too long for a line: an account's name, a note. */
+.ph-sp-facts { display: grid; gap: 0.5rem; margin: 0; padding: 0.75rem 0.875rem; border-radius: 0.75rem; background: var(--fill); }
+.ph-sp-facts dd { margin: 0; overflow-wrap: anywhere; }
+.ph-sp-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; }
+
+/* ------------------------------------------------------------------------------------------------------
+   Where it went: a group's bar is built from its subcategories, and breaks into them when it opens. */
+
+.ph-sp-groups { position: relative; isolation: isolate; display: grid; }
+.ph-sp-grp { border-bottom: 1px solid var(--rule); background: var(--ph-here); transition: opacity 0.25s; }
+.ph-sp-grp--dim { opacity: 0.5; }
+.ph-sp-grp__head { display: grid; gap: 0.4375rem; width: 100%; min-height: 3.5rem; padding: 0.625rem 0 0.8125rem; transition: transform 0.35s var(--ph-settle); }
+.ph-sp-grp__head:active { transform: scale(0.975); }
+.ph-sp-grp__top { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
+.ph-sp-grp__top > i { align-self: center; width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; background: var(--c); flex: none; }
+.ph-sp-grp__name { flex: 1; font-weight: 640; font-stretch: 100%; transition: font-stretch 0.45s var(--ph-settle); }
+.ph-sp-grp--open .ph-sp-grp__name { font-weight: 720; font-stretch: 118%; }
+.ph-sp-grp__nums { flex: none; font-size: 0.875rem; color: var(--ink-2); white-space: nowrap; }
+.ph-sp-grp__nums > strong { font-size: 1rem; font-weight: 720; color: var(--ink); }
+.ph-sp-grp__nums.neg, .ph-sp-grp__nums.neg > strong { color: var(--neg); }
+
+.ph-sp-track { position: relative; display: block; height: 0.75rem; }
+.ph-sp-track--sub { height: 0.5rem; }
+.ph-sp-track--sub > .ph-sp-track__line { width: 1.5px; background: var(--ink-3); }
+.ph-sp-track__room { position: absolute; inset: 0 auto 0 0; border-radius: 0.125rem; background: var(--fill-2); transition: width 0.5s var(--ph-settle); }
+.ph-sp-track__stack { position: absolute; inset: 0 auto 0 0; display: flex; gap: 2px; transition: width 0.5s var(--ph-settle); }
+.ph-sp-seg { flex: 1 1 0; min-width: 2px; border-radius: 0.125rem; background: var(--c); transform-origin: 0 0; }
+/* Every other piece is a paler cut of the group's own color, so the pieces read without changing hue. */
+.ph-sp-seg:nth-child(even) { background: light-dark(oklch(from var(--c) calc(l + 0.13) calc(c * 0.7) h), oklch(from var(--c) calc(l - 0.17) calc(c * 0.75) h)); }
+.ph-sp-seg--own { position: absolute; inset: 0 auto 0 0; flex: none; }
+/* Once its pieces have dropped out, the bar is the pale shape they left. */
+.ph-sp-track__whole { flex: 1; border-radius: 0.125rem; background: light-dark(oklch(from var(--c) calc(l + 0.24) calc(c * 0.42) h), oklch(from var(--c) calc(l - 0.36) calc(c * 0.5) h)); }
+.ph-sp-track__over { position: absolute; top: 0; bottom: 0; border-radius: 0 0.125rem 0.125rem 0; background: var(--flare); }
+.ph-sp-track__line { position: absolute; top: -0.1875rem; bottom: -0.1875rem; width: 2px; margin-left: -1px; background: var(--ink); transition: left 0.5s var(--ph-settle); }
+
+.ph-sp-subs { display: grid; padding-bottom: 0.5rem; }
+.ph-sp-sub { display: grid; gap: 0.3125rem; min-height: var(--ph-tap); margin: 0 -0.5rem; padding: 0.375rem 0.5rem 0.5rem; border-radius: 0.625rem; transition: transform 0.35s var(--ph-settle), background-color 0.15s; }
+.ph-sp-sub:active { transform: scale(0.975); }
+.ph-sp-sub[aria-pressed='true'] { background: var(--fill-2); font-weight: 680; }
+.ph-sp-sub__top { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; font-size: 0.9375rem; }
+.ph-sp-sub__top > .truncate { flex: 0 1 auto; }
+.ph-sp-sub__count { flex: 1; font-size: 0.75rem; color: var(--ink-2); }
+.ph-sp-sub__total { flex: none; font-weight: 680; }
+.ph-sp-unsorted { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--ph-tap); margin: 0 -0.5rem; padding: 0 0.5rem; border-radius: 0.625rem; }
+.ph-sp-unsorted[aria-pressed='true'] { background: var(--fill-2); }
+
+/* ------------------------------------------------------------------------------------------------------
+   Still to come: hatched until it has happened, solid once it's paid. */
+
+.ph-sp-due { position: relative; isolation: isolate; display: grid; }
+.ph-sp-bill { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 3.75rem; padding: 0.375rem 0 0.75rem; border-bottom: 1px solid var(--rule); background: var(--ph-here); }
+.ph-sp-bill__text { display: grid; gap: 0.0625rem; flex: 1; min-width: 0; }
+.ph-sp-bill__name { font-weight: 640; }
+.ph-sp-bill__amount { flex: none; font-weight: 680; white-space: nowrap; }
+.ph-sp-bill__done { flex: none; width: var(--ph-tap); text-align: center; font-size: 1.5rem; color: var(--pos); }
+.ph-sp-bill__block { --tone: var(--ink-2); position: absolute; left: 0; bottom: -1px; width: var(--w); min-width: 4px; height: 0.375rem; border-radius: 0 0.125rem 0.125rem 0; background: repeating-linear-gradient(-45deg, var(--tone) 0 2px, transparent 2px 5px); }
+.ph-sp-bill--in > .ph-sp-bill__block { --tone: var(--pos); }
+.ph-sp-bill--paid { color: var(--ink-2); }
+.ph-sp-bill--paid > .ph-sp-bill__block { background: var(--tone); transform-origin: left; animation: ph-sp-fill 0.7s var(--ph-settle) both; }
+@keyframes ph-sp-fill { from { transform: scaleX(0); } }
+
+/* ------------------------------------------------------------------------------------------------------
+   Pay: deposits to scale against what was expected, then the paycheck check by month. */
+
+/* The readout keeps one line whatever is being read, so the blocks stay put under the thumb. */
+.ph-sp-pay .ph-readout { flex-wrap: nowrap; align-items: center; }
+.ph-sp-pay .ph-readout__caption { flex: 1 1 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-sp-in { position: relative; display: flex; gap: 2px; height: 2.75rem; touch-action: pan-y; }
+.ph-sp-in__block { position: relative; container-type: inline-size; min-width: 4px; border-radius: 0.1875rem; background: var(--accent); color: var(--on-accent); animation: ph-sp-drop 0.55s var(--ph-land) both; animation-delay: calc(var(--i) * 70ms); }
+.ph-sp-in__block--other { background: color-mix(in oklch, var(--accent) 58%, var(--ph-here)); }
+.ph-sp-in__block--at { z-index: 1; box-shadow: 0 0 0 2px var(--ph-here), 0 0 0 4px var(--ink); }
+.ph-sp-in__label { position: absolute; left: 0.4375rem; top: 50%; max-width: calc(100% - 0.75rem); transform: translateY(-50%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; font-weight: 680; font-stretch: 90%; pointer-events: none; }
+.ph-sp-in__wait { position: relative; container-type: inline-size; min-width: 4px; border-radius: 0.1875rem; background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.ph-sp-in__wait--missed { background-image: repeating-linear-gradient(-45deg, var(--warn) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--warn); }
+.ph-sp-in__wait > .ph-sp-in__label { padding: 0.0625rem 0.3125rem; border-radius: 0.25rem; background: var(--ph-here); color: var(--ink); }
+@container (max-width: 3.25rem) { .ph-sp-in__label { display: none; } }
+@container (max-width: 7rem) { .ph-sp-in__wait > .ph-sp-in__label { display: none; } }
+.ph-sp-in__line { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; }
+@keyframes ph-sp-drop { from { transform: translateY(-120%); opacity: 0; } 30% { opacity: 1; } }
+
+.ph-sp-chk { display: grid; }
+.ph-sp-chk__head { display: flex; justify-content: space-between; padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); }
+.ph-sp-chk__row { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr) 7.5rem; align-items: center; column-gap: 0.625rem; width: 100%; min-height: var(--ph-tap); border-bottom: 1px solid var(--rule); font-size: 0.9375rem; }
+.ph-sp-chk__month { justify-self: start; padding: 0.125rem 0.4375rem; margin-left: -0.4375rem; border-radius: 0.375rem; font-weight: 640; white-space: nowrap; }
+.ph-sp-chk__row--on > .ph-sp-chk__month { background: var(--accent); color: var(--on-accent); }
+.ph-sp-chk__bar { position: relative; display: flex; height: 0.75rem; }
+.ph-sp-chk__got { background: var(--accent); border-radius: 0.125rem 0 0 0.125rem; transition: width 0.6s var(--ph-settle); }
+.ph-sp-chk__fixed { background: color-mix(in oklch, var(--accent) 44%, var(--ph-here)); transition: width 0.6s var(--ph-settle); }
+.ph-sp-chk__gap { box-shadow: inset 0 0 0 1.5px var(--warn); }
+.ph-sp-chk__gap--ahead { background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 5px); box-shadow: none; }
+.ph-sp-chk__line { position: absolute; top: -0.1875rem; bottom: -0.1875rem; width: 2px; margin-left: -1px; background: var(--ink); }
+.ph-sp-chk__left { text-align: right; white-space: nowrap; font-size: 0.875rem; font-weight: 640; }
+.ph-sp-chk__row--sum { border-bottom: 0; font-weight: 720; }
+.ph-sp-chk__row--sum > .ph-sp-chk__month { font-weight: 720; }
+
+/* ------------------------------------------------------------------------------------------------------
+   The year: twelve stacks to scale under the budget line, read by the thumb. */
+
+.ph-sp-year .ph-readout { min-height: 3.5rem; align-items: center; }
+.ph-sp-year .ph-readout__caption { align-self: center; }
+.ph-sp-yrbox { display: grid; grid-template-columns: 2.125rem minmax(0, 1fr); }
+.ph-sp-yr__scale { position: relative; }
+.ph-sp-yr__scale > span { position: absolute; right: 0.4375rem; transform: translateY(50%); font-size: 0.6875rem; font-stretch: 86%; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ph-sp-yr { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); height: 11.5rem; overflow: clip; border-bottom: 2px solid var(--ink); touch-action: pan-y; }
+.ph-sp-yr__grid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--rule); pointer-events: none; }
+.ph-sp-yr__col { position: relative; display: flex; align-items: flex-end; padding: 0 1.5px; transition: background-color 0.12s; }
+.ph-sp-yr__col--at { background: var(--fill-2); }
+.ph-sp-yr__col--ahead > .ph-sp-yr__stack { opacity: 0.4; }
+.ph-sp-yr__stack { display: flex; flex-direction: column-reverse; width: 100%; height: 100%; animation: ph-sp-drop 0.6s var(--ph-land) both; animation-delay: calc(var(--m) * 34ms); }
+.ph-sp-yr__piece { flex: none; min-height: 1px; box-shadow: inset 0 1px 0 color-mix(in oklch, var(--ph-here) 55%, transparent); }
+.ph-sp-yr__headed { flex: none; background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1px var(--ink-3); }
+.ph-sp-yr__line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ph-sp-yr__line > path { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.ph-sp-yr__months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); padding-top: 0.25rem; }
+.ph-sp-yr__months > span { padding: 0.125rem 0; border-radius: 0.3125rem; text-align: center; font-size: 0.75rem; }
+.ph-sp-yr__month--on { background: var(--accent); color: var(--on-accent); }
+.ph-sp-yr__month--at { background: var(--ink); color: var(--ph-here); }
+
+.ph-sp-yt { display: grid; }
+.ph-sp-yt__head, .ph-sp-yt__row { display: grid; grid-template-columns: minmax(0, 1fr) 5.25rem 5.75rem; align-items: center; column-gap: 0.5rem; }
+.ph-sp-yt__head { padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); }
+.ph-sp-yt__head > :not(:first-child), .ph-sp-yt__row > .num { text-align: right; white-space: nowrap; }
+.ph-sp-yt__row { width: 100%; min-height: var(--ph-tap); border-bottom: 1px solid var(--rule); transition: transform 0.35s var(--ph-settle), opacity 0.25s; }
+button.ph-sp-yt__row:active { transform: scale(0.975); }
+.ph-sp-yt__row--dim { opacity: 0.5; }
+.ph-sp-yt__name { display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-stretch: 100%; transition: font-stretch 0.45s var(--ph-settle); }
+.ph-sp-yt__name > i { width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; flex: none; }
+.ph-sp-yt__row[aria-pressed='true'] > .ph-sp-yt__name { font-weight: 720; font-stretch: 116%; }
+.ph-sp-yt__row--sum { border-top: 2px solid var(--ink); font-weight: 720; }
+.ph-sp-yt__row:last-child { border-bottom: 0; }
+
+/* Held sideways. */
+@media (orientation: landscape) and (max-height: 34rem) {
+  .ph-sp-yr { height: 9rem; }
+}

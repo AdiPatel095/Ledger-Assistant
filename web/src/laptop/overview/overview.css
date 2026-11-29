@@ -1,0 +1,115 @@
+/* The laptop Overview: four scenes (the month, twelve months, the long view, holdings), composed for the
+   base window. Every size is in rem. */
+
+/* The month: its name and the keys that step it, the purchases with their days and dollars, and the plan
+   under them on the same dollars. */
+.lt-ov-month { row-gap: 0.875rem; }
+.lt-ov-month .lt-tape--hero { cursor: crosshair; }
+.lt-ov-steps { display: flex; flex-wrap: wrap; gap: 0.3125rem; margin-top: 0.625rem; }
+.lt-ov-step { display: inline-flex; align-items: center; gap: 0.25rem; height: 1.875rem; padding: 0 0.4375rem; border-radius: 0.4375rem; background: var(--fill); color: var(--ink-2); font-size: 0.8125rem; font-weight: 640; white-space: nowrap; transition: background-color 0.15s, color 0.15s, transform 0.3s var(--ease-spring); }
+.lt-ov-step:hover { background: var(--fill-2); color: var(--ink); }
+.lt-ov-step:active { transform: scale(0.94); }
+.lt-ov-step:disabled { opacity: 0.35; pointer-events: none; }
+/* A second line under the scene's drawing is named smaller than the drawing is. */
+.lt-ov-under > .lt-gutter__title { font-size: 1.25rem; }
+
+/* The end of the hatching is a grip: drag it to try where the month ends. */
+.lt-ov-land { position: absolute; top: -0.375rem; bottom: -0.375rem; width: 1.5rem; margin-left: -0.75rem; z-index: 4; cursor: ew-resize; touch-action: none; transition: left 0.55s var(--ease-out); }
+.lt-ov-land::before { content: ''; position: absolute; inset: 0.375rem calc(50% - 0.1875rem); border-radius: 0.1875rem; background: var(--ink); transition: transform 0.3s var(--ease-spring), background-color 0.15s; }
+.lt-ov-land:hover::before { transform: scaleX(1.5) scaleY(1.08); }
+.lt-ov-land--held { transition: none; }
+.lt-ov-land--held::before { transform: scaleX(1.5) scaleY(1.14); background: var(--chip); }
+
+/* Beside the groups: what's waiting to be reviewed, and what's worth knowing. */
+.lt-ov-clear { display: flex; align-items: center; gap: 0.5rem; padding: 0.875rem 0 0.25rem; font-size: 0.9375rem; }
+.lt-ov-review { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 0.875rem; min-height: 3.5rem; border-bottom: 0.0625rem solid var(--rule); }
+.lt-ov-review:last-child { border-bottom: 0; }
+.lt-ov-review__text { display: grid; min-width: 0; }
+.lt-ov-review__amount { font-weight: 660; white-space: nowrap; }
+/* Notes: a block of color and a sentence. The ones you can press lean toward the pointer. */
+.lt-ov-notes { display: grid; }
+.lt-ov-note { display: flex; align-items: flex-start; gap: 0.875rem; width: 100%; padding: 0.6875rem 0; border-bottom: 0.0625rem solid var(--rule); text-align: left; transition: padding 0.3s var(--ease-spring), background-color 0.15s; }
+.lt-ov-note:last-child { border-bottom: 0; }
+button.lt-ov-note:hover { padding-left: 0.5rem; background: var(--fill); }
+button.lt-ov-note[aria-pressed='true'] { padding-left: 0.5rem; background: var(--accent-soft); }
+.lt-ov-note__mark { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.5rem; font-size: 1.0625rem; color: var(--tone, var(--accent)); background: color-mix(in oklch, var(--tone, var(--accent)) 18%, transparent); transition: transform 0.35s var(--ease-spring); }
+button.lt-ov-note:hover .lt-ov-note__mark { transform: rotate(-8deg) scale(1.08); }
+.lt-ov-note__text { display: grid; gap: 0.125rem; min-width: 0; }
+.lt-ov-note__title { font-weight: 660; line-height: 1.25; }
+.lt-ov-note__detail { font-size: 0.875rem; color: var(--ink-2); line-height: 1.35; }
+
+/* Twelve months: the budgets as an outline over what was spent, then the groups by month. The rows share
+   the ledger's height, each between its least and its most. */
+.lt-ov-year__budget > .lt-tape__bed { background: none; }
+.lt-ov-grid { display: grid; grid-template-columns: var(--lt-gutter) repeat(var(--months), minmax(0, 1fr)) calc(var(--lt-values) / 2) calc(var(--lt-values) / 2); grid-template-rows: auto; grid-auto-rows: minmax(2.375rem, 3.125rem); align-content: start; height: 100%; min-height: calc(var(--rows) * 2.375rem + 1rem); font-size: 0.875rem; }
+.lt-ov-grid__row { display: contents; }
+.lt-ov-grid__row--head > * { position: sticky; top: 0; z-index: 3; display: grid; align-items: end; min-height: 2.5rem; padding: 0.625rem 0 0.3125rem; margin-bottom: 0.25rem; border-bottom: 0.125rem solid var(--ink); background: var(--lt-under); font-size: 0.8125rem; }
+.lt-ov-grid__month { justify-items: center; font: inherit; font-size: 0.8125rem; color: inherit; letter-spacing: inherit; white-space: nowrap; transition: color 0.15s, font-stretch 0.3s var(--ease-spring); }
+.lt-ov-grid__month:hover, .lt-ov-grid__month--at { color: var(--ink); font-stretch: 104%; font-weight: 720; }
+.lt-ov-grid__month--on { color: var(--accent); font-weight: 760; }
+.lt-ov-grid__num { display: grid; align-items: center; justify-items: end; text-align: right; }
+.lt-ov-grid__name { display: flex; align-items: center; gap: 0.5625rem; min-width: 0; padding-right: 1.25rem; font-size: 1rem; font-weight: 620; text-align: left; font-stretch: 100%; transition: font-stretch 0.3s var(--ease-spring); }
+button.lt-ov-grid__name:hover { font-stretch: 110%; }
+.lt-ov-grid__name[aria-pressed='true'], .lt-ov-grid__row--at > .lt-ov-grid__name { font-weight: 740; }
+.lt-ov-grid__row--dim > * { opacity: 0.28; }
+/* A cell is a small tape: it fills from the left with how much of the month's budget was used. */
+.lt-ov-cell { position: relative; display: grid; place-items: center; margin: 0.0625rem; overflow: hidden; border-radius: 0.1875rem; background: var(--fill); font-stretch: 92%; transition: box-shadow 0.15s, background-color 0.15s; }
+.lt-ov-cell__fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--fill) * 100%); background: color-mix(in oklch, var(--c, var(--ink)) 52%, transparent); transform-origin: left; transition: transform 0.7s var(--ease-out) calc(var(--m) * 30ms); }
+@media (prefers-reduced-motion: reduce) { .lt-ov-cell__fill { transition: none; } }
+.lt-scene:not(.lt-scene--seen) .lt-ov-cell__fill { transform: scaleX(0); transition: none; }
+.lt-ov-cell__n { position: relative; }
+.lt-ov-cell--none { background: transparent; box-shadow: inset 0 0 0 0.0625rem var(--rule); }
+.lt-ov-cell--over { box-shadow: inset -0.1875rem 0 0 var(--flare); color: var(--neg); font-weight: 720; }
+.lt-ov-cell--col, .lt-ov-grid__row--at > .lt-ov-cell { background: var(--fill-2); }
+.lt-ov-cell:hover { z-index: 1; box-shadow: 0 0 0 0.125rem var(--ink); }
+.lt-ov-grid__row--total > * { margin-top: 0.5rem; font-weight: 720; }
+.lt-ov-cell--total > .lt-ov-cell__fill { background: color-mix(in oklch, var(--ink) 20%, transparent); }
+
+/* The long view: the past year's two tapes, a rule, then the next five. */
+.lt-ov-long__rule { grid-column: 1 / -1; margin: 0.5rem 0; border-top: 0.0625rem solid var(--rule); }
+.lt-ov-long__edge { text-align: right; }
+.lt-ov-long__legend { margin-top: 0.25rem; }
+.lt-ov-pace { margin-top: 1.25rem; gap: 3rem; align-items: flex-start; }
+.lt-ov-pace .lt-fact__value { white-space: normal; }
+/* A scenario's plan: an outline from today to where it ends, ruled at each year's end. */
+.lt-ov-plan { position: absolute; top: 0; bottom: 0; box-shadow: inset 0 0 0 0.09375rem var(--ink); border-radius: 0 var(--r-block) var(--r-block) 0; pointer-events: none; }
+.lt-ov-plan__year { position: absolute; top: 0; bottom: 0; width: 0; border-left: 0.09375rem solid var(--ink-3); pointer-events: none; }
+/* Year by year, beside the scenarios: where each year ends on plan and at your pace. */
+.lt-ov-yby { display: grid; grid-template-columns: 5rem minmax(0, 1fr) 5rem 6rem; align-items: center; column-gap: 0.875rem; min-height: 3.25rem; border-bottom: 0.0625rem solid var(--rule); transition: background-color 0.15s; }
+.lt-ov-yby:last-child { border-bottom: 0; }
+.lt-ov-yby > .num, .lt-ov-yby--head > span:nth-child(n + 3) { text-align: right; white-space: nowrap; }
+.lt-ov-yby--head { min-height: 2.25rem; align-items: end; padding-bottom: 0.3125rem; }
+.lt-ov-yby--at { background: var(--fill); }
+.lt-ov-yby__when { font-weight: 620; }
+.lt-ov-yby__pace { font-weight: 720; font-stretch: 110%; font-size: 1.0625rem; }
+
+/* Holdings: what you have, and the 2030 range beneath it with the base target as the mark. */
+.lt-ov-hold__legend { position: sticky; bottom: -1rem; z-index: 3; margin: 0 -2rem -1rem calc(var(--lt-pad) * -1); padding: 0.625rem 2rem 0.75rem calc(var(--lt-pad) + var(--lt-gutter)); border-top: 0.0625rem solid var(--rule); background: var(--lt-under); }
+.lt-ov-hold__row { cursor: default; }
+.lt-ov-hold__row > .lt-row__values, .lt-row--head > .lt-row__values { display: flex; justify-content: flex-end; align-items: baseline; gap: 0; }
+.lt-ov-hold__rate { width: 4.25rem; text-align: right; font-weight: 680; }
+.lt-ov-hold__tape { --tape-h: 0.875rem; margin-bottom: 0.75rem; }
+.lt-ov-range { position: absolute; top: calc(100% + 0.1875rem); height: 0.5625rem; --hatch: var(--ink-2); box-shadow: inset 0 0 0 0.09375rem var(--ink-3); transition: left 0.6s var(--ease-out), width 0.6s var(--ease-out); }
+.lt-ov-base { position: absolute; top: -0.1875rem; bottom: -0.9375rem; width: 0.25rem; margin-left: -0.125rem; background: var(--pos); z-index: 2; transition: left 0.6s var(--ease-out), transform 0.3s var(--ease-spring); }
+.lt-ov-base--down { background: var(--neg); }
+.lt-row--hot .lt-ov-base { transform: scaleY(1.15); }
+.lt-ov-hold__caret { font-size: 1.125rem; color: var(--ink-3); vertical-align: -0.2em; transition: transform 0.35s var(--ease-spring); }
+.lt-ov-hold__caret--open { transform: rotate(180deg); }
+.lt-ov-hold__members { overflow: hidden; background: var(--fill); }
+.lt-ov-hold__row--member > .lt-row__name { padding-left: 1rem; }
+.lt-ov-hold__row--member.lt-row--hot > .lt-row__name { padding-left: 1.5rem; }
+.lt-ov-hold__more { padding: 0.5rem 0 0.625rem; }
+.lt-ov-hold__members > .lt-ov-hold__more { padding-left: 1rem; }
+/* The sector or bet whose holdings are listed, as the title of the rows: pressed, it lists every holding again. */
+.lt-ov-hold__back { display: inline-flex; align-items: center; gap: 0.375rem; max-width: 100%; color: var(--ink); font-weight: 720; font-size: 0.9375rem; }
+.lt-ov-hold__back > .icon { font-size: 1rem; color: var(--ink-2); }
+/* The same holdings cut by sector or by bet: a name, a tape to scale, its value and its rate. */
+.lt-ov-cut { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem 4.5rem 3.5rem; align-items: center; column-gap: 0.75rem; width: 100%; min-height: 3.25rem; border-bottom: 0.0625rem solid var(--rule); text-align: left; transition: background-color 0.15s, padding 0.3s var(--ease-spring); }
+.lt-ov-cut:last-child { border-bottom: 0; }
+.lt-ov-cut--hot { background: var(--fill); padding: 0 0.5rem; }
+.lt-ov-cut--on, .lt-ov-cut--on.lt-ov-cut--hot { background: var(--accent-soft); padding: 0 0.5rem; }
+.lt-ov-cut__text { display: grid; min-width: 0; }
+.lt-ov-cut__name { font-weight: 620; }
+.lt-ov-cut--on .lt-ov-cut__name { font-weight: 740; }
+.lt-ov-cut > strong { text-align: right; font-weight: 720; font-stretch: 110%; }
+.lt-ov-cut > .lt-ov-hold__rate { width: auto; }

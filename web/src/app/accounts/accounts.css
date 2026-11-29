@@ -1,0 +1,28 @@
+/* Accounts: today's total and a tile per kind on the stage, then the kinds through the years, then the accounts. */
+.ac { display: flex; flex-direction: column; flex: 1 0 auto; min-height: 100%; }
+.ac-top { flex: none; display: grid; gap: 1.25rem; padding: 1.25rem var(--pad) 1.5rem; }
+.ac-top__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.ac-top__lead { display: grid; gap: 0.25rem; }
+.ac-top__figure { font-size: clamp(2.75rem, 5vw, 4.75rem); line-height: 1; }
+.ac-top__caption { margin: 0; color: var(--ink-2); }
+
+.ac-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.75rem; }
+.ac-tile {
+  display: grid; gap: 0.25rem; align-content: start; text-align: left; padding: 1rem 1.125rem; border: 0; border-radius: 0.875rem;
+  background: var(--fill); color: var(--ink); box-shadow: inset 0.3125rem 0 0 var(--c); cursor: pointer;
+  animation: ac-rise 0.6s var(--ease-out) both; animation-delay: calc(var(--n) * 90ms);
+  transition: background 0.2s, transform 0.25s var(--ease-spring);
+}
+.ac-tile:hover { transform: translateY(-0.125rem); }
+.ac-tile--on { background: var(--solid); box-shadow: inset 0.3125rem 0 0 var(--c), 0 0 0 2px var(--c); }
+.ac-tile__name { font-weight: 720; }
+.ac-tile__value { font-size: 2rem; line-height: 1.1; }
+.ac-tile__flows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem 1rem; margin: 0.5rem 0 0; }
+.ac-tile__flows > div { display: flex; justify-content: space-between; gap: 0.5rem; border-top: 1px solid var(--rule); padding-top: 0.25rem; }
+.ac-tile__flows dt { color: var(--ink-2); font-size: 0.8125rem; }
+.ac-tile__flows dd { margin: 0; font-weight: 640; }
+.ac-kinds .grid { max-height: 100%; }
+
+@keyframes ac-rise { from { opacity: 0; transform: translateY(0.5rem); } }
+@media (prefers-reduced-motion: reduce) { .ac-tile { animation: none; transition: none; } }
+@media (max-width: 40rem) { .ac-tiles { grid-template-columns: minmax(0, 1fr); } }

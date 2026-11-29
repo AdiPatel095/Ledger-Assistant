@@ -1,0 +1,90 @@
+/* Settings in the hand: calm. The line between this phone and the Mac, then how Ledger looks here, the
+   banks, what this browser keeps, and the addresses for other devices. */
+
+.ph-set__spin { animation: spin 0.8s linear infinite; }
+.ph-set__field { display: grid; gap: 0.375rem; }
+.ph-set__field .ph-seg__item { padding: 0 0.25rem; font-size: 0.8125rem; }
+.ph-set__pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; }
+.ph-set__actions { display: grid; gap: 0.5rem; }
+.ph-set__actions > .ph-btn { justify-content: flex-start; }
+.ph-set__result { display: flex; align-items: flex-start; gap: 0.375rem; overflow-wrap: anywhere; }
+.ph-set__result > .icon { margin-top: 0.0625rem; }
+/* What can't be undone: quiet until it's pressed once, then it asks. */
+/* Its questions are whole sentences: they may take two lines. */
+.ph-set .ph-confirm { white-space: normal; text-align: left; }
+
+/* The line between the two ends. On a sync a block runs out along it and lands at the server; another
+   comes back. */
+.ph-set { display: flex; flex-direction: column; flex: none; }
+.ph-set__sync { gap: 1rem; padding-top: 0.25rem; }
+.ph-wire { display: grid; grid-template-columns: auto minmax(2rem, 1fr) auto; align-items: center; gap: 0.75rem; }
+.ph-wire__end { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.ph-wire__end > .icon { font-size: 1.75rem; transition: transform 0.45s var(--ph-settle); }
+.ph-wire__end > span { display: grid; min-width: 0; }
+.ph-wire__end--far { text-align: right; }
+.ph-wire--busy > .ph-wire__end > .icon { transform: scale(1.14); }
+.ph-wire__line { position: relative; height: 0.5rem; overflow: hidden; border-radius: 0.125rem; background: var(--fill-2); }
+.ph-wire__pulse { position: absolute; top: 0; bottom: 0; left: 0; width: 22%; background: var(--accent); transform: translateX(-110%); }
+.ph-wire--busy .ph-wire__pulse { animation: ph-wire-out 0.7s var(--ph-land) both; }
+.ph-wire--busy .ph-wire__pulse--back { animation: ph-wire-back 0.7s var(--ph-land) 0.7s both; }
+@keyframes ph-wire-out { from { transform: translateX(-110%); } to { transform: translateX(460%); } }
+@keyframes ph-wire-back { from { transform: translateX(460%); } to { transform: translateX(-110%); } }
+
+/* Appearance: three screens in miniature; the one in use stands out. */
+.ph-looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.ph-looks__item { display: grid; gap: 0.375rem; padding: 0.375rem 0.375rem 0.5rem; border-radius: 0.875rem; background: var(--fill); text-align: center; font-weight: 640; font-stretch: 100%; transition: transform 0.35s var(--ph-settle), font-stretch 0.35s var(--ph-settle), background-color 0.15s, color 0.15s; }
+.ph-looks__item:active { transform: scale(0.95); font-stretch: 84%; }
+.ph-looks__item[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); font-stretch: 108%; }
+.ph-looks__pages { display: flex; height: 6.25rem; overflow: hidden; border-radius: 0.625rem; }
+.ph-mini { flex: 1; display: grid; grid-template-rows: 46% 27% 27%; min-width: 0; }
+.ph-mini__head { display: grid; align-content: center; gap: 0.25rem; padding: 0 0.4375rem; color-scheme: dark; background: var(--stage); }
+.ph-mini__figure { width: 62%; height: 0.75rem; background: var(--ink); }
+.ph-mini__bar { width: 84%; height: 0.25rem; background: var(--accent); }
+.ph-mini__deck { display: grid; align-content: center; gap: 0.1875rem; padding: 0 0.4375rem; background: var(--ground); }
+.ph-mini__deck--2 { background: var(--ground-2); }
+.ph-mini__row { height: 0.1875rem; background: var(--ink-3); }
+.ph-mini__row--short { width: 60%; }
+
+/* Text size: the figure and the sample line resize while the slider moves; the screen follows on release. */
+.ph-size { display: grid; gap: 0.625rem; padding-top: 0.875rem; border-top: 2px solid var(--ink); }
+.ph-size__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.ph-size__value { font-size: 1.5rem; transform-origin: right bottom; transition: transform 0.18s var(--ease-out); }
+.ph-size__sample { display: flex; align-items: center; height: 3.5rem; padding: 0 0.875rem; overflow: hidden; border-radius: 0.75rem; background: var(--fill); }
+.ph-size__sample > span { transform-origin: left center; white-space: nowrap; transition: transform 0.18s var(--ease-out); }
+.ph-size__slider { position: relative; height: var(--ph-tap); }
+.ph-size__track { position: absolute; left: 0; right: 0; top: 50%; height: 0.5rem; margin-top: -0.25rem; overflow: hidden; border-radius: 0.25rem; background: var(--fill-2); }
+.ph-size__fill { position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(var(--part)); }
+.ph-size__thumb { position: absolute; top: 50%; left: calc(var(--part) * (100% - 1.75rem)); width: 1.75rem; height: 1.75rem; margin-top: -0.875rem; border-radius: 0.5rem; background: var(--accent); box-shadow: 0 0 0 3px var(--ph-here); pointer-events: none; }
+.ph-size__slider > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; touch-action: pan-y; }
+.ph-size__slider:has(> input:focus-visible) > .ph-size__thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ph-size__auto { justify-self: start; }
+
+/* Banks. */
+.ph-banks { display: grid; }
+.ph-bank { display: grid; gap: 0.625rem; padding: 0.875rem 0; border-top: 2px solid var(--ink); }
+.ph-bank__head { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
+.ph-bank__icon { font-size: 1.625rem; color: var(--accent); }
+.ph-bank__name { display: grid; min-width: 0; }
+.ph-bank__name > .title { font-size: 1.125rem; }
+.ph-bank__accounts { display: grid; }
+.ph-bank__account { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.5rem; padding: 0.3125rem 0; border-bottom: 1px solid var(--rule); }
+.ph-bank__account:last-child { border-bottom: 0; }
+.ph-bank__what { display: grid; min-width: 0; }
+.ph-bank__note { display: flex; align-items: center; gap: 0.5rem; }
+.ph-bank__note > span:not(.spinner) { flex: 1; min-width: 0; }
+.ph-learn { display: grid; gap: 0.625rem; padding-top: 0.875rem; border-top: 2px solid var(--ink); }
+.ph-learn__figures { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.625rem; }
+.ph-learn__figures > div { display: grid; }
+.ph-learn__figures dd { margin: 0; font-size: 1.25rem; }
+
+/* The addresses for other devices; a press copies one. */
+.ph-set__address { min-height: 3.5rem; }
+.ph-set__url { font-weight: 640; }
+.ph-set__copy { display: inline-flex; align-items: center; gap: 0.25rem; flex: none; color: var(--accent); font-weight: 660; font-stretch: 100%; transition: font-stretch 0.35s var(--ph-settle); }
+.ph-set__copy--done { color: var(--pos); font-stretch: 112%; }
+
+/* Held sideways: the figure gives way to the line and the button under it. */
+@media (orientation: landscape) and (max-height: 34rem) {
+  .ph-set .ph-figure { font-size: min(4.25rem, 22cqi) !important; }
+  .ph-set > .ph-head { padding-bottom: 0.25rem; }
+}

@@ -1,0 +1,48 @@
+/* A table that scrolls both ways; its header row and label column stay put. Anything content scrolls under
+   is opaque (`--solid`, the ground it sits on). */
+
+.grid {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fill-2) transparent;
+  display: grid;
+  grid-template-columns: var(--first) repeat(var(--count), minmax(var(--col), 1fr));
+  align-content: start;
+  font-size: 0.875rem;
+}
+.grid__row { display: contents; }
+
+.grid__corner, .grid__head { position: sticky; top: 0; z-index: 2; background: var(--solid); border-bottom: 2px solid var(--ink); }
+.grid__corner { left: 0; z-index: 3; display: flex; align-items: flex-end; padding: 0 0.75rem 0.4375rem 0; }
+.grid__head { display: grid; align-content: end; justify-items: end; padding: 0.375rem 0.75rem 0.4375rem; white-space: nowrap; }
+.grid__headlabel { font-weight: 660; font-stretch: 92%; }
+.grid__headsub { font-size: 0.6875rem; font-stretch: 88%; color: var(--ink-2); }
+
+.grid__label { position: sticky; left: 0; z-index: 1; display: flex; align-items: center; gap: 0.5rem; min-width: 0; min-height: 2.5rem; padding: 0.3125rem 0.75rem 0.3125rem 0; background: var(--solid); border-bottom: 1px solid var(--rule); text-align: left; }
+button.grid__label { transition: padding 0.25s var(--ease-spring); }
+button.grid__label:hover { padding-left: 0.375rem; }
+button.grid__label:hover .grid__name > :first-child { text-decoration: underline; text-underline-offset: 0.1875rem; }
+.grid__name { min-width: 0; }
+.grid__detail { font-size: 0.75rem; color: var(--ink-2); }
+
+.grid__cell { display: flex; align-items: center; justify-content: flex-end; min-height: 2.5rem; padding: 0.3125rem 0.75rem; border-bottom: 1px solid var(--rule); white-space: nowrap; font-stretch: 96%; }
+.grid__cell--strong { font-weight: 680; }
+.grid__cell--edit { transition: background-color 0.12s, box-shadow 0.12s; }
+.grid__cell--edit:hover { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+/* Set by hand for this period. */
+.grid__cell--changed { position: relative; }
+.grid__cell--changed::after { content: ''; position: absolute; top: 0.3125rem; right: 0.25rem; width: 0.3125rem; height: 0.3125rem; border-radius: 0.0625rem; background: var(--accent); }
+.grid__col--past { background: var(--fill); }
+.grid__col--now { background: var(--accent-soft); }
+.grid__head.grid__col--past, .grid__head.grid__col--now { background-image: linear-gradient(var(--fill), var(--fill)); background-color: var(--solid); }
+.grid__head.grid__col--now { background-image: linear-gradient(var(--accent-soft), var(--accent-soft)); }
+.grid__col--divide { box-shadow: inset 2px 0 0 var(--fill-2); }
+
+.grid__row--sub > .grid__label { padding-left: 1.125rem; font-size: 0.8125rem; color: var(--ink-2); }
+.grid__row--total > * { border-bottom: 0; border-top: 2px solid var(--ink); font-weight: 700; }
+.grid__row--section > .grid__label { min-height: 2.25rem; align-items: flex-end; padding-top: 1rem; font-weight: 720; font-stretch: 112%; border-bottom: 2px solid var(--ink-3); }
+.grid__fill { grid-column: 2 / -1; border-bottom: 2px solid var(--ink-3); }

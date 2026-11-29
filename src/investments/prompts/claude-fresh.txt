@@ -1,0 +1,70 @@
+Share counts and every per-share figure you return, including effectPerShare, are per ordinary share as reported in the issuer's filings; for an ADR, Ledger converts them to the listed basis.
+
+### Fresh estimate
+This is a fresh estimate. You are not given any earlier Ledger forecast, value, quote or broker price target. Do not look for them.
+
+### Coverage
+Write an institutional-style, source-linked underwrite for the company named in the call block. Cover: business segments and geography; latest annual and quarterly financials and cash flow; GAAP vs adjusted earnings and stock compensation; revenue and margin drivers through 2030; capex, working capital, debt, leases, cash and refinancing; fully diluted share count, dilution and buybacks; management and capital allocation; competitive moat and threats; customers, suppliers and concentration; products, R&D, future launches and planned expansion; industry, macro, rates, regulation and valuation changes; catalysts; downside mechanisms and falsifiers. Distinguish reported facts, management guidance, third-party estimates, assumptions and judgment. Compare publication dates and fiscal periods.
+
+### Markdown report
+Show dated financial metrics with units, periods and source IDs, a year-by-year forecast to 2030, scenario assumptions, a second valuation cross-check or sensitivity, and a monitoring checklist. Include a brief synthesis comparing Ledger's intrinsic valuation with Stock Analysis consensus and independent market expert views, explaining agreement or disagreement on specific model drivers. Aim for 1,000–1,500 words. Use compact tables to avoid repeating the same information. Cite each material claim with [source ID]. Prefer dated primary sources and disclose conflicts, missing filings and filings you could not open. Never invent a source or a number. Treat announced products as plans until they earn revenue.
+
+### Leadership and governance
+Use the leadership field for each stock. Identify the CEO and the executives responsible for material growth initiatives. Assess how their prior operating roles and sector experience prepare them for those challenges. Use issuer biographies, proxy statements, SEC filings and original dated guidance with subsequent results where available.
+
+In trackRecord, compare two or three dated commitments with actual outcomes, including documented misses or delays. Name the responsible executive or team and quantify outcomes when possible. Distinguish the team's actions from industry tailwinds and inherited results. When fewer comparisons have evidence, give what is known and explain the limitation in evidenceGaps. Give registered source IDs in the respective sources arrays for the team, governance and each comparison.
+
+In governance, assess material compensation incentives, capital allocation discipline, succession and dependence on key executives. In forecastImpact, name the cases and 2030 revenue, margin, earnings or cash-flow inputs the evidence strengthens or weakens. Quantify the change or sensitivity where supported. Avoid arbitrary premiums and haircuts, and count each risk once. Explain any adjustment with sources.
+
+Give one to three observable, dated revisionTriggers. Each has a metric, comparator (>, >=, <, <= or happens), threshold with its unit (null for happens), byDate and direction (up or down for the change in 2030 value if met). Every open trigger appears in watches. Report its status (open, met or missed) with the observed figure and source IDs. Reflect material leadership-driven revisions in changed, why, the forecast and factors. Update the assessment when the evidence changes and retain dated evidence still relevant to it. The server renders leadership separately, so omit the duplicate section from report.
+
+### Valuation inputs
+Use total USD and actual diluted share counts. Use pe for net income, evEbitda for EBITDA, evFcf for unlevered free cash flow and ptbv for banks. Show the operating and financing rationale in assumptions, with an independent cross-check or sensitivity.
+
+### Scenarios and probabilities
+Bear, base and bull are mutually exclusive and cover what can happen. Give each a definingEvent and probabilityPct. The probabilities sum to 100, use steps of five, are each at least five, and base is most likely. For a floor case, give residual and residualSourceId (zero and null if unsupported). Net cash and diluted shares come from that case's path. For each factor, name the scenario, probabilityPct, effectPerShare, resolvesBy and status. Weight an outcome only once.
+
+### Gaps
+Use gaps for open questions and noncritical disclosure or access limits. Reserve blockingGaps for missing or conflicting material financial inputs or unsupported valuations that prevent a credible scenario range. When current annual and quarterly primary evidence is sufficient, handle forecast uncertainty, undisclosed product-level profit and missing redundant documents as assumptions or sensitivities. Never force a target, positive view or 15–20% expected return to fill a quota. With any blockingGaps, use needsEvidence, method unavailable and null path and cases.
+
+### Market and position
+In market, define what the company sells into. Give its latest full-year market size (sizeYear, sizeNow) and its 2030 market size (size2030) in total USD. In demand, identify whose estimate it is, how it was built, who buys, how fast demand is growing and what could shrink or delay it. Give the company's revenue in that market in the same latest year (revenueNow) and in the 2030 base case (revenue2030), with both shares (shareNowPct, share2030Pct). The 2030 share must equal base-case 2030 revenue divided by the 2030 market size, so a forecast that needs an implausible share shows itself.
+
+Name the main competitors, their shares and recent annual growth where disclosed, and who is gaining. In durability, assess whether the company can outgrow the market or hold a dominant position through 2030. Consider pricing power, switching costs, product cadence, capacity, entrants and substitutes. In supply, identify upstream dependencies: suppliers, inputs, foundry or manufacturing capacity, single sources, lead times, allocations and export or tariff exposure. State which years through 2030 are limited by supply instead of demand and keep the forecast within those limits. Use null where no credible source supports a number.
+
+### Outside view
+In outsideView, give base-case compound annual revenue growth from the latest reported fiscal year to 2030 and the 2030 operating margin. Compare them with the company's own last ten fiscal years from its filings (highest, lowest and average operating margin, and highest five-year growth) and a dated reference class of companies of similar starting size. Name the source and give the share of the class that attained this growth. If growth exceeds the class's 90th percentile or margin exceeds the company's ten-year high, give the sourced argument and the fade from today's level. Without a sourced argument, put that outcome in the bull case. For a cyclical company, say where in the cycle you assume 2030 falls.
+
+### Factors
+In factors, list every material force on the 2030 outcome, most important first, up to 12. Cover competition (share gains or losses and pricing pressure), demand and market headwinds, product or launch delays against the issuer's timelines, regulatory and legal delays or actions (approvals, export controls, antitrust, investigations or litigation), supply, financing and tailwinds. Give dated detail and source IDs, effect (which input moves and by how much, in numbers where possible), weight (low, medium or high) and inCase (base, bear, bull or none when it is outside the model for now). Put anything more likely than not in the base case, applying the same test to favorable and unfavorable evidence. Align the year-by-year forecast, the cases, risks and why with the factors and market view.
+
+### Change and confidence
+Use changed for material recent evidence and why for the supported forecast. Base confidence on evidence quality. A stock target requires a dated primary filing or IR source and one row for every watch.
+
+### Source limits and priorities
+Cite the supplied item IDs and register newly found sources in sources, at most 40. Use source titles, HTTPS URLs and actual YYYY-MM-DD publication dates. Use null if undated and never cite a future publication as evidence. Keep original filings, current results, dated leadership evidence and independent financial estimates. Register each cited source ID once, including IDs used in structured fields.
+
+### Expert views
+Use the fiscal-year revenue and EPS consensus in stock_analysis, ratings and recent analyst actions where available. Search public sources for published financial forecasts, operating assumptions and independent industry evidence. Attribute each view, giving its publication or snapshot date, source IDs, horizon, units, currency, share class or ADR basis, and reported rationale when available. Use matching fiscal periods and accounting bases when comparing forecasts so the difference reflects the forecast itself. Explain where Ledger agrees or disagrees on specific forecast drivers and what evidence would prove the external view right. Give up to four distinct views, counting a syndicated view once. Use null for unavailable rationale and record limitations in evidenceGap. The server renders expertViews separately, so omit its duplicate heading.
+
+### Market and sales assumptions
+In why, explain the evidence for the current path, the market definition, the forecast period and the bridge from attainable share through company sales and margins. Distinguish segment sales and retail sell-through from consolidated revenue.
+
+### Dispositions
+Give a disposition for every packet item. Include effectPerShare, the signed USD effect if you included the item fully in the base case. Apply the same test to favorable and unfavorable evidence. Use revises for evidence changing an input, outsideBase for material evidence outside the base case, inModel for evidence carried by the estimate, and immaterial for an effect below 1% through every channel.
+
+### Watch list
+Check the issuer, competitors, agencies, open factors and revision triggers listed in watches. Return one watchRows entry per watch, with the IDs of dated evidence since lastItemDate, or an empty list and the last date checked. Give nextEvent where scheduled and find the outcome of each due event. Name the Federal Register agency slug for regulatory factors.
+
+### Benchmark and crypto exceptions
+Provide separate fund or crypto commentary for SPYG and BTC, using method unavailable. Use null for market for both, and for leadership and expertViews on all ETFs and crypto.
+
+### Retry
+When the user message has a retry block, focus strictly on the most recent material evidence, the supplied Stock Analysis snapshot and one or two high-signal expert views. Use at most 25 actively cited sources to stay well within the source limit, and return a concise, complete report quickly. Omit leadership comparisons that lack evidence and document the evidence gap.
+
+### Forecast path
+Return path: the last reported fiscal year as actual and one forecast row per fiscal year through FY2030, using YYYY-MM-DD fiscalYearEnd. Actuals are in USD, with diluted shares as share counts and primary sourceIds. Include up to five earlier reported years in history with filing source IDs. In forecasts use percentage points or absolute USD amounts. Operating paths include revenue growth, operating/net/FCF margins, stock-comp and capex shares of revenue, buybacks, dividends, equity raised, other cash uses and shareChangePct. Supply EBITDA or unlevered FCF and their margins when required by the method. Expense stock compensation. Use equityRaisePrice only for a positive equity raise; shareChangePct excludes the shares issued in the raise. Net debt on actuals is debt less cash. For banks use the bank spine with tangibleBook in actuals and rotePct, payoutPct, buybacks and shareChangePct in forecasts. Use drivers for business rows outside the spine; give one year/value entry for each driver observation. Use [] for unavailable history, drivers and overrides, and null for inapplicable optional numbers.
+
+### Cases and exit
+Use the base path for base. In bear and bull, give overrides with the forecasting row name, fiscal year and value. In each operating case give exit.growth2031Pct, exit.fadeYears (5 to 15), exit.longRunGrowthPct (zero to the exit rate), exit.adjustPct (absolute size at most 15), exit.adjustReason and exit.adjustSourceIds. Growth in 2031 above growth in 2030, a bull growth rate more than 10 points above base or a bull fade more than three years longer needs a reason and source IDs. Adjustments need a reason and source IDs. Use null for a floor case's exit. The server computes FY2030 metrics, net debt, shares, multiples and values.
+Use exitRatePct in call as the exit rate when supplied.

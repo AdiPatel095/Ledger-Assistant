@@ -1,0 +1,108 @@
+/* Card credits in the hand: the windows running now, each with its shutter down as far as its period has
+   run; then the year as a grid the thumb reads, and the credits that aren't allowances. */
+
+.ph-cr { display: flex; flex-direction: column; flex: none; min-height: calc(100dvh - var(--ph-bar) - var(--ph-bottom)); }
+.ph-cr > .ph-head { padding-bottom: 0.875rem; }
+/* The head's figure changes length while the thumb runs time forward under it; the head keeps one height. */
+
+/* ------------------------------------------------------------------------------------------------------
+   The windows. A window is the allowance from left to right and the period from top to bottom. */
+
+.ph-win { flex: 1 0 auto; display: grid; align-content: start; padding: 0.375rem calc(var(--ph-gutter) + var(--ph-right)) 0.875rem calc(var(--ph-gutter) + var(--ph-left)); background: var(--stage-2); touch-action: pan-y; }
+.ph-win__group { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding: 0.625rem 0 0.3125rem; }
+.ph-win__group > .num { color: var(--ink); font-weight: 680; }
+.ph-win__row { display: grid; grid-template-columns: 8.75rem minmax(0, 1fr); column-gap: 0.75rem; align-items: stretch; width: 100%; min-height: 3.5rem; margin-bottom: 0.1875rem; text-align: left; }
+.ph-win__text { display: grid; align-content: center; min-width: 0; line-height: 1.2; transition: opacity 0.2s; }
+.ph-win__name { font-size: 0.875rem; font-weight: 640; }
+.ph-win__figure { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 1.125rem; white-space: nowrap; }
+.ph-win__figure.pos { font-size: 0.9375rem; font-weight: 700; }
+.ph-win__figure--quiet { font-size: 0.875rem; color: var(--ink-2); }
+.ph-win__figure--gone { text-decoration: line-through; text-decoration-thickness: 2px; }
+.ph-win__days { font-size: 0.75rem; font-stretch: 90%; color: var(--ink-2); }
+.ph-win__days.warn { color: var(--warn); }
+.ph-win__row--shut > .ph-win__text { opacity: 0.6; }
+
+.ph-win__pane { position: relative; min-width: 0; overflow: hidden; border-radius: 0.25rem; }
+/* What's been used: solid, from the left. */
+.ph-win__used { position: absolute; inset: 0 auto 0 0; background: var(--c); transform-origin: left; transition: width 0.6s var(--ph-settle); animation: ph-win-fill 0.6s var(--ph-settle) backwards; animation-delay: calc(var(--i) * 45ms); }
+@keyframes ph-win-fill { from { transform: scaleX(0); } }
+/* What's unused: the opening. */
+.ph-win__open { position: absolute; inset: 0 0 0 auto; right: 0; overflow: hidden; background: color-mix(in oklch, var(--chip) 15%, transparent); box-shadow: inset 0 0 0 2px var(--chip); transition: left 0.6s var(--ph-settle); }
+/* The shutter over it: slats from the top, down as far as the period has run, with its rail at the bottom.
+   It comes down as the area opens and gives once as it lands. */
+.ph-win__shutter { position: absolute; inset: 0 0 auto 0; min-height: 0; background: repeating-linear-gradient(to bottom, oklch(0.21 0.06 var(--hue)) 0 0.3125rem, oklch(0.15 0.045 var(--hue)) 0.3125rem 0.4375rem); box-shadow: inset 0 -0.1875rem 0 var(--ink-2); transition: height 0.55s var(--ph-settle); animation: ph-win-shut 0.75s var(--ph-land) backwards; animation-delay: calc(var(--i) * 70ms + 0.35s); }
+@keyframes ph-win-shut { from { transform: translateY(-101%); } }
+/* While the thumb runs time forward the shutters keep exactly to it. */
+.ph-win--ahead .ph-win__shutter { transition: none; }
+.ph-win__row--done .ph-win__used { width: 100% !important; }
+.ph-win__row--outside .ph-win__open { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+
+/* Time under the windows: today at the left, the last reset at the right; the mark follows the thumb. */
+.ph-win__time { position: relative; height: 2.25rem; margin-top: 0.75rem; }
+.ph-win__track { position: absolute; left: 0; right: 0; top: 0.4375rem; height: 2px; background: var(--ink-3); }
+.ph-win__reset { position: absolute; top: 0.125rem; padding-top: 1rem; border-left: 2px solid var(--ink-2); padding-left: 0.3125rem; white-space: nowrap; line-height: 1; height: 1.75rem; }
+.ph-win__reset--end { border-left: 0; border-right: 2px solid var(--ink-2); padding: 1rem 0.3125rem 0 0; transform: translateX(-100%); }
+.ph-win__knob { position: absolute; top: 0; width: 0.75rem; height: 1rem; margin-left: -0.375rem; border-radius: 0.25rem; background: var(--chip); transition: left 0.5s var(--ph-settle); }
+.ph-win--ahead .ph-win__knob { transition: none; }
+.ph-win__flag { position: absolute; left: 1.0625rem; top: -0.0625rem; padding: 0.0625rem 0.4375rem; border-radius: 0.3125rem; background: var(--chip); color: var(--on-chip); white-space: nowrap; }
+.ph-win__flag--left { left: auto; right: 1.0625rem; }
+
+/* ------------------------------------------------------------------------------------------------------
+   The year: a row per benefit, cut into its periods; a period fills with how much of it was used. */
+
+.ph-cy .ph-readout { min-height: 3.5rem; align-items: center; }
+.ph-cy .ph-readout__caption { align-self: center; }
+.ph-cyg { display: grid; grid-template-columns: minmax(0, 7.25rem) minmax(0, 1fr); column-gap: 0.5rem; row-gap: 0.1875rem; touch-action: pan-y; }
+.ph-cyg__months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); padding-bottom: 0.25rem; text-align: center; font-size: 0.75rem; }
+.ph-cyg__months > span { border-radius: 0.3125rem; }
+.ph-cyg__month--now { background: var(--accent); color: var(--on-accent); }
+.ph-cyg__row { display: contents; }
+.ph-cyg__name { display: flex; align-items: center; gap: 0.375rem; min-width: 0; font-size: 0.8125rem; font-stretch: 88%; }
+.ph-cyg__name > i { width: 0.5625rem; height: 0.5625rem; border-radius: 0.1875rem; flex: none; }
+.ph-cyg__row--at > .ph-cyg__name { font-weight: 720; }
+.ph-cyg__track, .ph-cstrip { position: relative; height: 1.75rem; }
+.ph-cyg__cell { position: absolute; top: 0; bottom: 0; overflow: hidden; border-radius: 0.1875rem; background: var(--fill-2); transition: transform 0.3s var(--ph-settle); }
+.ph-cyg__fill { position: absolute; inset: auto 0 0 0; height: calc(var(--fill) * 100%); background: var(--c); }
+.ph-cyg__cell--now { box-shadow: inset 0 0 0 2px var(--ink); }
+.ph-cyg__cell--ahead, .ph-cyg__cell--outside { background: transparent; box-shadow: inset 0 0 0 1px var(--ink-3); }
+.ph-cyg__cell--outside.ph-cyg__cell--now { box-shadow: inset 0 0 0 2px var(--ink-3); }
+.ph-cyg__cell--over { box-shadow: inset 0 0.1875rem 0 var(--flare); }
+.ph-cyg__cell--at { z-index: 1; transform: scaleY(1.28); outline: 2px solid var(--ink); }
+.ph-cyg__today { position: absolute; top: -0.125rem; bottom: -0.125rem; width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
+.ph-cyg__key { width: 1.125rem; height: 0.625rem; border-radius: 0.125rem; }
+.ph-cyg__key--lapsed { background: var(--fill-2); }
+.ph-cyg__key--ahead { box-shadow: inset 0 0 0 1px var(--ink-3); }
+.ph-cstrip { height: 2.25rem; }
+
+/* ------------------------------------------------------------------------------------------------------
+   Under them: what only the provider can confirm, and the credits that aren't allowances. */
+
+.ph-cr__manual { display: grid; gap: 0.125rem; width: 100%; min-height: var(--ph-tap); padding: 0.625rem 0; border-bottom: 1px solid var(--rule); text-align: left; transition: transform 0.35s var(--ph-settle); }
+.ph-cr__manual:active { transform: scale(0.98); }
+.ph-cr__manual:last-child { border-bottom: 0; }
+.ph-cr__manualname { font-weight: 660; }
+.ph-cr__list { display: grid; }
+.ph-cr__label { padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); }
+.ph-cr__none { padding: 0.625rem 0; }
+.ph-cr__row { display: flex; align-items: center; gap: 0.75rem; min-height: 3.75rem; border-bottom: 1px solid var(--rule); }
+.ph-cr__text { display: grid; gap: 0.0625rem; flex: 1; min-width: 0; padding: 0.5rem 0; text-align: left; }
+.ph-cr__line { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; min-width: 0; font-weight: 640; }
+.ph-cr__line > .num { flex: none; }
+.ph-cr__terms { display: grid; }
+.ph-cr__terms { gap: 0.5rem; }
+.ph-cr__terms > a { color: var(--ink); font-size: 1rem; }
+.ph-cr__account { font-weight: 640; }
+.ph-cr__cards { margin: 0 calc(-1 * var(--ph-gutter) - var(--ph-right)) 0 calc(-1 * var(--ph-gutter) - var(--ph-left)); }
+
+/* Held sideways: the head at the left, the windows beside it. */
+@media (orientation: landscape) and (max-height: 34rem) {
+  .ph-cr { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); align-items: start; min-height: 100dvh; }
+  .ph-cr .ph-fact__value { font-size: 1rem; }
+  .ph-cr .ph-figure { height: auto; font-size: min(4.25rem, 22cqi) !important; }
+  .ph-cr > .ph-win { padding-top: calc(var(--ph-top) + 0.5rem); padding-left: var(--ph-gutter); min-height: 100dvh; }
+}
+
+/* Asked for less motion: every shutter is where it stands at once. */
+@media (prefers-reduced-motion: reduce) {
+  .ph-win__used, .ph-win__shutter { animation: none; }
+}

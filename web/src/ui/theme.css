@@ -1,0 +1,210 @@
+/*
+ * Ledger's design system: "Strata".
+ *
+ * Money is drawn to scale, as layers: what's flat is real, what's hatched is forecast, the line overhead is
+ * the budget. The page is ground, not paper: flat fields of one hue (each area has its own), with a deep
+ * "stage" where the month plays out. There are no cards and nothing is white.
+ *
+ * Type is one family, Google Sans Flex, worked on its width axis: wide and heavy for the money that
+ * matters, condensed for context.
+ *
+ * Every surface derives from `--hue`, so an area changes the whole page by changing one number.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --font: 'Google Sans Flex Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Text size: 16px on phones and laptops, 135% in a 4K-class window (the size the native app showed at its
+     "175%" setting, which was drawn at 77%). Settings can pin another value. */
+  --text-scale: 1;
+
+  /* The area's hue (OKLCH degrees). Set by `data-area` below. */
+  --hue: 165;
+
+  /* Ground: the fields the page is made of. */
+  --ground: light-dark(oklch(0.94 0.052 var(--hue)), oklch(0.185 0.03 var(--hue)));
+  --ground-2: light-dark(oklch(0.905 0.068 var(--hue)), oklch(0.215 0.036 var(--hue)));
+  --ground-3: light-dark(oklch(0.975 0.022 var(--hue)), oklch(0.26 0.042 var(--hue)));
+  /* Opaque, for things content scrolls under. Same as the ground it sits on. */
+  --solid: var(--ground);
+
+  /* The stage: deep in both appearances. Everything on it resolves its colors as dark (see `.stage`). */
+  --stage: oklch(0.27 0.072 var(--hue));
+  --stage-2: oklch(0.325 0.082 var(--hue));
+  --chip: oklch(0.95 0.045 var(--hue));
+  --on-chip: oklch(0.21 0.055 var(--hue));
+
+  /* Ink */
+  --ink: light-dark(oklch(0.215 0.05 var(--hue)), oklch(0.965 0.02 var(--hue)));
+  --ink-2: light-dark(oklch(0.215 0.05 var(--hue) / 0.68), oklch(0.965 0.02 var(--hue) / 0.68));
+  --ink-3: light-dark(oklch(0.215 0.05 var(--hue) / 0.44), oklch(0.965 0.02 var(--hue) / 0.42));
+  --rule: light-dark(oklch(0.215 0.05 var(--hue) / 0.11), oklch(0.965 0.02 var(--hue) / 0.12));
+  --fill: light-dark(oklch(0.215 0.05 var(--hue) / 0.06), oklch(0.965 0.02 var(--hue) / 0.07));
+  --fill-2: light-dark(oklch(0.215 0.05 var(--hue) / 0.12), oklch(0.965 0.02 var(--hue) / 0.14));
+
+  /* What you can press, and what's planned. */
+  --accent: light-dark(oklch(0.4 0.125 var(--hue)), oklch(0.87 0.115 var(--hue)));
+  --accent-soft: light-dark(oklch(0.4 0.125 var(--hue) / 0.13), oklch(0.87 0.115 var(--hue) / 0.17));
+  --on-accent: light-dark(oklch(0.975 0.02 var(--hue)), oklch(0.2 0.055 var(--hue)));
+
+  /* Meaning. `--flare` is the fill for over; the others are text colors. */
+  --flare: oklch(0.68 0.21 27);
+  --pos: light-dark(oklch(0.46 0.13 158), oklch(0.83 0.16 158));
+  --neg: light-dark(oklch(0.53 0.21 27), oklch(0.76 0.17 25));
+  --warn: light-dark(oklch(0.52 0.12 72), oklch(0.87 0.14 85));
+
+  /* Budget group, goal and account colors. Records store the index, so the order and count are fixed.
+     Deeper on ground, brighter on the stage. */
+  --c0: light-dark(oklch(0.58 0.18 258), oklch(0.73 0.15 258));
+  --c1: light-dark(oklch(0.62 0.17 150), oklch(0.8 0.17 150));
+  --c2: light-dark(oklch(0.68 0.17 55), oklch(0.79 0.15 55));
+  --c3: light-dark(oklch(0.62 0.2 350), oklch(0.76 0.17 350));
+  --c4: light-dark(oklch(0.56 0.19 305), oklch(0.73 0.16 305));
+  --c5: light-dark(oklch(0.62 0.11 190), oklch(0.81 0.12 190));
+  --c6: light-dark(oklch(0.5 0.19 280), oklch(0.67 0.17 280));
+  --c7: light-dark(oklch(0.58 0.21 25), oklch(0.71 0.19 25));
+  --c8: light-dark(oklch(0.7 0.18 125), oklch(0.87 0.18 125));
+  --c9: light-dark(oklch(0.6 0.07 65), oklch(0.77 0.07 65));
+  --c10: light-dark(oklch(0.66 0.13 230), oklch(0.82 0.12 230));
+  --c11: light-dark(oklch(0.76 0.16 95), oklch(0.9 0.16 95));
+
+  /* Shape: layers are flat; what you press has small, firm corners. */
+  --r-block: 0.25rem;
+  --r-ctl: 0.625rem;
+  --r-chip: 999px;
+
+  --pad: 1.75rem;
+
+  /* Motion: springs for what you move, a calmer ease for what the page does on its own. */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: linear(0, 0.36 9%, 0.74 20%, 1.01 32%, 1.1 41%, 1.08 50%, 1.02 62%, 0.99 74%, 1);
+}
+
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+/* One hue per area. */
+:root[data-area='overview'] { --hue: 165; }
+:root[data-area='spending'] { --hue: 32; }
+:root[data-area='budget'] { --hue: 92; }
+:root[data-area='review'] { --hue: 228; }
+:root[data-area='credits'] { --hue: 352; }
+:root[data-area='plan'] { --hue: 292; }
+:root[data-area='accounts'] { --hue: 182; }
+:root[data-area='income'] { --hue: 318; }
+:root[data-area='events'] { --hue: 62; }
+:root[data-area='goals'] { --hue: 138; }
+:root[data-area='investments'] { --hue: 258; }
+:root[data-area='settings'] { --hue: 205; }
+
+@media (min-width: 3000px) {
+  :root { --text-scale: 1.35; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: calc(100% * var(--text-scale));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  font-weight: 430;
+  color: var(--ink);
+  background: var(--ground);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* The stage and everything on it: always the dark set of colors, over the area's deep hue. */
+.stage {
+  color-scheme: dark;
+  background: var(--stage);
+  color: var(--ink);
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+a { color: var(--accent); text-decoration: none; }
+h1, h2, h3, p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 0.375rem;
+}
+
+::selection { background: var(--accent-soft); }
+
+/* Type roles */
+.display {
+  font-weight: 800;
+  font-stretch: 132%;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.04em;
+  line-height: 0.94;
+}
+.figure {
+  font-weight: 740;
+  font-stretch: 116%;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+.title { font-weight: 720; font-stretch: 114%; letter-spacing: -0.012em; }
+.label { font-weight: 560; font-stretch: 86%; letter-spacing: 0.012em; color: var(--ink-2); font-size: 0.8125rem; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+.small { font-size: 0.8125rem; }
+.tiny { font-size: 0.75rem; }
+.muted { color: var(--ink-2); }
+.faint { color: var(--ink-3); }
+.pos { color: var(--pos); }
+.neg { color: var(--neg); }
+.warn { color: var(--warn); }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.icon {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 1.25em;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  flex: none;
+}
+.icon--fill { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
+
+/* Changing area floods the new area's color out from where you pressed. */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: flood 0.6s var(--ease-out) both; }
+@keyframes flood {
+  from { clip-path: circle(0 at var(--flood-x, 50%) var(--flood-y, 0%)); }
+  to { clip-path: circle(150vmax at var(--flood-x, 50%) var(--flood-y, 0%)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

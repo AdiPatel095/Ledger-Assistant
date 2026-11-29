@@ -1,0 +1,135 @@
+/* A month in the hand: the head, the month to scale, and its budget groups, filling the first screen.
+   Used by the Overview; made for Spending too. Lives on the stage, so every color is from the dark set. */
+
+.ph-month { display: flex; flex-direction: column; flex: none; min-height: calc(100dvh - var(--ph-bar) - var(--ph-bottom)); }
+.ph-month__chart { flex: 1 1 0; display: flex; min-height: 13rem; }
+
+/* ------------------------------------------------------------------------------------------------------
+   The layers */
+
+.ph-layers { --play: 0; flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) 1.75rem; }
+.ph-layers__plot { position: relative; contain: layout; overflow: hidden; border-bottom: 2px solid var(--ink); touch-action: pan-y; }
+.ph-layers__weekend { position: absolute; top: 0; bottom: 0; background: oklch(0.965 0.02 var(--hue) / 0.04); }
+.ph-layers__stack { position: absolute; inset: 0; }
+
+/* A purchase: it starts on its day and stays. It falls into place and gives once when it lands. */
+.ph-lay {
+  position: absolute;
+  right: 0;
+  background: var(--c);
+  border-top-left-radius: 0.3125rem;
+  box-shadow: inset 0 1px 0 oklch(0.15 0.04 var(--hue) / 0.3);
+  overflow: hidden;
+  transition: bottom 0.6s var(--ph-settle), height 0.6s var(--ph-settle), opacity 0.25s, filter 0.15s;
+  animation: ph-drop 0.62s var(--ph-land) both;
+  animation-delay: calc(var(--i) * var(--beat, 20ms));
+}
+@keyframes ph-drop { from { transform: translateY(calc(-1 * var(--fall, 60vh))); } }
+.ph-lay--off { opacity: 0; pointer-events: none; }
+.ph-lay--hot { filter: brightness(1.16) saturate(1.15); z-index: 1; }
+.ph-lay--dim { opacity: 0.45; }
+.ph-lay__label { position: absolute; left: 0.5rem; top: 50%; transform: translateY(-50%); display: flex; gap: 0.4375rem; overflow: hidden; white-space: nowrap; font-size: 0.75rem; font-weight: 680; font-stretch: 90%; color: oklch(0.19 0.045 var(--hue)); pointer-events: none; }
+.ph-lay__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ph-lay__label > .num { flex: none; opacity: 0.72; }
+
+/* Every purchase too small to be a layer of its own, as one soft layer over the top. */
+.ph-layers__soil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: color-mix(in oklch, var(--soil, var(--ink)) 30%, transparent);
+  background-image: radial-gradient(color-mix(in oklch, var(--soil, var(--ink)) 32%, transparent) 0.75px, transparent 1.25px);
+  background-size: 0.375rem 0.375rem;
+  transition: clip-path 0.6s var(--ph-settle);
+  animation: ph-soil 0.5s var(--ease-out) 0.85s both;
+}
+@keyframes ph-soil { from { opacity: 0; } }
+.ph-layers__soillabel { position: absolute; left: 0.5rem; z-index: 1; transform: translateY(50%); white-space: nowrap; font-size: 0.75rem; font-weight: 680; font-stretch: 90%; pointer-events: none; animation: ph-soil 0.5s var(--ease-out) 0.95s both; }
+.ph-layers__soillabel > .num { opacity: 0.72; }
+
+/* Everything after today hasn't happened; and while the thumb reads a day, everything after that day. */
+.ph-layers__curtain { position: absolute; top: 0; bottom: 0; right: 0; left: calc(min(var(--play), var(--read, 1)) * 100%); z-index: 2; pointer-events: none; background: color-mix(in oklch, var(--stage) 80%, transparent); }
+
+/* Where the month is headed: hatching that keeps moving, because it hasn't happened. */
+.ph-layers__ghost { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 0.6s var(--ease-out), clip-path 0.6s var(--ph-settle); }
+.ph-layers--settled .ph-layers__ghost { opacity: 1; }
+.ph-layers__hatch { position: absolute; inset: 0; overflow: hidden; }
+.ph-layers__hatch::before { content: ''; position: absolute; inset: 0 -1rem 0 0; background: repeating-linear-gradient(-45deg, var(--hatch, var(--ink-2)) 0 2px, transparent 2px 9px); animation: ph-march 1.6s linear infinite; will-change: transform; }
+.ph-layers__hatch--over { top: 0; --hatch: var(--flare); background: var(--stage); }
+@keyframes ph-march { to { transform: translateX(-12.728px); } }
+
+.ph-layers__lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: visible; }
+.ph-layers__lines path { fill: none; vector-effect: non-scaling-stroke; }
+.ph-layers__usual { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+.ph-layers__ahead { stroke: var(--ink); stroke-width: 1.5; opacity: 0; transition: opacity 0.6s var(--ease-out); }
+.ph-layers--settled .ph-layers__ahead { opacity: 0.85; }
+
+/* The budget: a line across the whole screen, named where the month begins. */
+.ph-layers__ceiling { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--ink); z-index: 4; pointer-events: none; transition: bottom 0.6s var(--ph-settle); }
+.ph-layers__tag { position: absolute; left: 0.625rem; bottom: 0.25rem; font-size: 0.8125rem; font-weight: 560; font-stretch: 88%; color: var(--ink-2); white-space: nowrap; pointer-events: none; }
+.ph-layers__tag > strong { font-weight: 740; font-stretch: 112%; color: var(--ink); }
+.ph-layers__tag--end { left: auto; right: 0.625rem; z-index: 5; margin-bottom: 0.25rem; bottom: auto; opacity: 0; transition: opacity 0.6s var(--ease-out), bottom 0.6s var(--ph-settle); }
+.ph-layers--settled .ph-layers__tag--end { opacity: 1; }
+.ph-layers__tag--end.warn, .ph-layers__tag--end.warn > strong { color: var(--warn); }
+
+.ph-layers__now { position: absolute; top: 0; bottom: 0; left: calc(var(--play) * 100%); width: 2px; margin-left: -1px; background: var(--chip); z-index: 5; pointer-events: none; }
+/* What's left, measured where it is: between what's spent and the budget. */
+.ph-layers__gap { position: absolute; left: calc(var(--play) * 100% + 0.375rem); width: 0.4375rem; min-height: 2px; border: 2px solid var(--ink); border-left: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.5s var(--ease-out), bottom 0.6s var(--ph-settle), height 0.6s var(--ph-settle); }
+.ph-layers--settled .ph-layers__gap { opacity: 1; }
+.ph-layers--reading .ph-layers__gap { opacity: 0; transition-duration: 0.1s; }
+.ph-layers__gap--over { border-color: var(--flare); }
+.ph-layers__gap--flip { left: auto; right: calc((1 - var(--play)) * 100% + 0.375rem); border-left: 2px solid var(--ink); border-right: 0; }
+
+/* The day under the thumb: a line through the chart with the date at its top, above the thumb. */
+.ph-layers__cursor { position: absolute; top: 0; bottom: 0; left: calc(var(--read, 0) * 100%); width: 2px; margin-left: -1px; background: var(--ink); z-index: 6; pointer-events: none; }
+.ph-layers__flag { position: absolute; top: 0.25rem; left: 0.3125rem; padding: 0.125rem 0.4375rem; border-radius: 0.3125rem; background: var(--chip); color: var(--on-chip); white-space: nowrap; }
+.ph-layers__flag--left { left: auto; right: 0.3125rem; }
+
+.ph-layers__days { overflow: hidden; display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); align-items: center; }
+.ph-layers__day { justify-self: center; min-width: 1.375rem; padding: 0.0625rem 0; border-radius: 0.3125rem; text-align: center; font-size: 0.75rem; font-stretch: 86%; font-weight: 560; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ph-layers__day--rest { color: var(--ink-3); }
+.ph-layers__day--today { background: var(--chip); color: var(--on-chip); font-weight: 740; }
+.ph-layers__day--read { background: var(--ink); color: var(--stage); font-weight: 740; }
+
+/* ------------------------------------------------------------------------------------------------------
+   The budget groups: each is the key to its color in the chart, and a way to stack the chart around it. */
+
+.ph-month__groups { flex: none; gap: 0; overflow-anchor: none; padding: 0 var(--ph-right) 0 var(--ph-left); scroll-padding-left: 0; background: var(--stage-2); }
+.ph-gkey { display: grid; align-content: start; gap: 0.0625rem; width: 8.25rem; padding: 0.5625rem 0.875rem 0.75rem; border-top: 0.3125rem solid var(--c); transition: transform 0.35s var(--ph-settle), background-color 0.2s, opacity 0.25s, color 0.2s; }
+.ph-gkey__name { font-size: 0.875rem; font-weight: 620; }
+.ph-gkey__spent { font-size: 1.25rem; }
+.ph-gkey__of { margin-bottom: 0.4375rem; font-size: 0.8125rem; color: var(--ink-2); white-space: nowrap; }
+.ph-gkey__over { color: var(--neg); }
+.ph-gkey--dim { opacity: 0.45; }
+.ph-gkey--on { background: var(--c); color: oklch(0.19 0.045 var(--hue)); }
+.ph-gkey--on > .ph-gkey__of { color: inherit; opacity: 0.75; }
+.ph-gkey--on > .ph-scale { --ph-scale: oklch(0.19 0.045 var(--hue)) !important; background: oklch(0.19 0.045 var(--hue) / 0.2); }
+.ph-gkey--on .ph-scale__line, .ph-gkey--on .ph-scale__due { background: oklch(0.19 0.045 var(--hue)); border-bottom-color: oklch(0.19 0.045 var(--hue)); }
+.ph-gkey--on .ph-scale__due { background: none; }
+.ph-gkey--now { align-content: center; justify-items: start; gap: 0.25rem; border-top-color: var(--accent); color: var(--accent); font-weight: 680; }
+.ph-gkey--now > .icon { font-size: 1.5rem; }
+
+/* What the thumb is on, in the head's fainter line. */
+.ph-day { display: inline-flex; align-items: center; gap: 0.3125rem; min-width: 0; color: var(--ink-2); }
+.ph-day > i { width: 0.5625rem; height: 0.5625rem; border-radius: 0.1875rem; flex: none; }
+.ph-day > b { font-weight: 660; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+
+/* More about a group, a purchase or a day, in a sheet. */
+.ph-peek__scale > .ph-scale { height: 0.75rem; }
+.ph-peek__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; }
+.ph-buys { display: grid; }
+.ph-buys > .label { padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink); }
+
+/* Held sideways: the head beside the chart. */
+@media (orientation: landscape) and (max-height: 34rem) {
+  .ph-month { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-height: 100dvh; }
+  .ph-month > .ph-head { padding-bottom: 0.5rem; }
+  .ph-month .ph-head__detail { display: none; }
+  .ph-month__chart { min-height: 0; padding-top: calc(var(--ph-top) + 0.75rem); }
+  .ph-month__groups { grid-column: 1 / -1; }
+  .ph-month .ph-facts { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem 0.625rem; margin-top: 0.5rem; }
+  .ph-month .ph-head__caption { font-size: 0.9375rem; margin-top: 0.25rem; }
+  .ph-month .ph-figure { font-size: min(4.25rem, 22cqi) !important; }
+  .ph-gkey { padding-top: 0.375rem; padding-bottom: 0.5rem; }
+  .ph-gkey__spent { font-size: 1.0625rem; }
+}

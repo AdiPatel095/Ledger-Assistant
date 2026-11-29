@@ -1,0 +1,168 @@
+/* Card credits: the year as one track per benefit, with the window still open in each period running now.
+   Everything here moves by transform, opacity or clip-path only. */
+
+/* The area measures its own width (LEA may be open beside it), and lays out by that. */
+.cc { container-type: inline-size; display: flex; flex-direction: column; flex: 1 0 auto; min-height: 100%; }
+
+.cc-stage { flex: none; display: grid; grid-template-columns: minmax(17rem, 22.5rem) minmax(0, 1fr); height: clamp(42.5rem, 53vh, 53rem); }
+.cc-stage--none { height: auto; grid-template-columns: minmax(0, 44rem); }
+.cc-stage--none > .cc-aside { padding-bottom: 2rem; gap: 1rem; }
+
+/* Beside the tracks: what's unused, and how soon it's gone. */
+.cc-aside { container-type: inline-size; display: flex; flex-direction: column; gap: 0.875rem; min-height: 0; padding: 1.125rem 1.25rem 1.25rem var(--pad); overflow-y: auto; scrollbar-width: none; }
+.cc-aside > * { flex: none; }
+.cc-when { display: flex; align-items: baseline; gap: 0.625rem; }
+.cc-name { font-size: 1.75rem; }
+.cc-account { margin-top: -0.625rem; }
+.cc-lead { margin: 0.25rem 0 0; }
+.cc-figure { white-space: nowrap; }
+.cc-caption { margin-top: 0.5rem; font-size: 1.0625rem; font-weight: 560; color: var(--ink-2); }
+.cc-blank { font-size: 1.75rem; line-height: 1.1; }
+
+/* What's unused by the day it resets, soonest first: one bar a group, all on one dollar scale. */
+.cc-resets { display: grid; gap: 0.75rem; }
+.cc-reset { display: grid; gap: 0.3125rem; padding-top: 0.625rem; border-top: 1px solid var(--rule); }
+.cc-reset__line { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.cc-reset__soon { color: var(--warn); }
+.cc-reset__sum { font-size: 1.3125rem; }
+.cc-split { display: flex; gap: 2px; height: 1.375rem; min-width: 4px; transform-origin: left; animation: cc-grow 0.9s var(--ease-out) 0.35s backwards; }
+@keyframes cc-grow { from { transform: scaleX(0); } }
+.cc-split__seg { flex: 1 1 0; min-width: 2px; transition: transform 0.3s var(--ease-spring); }
+.cc-split__seg:hover, .cc-split__seg--hot { transform: scaleY(1.4); filter: brightness(1.12); }
+.cc-reset__names { line-height: 1.35; }
+.cc-facts { margin: 0; display: grid; }
+.cc-fact { display: grid; gap: 0.0625rem; padding: 0.5rem 0; border-top: 1px solid var(--rule); }
+.cc-fact > dd { margin: 0; }
+.cc-fact strong { font-weight: 720; font-stretch: 112%; font-size: 1.0625rem; }
+
+/* ---- The year: a track per benefit. ---- */
+
+.cc-chart { display: flex; min-width: 0; min-height: 0; padding: 1.125rem var(--pad) 0.875rem 0.5rem; }
+.cc-year { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(10.5rem, 14.5rem) 6.75rem minmax(0, 1fr); grid-template-rows: auto repeat(var(--rows), minmax(2.625rem, 1fr)) auto; column-gap: 0.875rem; row-gap: 0.3125rem; }
+.cc-year__head, .cc-row, .cc-rail { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+.cc-year__head { grid-row: 1; align-items: end; padding-bottom: 0.1875rem; }
+.cc-num { text-align: right; }
+.cc-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.cc-month { justify-self: start; padding: 0.0625rem 0.4375rem; border-radius: 0.3125rem; white-space: nowrap; }
+.cc-month--now { background: var(--chip); color: var(--on-chip); font-weight: 720; }
+
+.cc-row { align-items: stretch; min-height: 0; transition: opacity 0.25s; }
+.cc-row--dim { opacity: 0.4; }
+/* The benefit under the pointer leans toward its track. */
+.cc-row__name { display: flex; align-items: center; gap: 0.625rem; min-width: 0; padding: 0 0.375rem; margin-left: -0.375rem; border-radius: 0.5rem; text-align: left; }
+.cc-row__name > * { transition: transform 0.3s var(--ease-spring); }
+.cc-row--hot > .cc-row__name { background: var(--fill); }
+.cc-row--hot > .cc-row__name > * { transform: translateX(0.3125rem); }
+.cc-row--on > .cc-row__name { background: var(--fill-2); }
+.cc-row__names { display: grid; min-width: 0; }
+.cc-row__title { font-weight: 640; }
+.cc-row__left { display: grid; align-content: center; justify-items: end; text-align: right; white-space: nowrap; line-height: 1.2; }
+.cc-row__figure { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 1.125rem; }
+.cc-row__figure.pos { font-size: 0.9375rem; font-weight: 680; }
+.cc-row__track { position: relative; min-width: 0; }
+
+/* A period: time runs left to right, the allowance bottom to top. Its top edge is the limit. The year
+   unrolls from January when the page opens. */
+.cc-cell { position: absolute; top: 0; bottom: 0; overflow: hidden; background: var(--fill); border-top: 1px solid var(--ink-3); animation: cc-unroll 0.45s var(--ease-out) backwards; animation-delay: calc(var(--i) * 70ms + var(--from) * 0.55s); }
+@keyframes cc-unroll { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.cc-cell > span { position: absolute; pointer-events: none; }
+.cc-cell--past { background: var(--fill-2); }
+.cc-cell--ahead { background: transparent; border-top-color: var(--rule); box-shadow: inset 0 0 0 1px var(--rule); }
+.cc-cell--now { background: var(--fill-2); border-top: 2px solid var(--ink); }
+.cc-cell--outside, .cc-cell--outside.cc-cell--now { background: transparent; border-top: 1px solid var(--rule); box-shadow: inset 0 0 0 1px var(--rule); }
+.cc-cell--outside.cc-cell--now { box-shadow: inset 0 0 0 2px var(--ink-3); }
+.cc-cell--over { box-shadow: inset 0 0.1875rem 0 var(--flare); }
+.cc-cell--at { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 1; }
+
+/* What's been used: a step up on the day each credit counted. */
+.cc-cell__used { inset: 0; background: var(--c); }
+/* The part of the period that's gone: it shuts from the left, to today. */
+.cc-cell__gone { left: 0; top: 0; bottom: 0; background: oklch(0.16 0.045 var(--hue) / 0.74); transform-origin: left; animation: cc-shut 1.15s var(--ease-out) backwards; animation-delay: calc(var(--i) * 70ms + 0.6s); }
+@keyframes cc-shut { from { transform: scaleX(0); } }
+/* A period that's over is shut all the way: it arrives with the year unrolling, not on its own. */
+.cc-cell__gone--past { animation: none; }
+/* What's used carries on to the end of the period, dimmed. */
+.cc-cell__ahead { right: 0; bottom: 0; background: oklch(0.27 0.072 var(--hue) / 0.58); }
+/* The window: what's unused, for as long as is left. It starts as the whole period and closes to where it stands today. */
+.cc-cell__gap { right: 0; top: 0; background: color-mix(in oklch, var(--chip) 22%, transparent); box-shadow: inset 0 0 0 2px var(--chip); transform-origin: top right; animation: cc-close 1.15s var(--ease-out) backwards; animation-delay: calc(var(--i) * 70ms + 0.6s); }
+@keyframes cc-close { from { transform: scale(var(--sx), var(--sy)); } }
+.cc-row--hot .cc-cell__gap, .cc-row--on .cc-cell__gap { background: color-mix(in oklch, var(--chip) 36%, transparent); }
+.cc-cell__gaptext { right: 0; top: 0; display: grid; align-content: center; justify-items: center; gap: 0.0625rem; line-height: 1.1; white-space: nowrap; animation: cc-in 0.5s var(--ease-out) backwards; animation-delay: calc(var(--i) * 70ms + 1.5s); }
+.cc-cell__gaptext > .figure { font-size: 1.0625rem; }
+@keyframes cc-in { from { opacity: 0; transform: translateY(0.375rem); } }
+
+/* The credits themselves, each on the corner of its step: they come up with the benefit under the pointer. */
+.cc-dot { width: 0.5rem; height: 0.5rem; margin: 0 0 -0.25rem -0.25rem; border-radius: 0.125rem; background: var(--ink); opacity: 0; transform: scale(0.2); transition: transform 0.3s var(--ease-spring), opacity 0.15s; }
+.cc-row--hot .cc-dot, .cc-row--on .cc-dot { opacity: 1; transform: none; }
+.cc-dot--est { background: var(--stage); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.cc-dot--back { background: var(--flare); }
+.cc-row .cc-dot--at { opacity: 1; transform: scale(2.1); }
+
+.cc-cell__text { right: 0.375rem; bottom: 0.1875rem; white-space: nowrap; font-weight: 600; font-stretch: 90%; color: var(--ink-2); }
+.cc-cell__text--on { color: oklch(0.19 0.045 var(--hue)); font-weight: 700; }
+.cc-cell--ahead .cc-cell__text, .cc-cell--outside .cc-cell__text { color: var(--ink-3); }
+.cc-cell--outside.cc-cell--now .cc-cell__text { color: var(--ink-2); }
+
+/* Today, down every track; and the date of the credit under the pointer. */
+.cc-year__over { grid-column: 3; grid-row: 2 / span var(--rows); position: relative; pointer-events: none; }
+.cc-year__today { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 2px; margin-left: -1px; background: var(--chip); animation: cc-in 0.5s var(--ease-out) 1.3s backwards; }
+.cc-year__guide { position: absolute; top: 0; bottom: -1.125rem; width: 1px; background: var(--ink-2); }
+
+/* Under the tracks: the credits that counted toward the benefit under the pointer, each on its date. */
+.cc-rail { margin-top: 0.4375rem; padding-top: 0.625rem; border-top: 2px solid var(--ink); }
+.cc-rail__title { grid-column: 1 / 3; display: grid; align-content: start; gap: 0.0625rem; min-width: 0; }
+.cc-rail__title > .title { font-size: 1.1875rem; }
+.cc-rail__track { position: relative; min-width: 0; height: 7.75rem; }
+.cc-rail__none { max-width: 38rem; }
+.cc-rail__more { position: absolute; right: 0; bottom: 0; }
+.cc-chip { position: absolute; left: 0; top: 0; width: 9.5rem; height: 2.375rem; text-align: left; transition: opacity 0.2s; }
+.cc-chip--dim { opacity: 0.35; }
+.cc-chip__in { display: grid; align-content: center; height: 100%; padding: 0 0.5rem; border-left: 0.1875rem solid var(--c); background: var(--fill); line-height: 1.2; transition: transform 0.3s var(--ease-spring); animation: cc-rise 0.5s var(--ease-spring) backwards; animation-delay: calc(var(--i) * 26ms); }
+@keyframes cc-rise { from { opacity: 0; transform: translateY(1.5rem); } }
+.cc-chip:hover > .cc-chip__in, .cc-chip:focus-visible > .cc-chip__in { background: var(--fill-2); transform: translateY(-0.1875rem); }
+.cc-chip--est > .cc-chip__in { border-left-style: dotted; }
+.cc-chip__name { font-size: 0.8125rem; font-weight: 640; }
+.cc-chip__line { display: flex; gap: 0.4375rem; font-size: 0.75rem; color: var(--ink-2); white-space: nowrap; }
+.cc-chip__est { color: var(--warn); }
+.cc-chip__back { color: var(--neg); }
+
+/* ---- Under the stage. ---- */
+
+.cc-detail { display: grid; gap: 0.75rem; animation: cc-in 0.35s var(--ease-out) backwards; }
+.cc-detail .icon, .cc .panel .small > .icon { vertical-align: -0.1875em; }
+.cc-readout { display: flex; align-items: baseline; gap: 0.625rem; flex-wrap: wrap; }
+.cc-readout__figure { font-size: 2.25rem; }
+.cc-none { padding: 0.625rem 0; }
+.cc-manual { display: flex; align-items: flex-start; gap: 0.75rem; width: 100%; padding: 0.625rem 0.375rem; border-bottom: 1px solid var(--rule); text-align: left; }
+.cc-manual > * { transition: transform 0.3s var(--ease-spring); }
+.cc-manual:hover { background: var(--fill); }
+.cc-manual:hover > .cc-manual__text { transform: translateX(0.3125rem); }
+.cc-manual--on, .cc-manual--on:hover { background: var(--accent-soft); }
+.cc-manual .badge { transition: transform 0.35s var(--ease-spring); }
+.cc-manual:hover .badge { transform: rotate(-8deg) scale(1.08); }
+.cc-manual__text { display: grid; gap: 0.125rem; min-width: 0; }
+.cc-manual__title { font-weight: 660; }
+.cc-terms { display: grid; gap: 0.25rem; }
+.cc-terms > a { font-size: 0.875rem; font-weight: 640; }
+.cc-edit__pills { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; min-width: 0; }
+
+/* Narrower: the panels two across, then the figures above the tracks, which keep their width and scroll. */
+@container (max-width: 118rem) {
+  .cc > .band { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: none; }
+  .cc .panel--scroll > .panel__body { max-height: 32rem; }
+}
+@container (max-width: 92rem) {
+  .cc-stage { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .cc-aside { overflow: visible; }
+  .cc-resets { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.75rem 1.5rem; }
+  .cc-chart { height: 41rem; padding-left: var(--pad); overflow-x: auto; }
+  .cc-year { min-width: 66rem; }
+}
+@container (max-width: 56rem) {
+  .cc > .band { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Asked for less motion: everything is in place at once. */
+@media (prefers-reduced-motion: reduce) {
+  .cc *, .cc *::before, .cc *::after { animation-delay: 0s !important; transition-delay: 0s !important; }
+}

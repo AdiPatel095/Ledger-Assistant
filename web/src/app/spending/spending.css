@@ -1,0 +1,239 @@
+/* Spending: the month on the stage with its pay beside it; under it the transactions, where the money
+   went, what's still to come, and the year. */
+
+.sp { display: flex; flex-direction: column; flex: 1 0 auto; min-height: 100%; }
+/* What scrolls under a heading that stays put needs the ground it sits on. */
+.sp__band > :nth-child(even) { --solid: var(--ground-2); }
+.sp__band .band__stack > .sp-where { flex: 1.5 1 0; min-height: 14rem; }
+.sp__band .band__stack > .sp-due.panel--scroll { flex: 1 1 0; }
+
+/* A list that scrolls inside its panel while the panel's controls stay. */
+.sp-scroll { position: relative; flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent; }
+
+/* Transactions: search and filters, then the days. */
+.sp-tools { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: none; }
+.sp-search { position: relative; flex: 1; min-width: 6rem; display: flex; align-items: center; }
+.sp-search > .icon { position: absolute; left: 0.5rem; color: var(--ink-2); pointer-events: none; }
+.sp-search > input { width: 100%; height: 2rem; padding: 0 0.75rem 0 2.125rem; border: 0; border-radius: var(--r-ctl); background: var(--fill); outline: none; transition: background-color 0.15s, box-shadow 0.15s; }
+.sp-search > input::placeholder { color: var(--ink-3); }
+.sp-search > input:hover { background: var(--fill-2); }
+.sp-search > input:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); border-radius: var(--r-ctl); }
+.sp-chip { display: inline-flex; align-items: center; gap: 0.25rem; flex: 0 1 auto; min-width: 0; height: 2rem; padding: 0 0.375rem 0 0.75rem; border-radius: var(--r-ctl); background: var(--c, var(--fill-2)); color: oklch(0.19 0.045 var(--hue)); font-size: 0.8125rem; font-weight: 680; animation: sp-pop 0.4s var(--ease-spring) backwards; transition: transform 0.3s var(--ease-spring); }
+.sp-chip:hover { transform: scale(1.04); }
+.sp-chip:active { transform: scale(0.94); }
+.sp-chip:not([style]) { color: var(--ink); }
+@keyframes sp-pop { from { transform: scale(0.6); opacity: 0; } }
+.sp-notice { display: flex; align-items: center; gap: 0.5rem; flex: none; padding: 0.5rem 0.75rem; border-radius: var(--r-ctl); background: color-mix(in oklch, var(--warn) 16%, transparent); text-align: left; transition: background-color 0.15s; }
+.sp-notice:hover { background: color-mix(in oklch, var(--warn) 26%, transparent); }
+.sp-notice__go { margin-left: auto; font-weight: 680; font-stretch: 100%; color: var(--accent); white-space: nowrap; transition: font-stretch 0.3s var(--ease-spring); }
+.sp-notice:hover > .sp-notice__go { font-stretch: 114%; }
+.sp-none { display: grid; gap: 0.75rem; justify-items: start; padding-top: 0.5rem; }
+
+.sp-day { position: sticky; top: 0; z-index: 2; display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding: 0.875rem 0 0.3125rem; background: var(--solid); border-bottom: 2px solid var(--ink); }
+.sp-day:first-child { padding-top: 0.125rem; }
+.sp-day > .title { font-size: 0.9375rem; }
+
+/* One transaction: who, what it was filed under, its block to scale, the amount. */
+.sp-tx { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(4rem, 10rem) minmax(5.25rem, auto); align-items: center; column-gap: 0.75rem; width: 100%; padding: 0.4375rem 0; border-bottom: 1px solid var(--rule); background: var(--solid); text-align: left; }
+.sp-tx::before { content: ''; position: absolute; inset: 0; background: var(--fill); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+.sp-tx { position: relative; }
+.sp-tx:hover::before { opacity: 1; }
+.sp-tx > * { position: relative; transition: transform 0.3s var(--ease-spring); }
+.sp-tx:hover > .badge { transform: translateX(0.375rem) rotate(-8deg) scale(1.08); }
+.sp-tx:hover > .sp-tx__text { transform: translateX(0.375rem); }
+.sp-tx:hover > .sp-tx__amount { transform: translateX(-0.375rem); }
+.sp-tx__text { display: grid; min-width: 0; }
+.sp-tx__payee { font-weight: 600; font-stretch: 100%; transition: font-stretch 0.35s var(--ease-spring); }
+.sp-tx:hover .sp-tx__payee { font-stretch: 112%; }
+.sp-tx__what { display: flex; align-items: center; gap: 0.375rem; min-width: 0; font-size: 0.8125rem; color: var(--ink-2); }
+.sp-tx__amount { display: grid; justify-items: end; white-space: nowrap; font-weight: 640; }
+.sp-tx--off .sp-tx__amount > :first-child { text-decoration: line-through; color: var(--ink-2); font-weight: 430; }
+.sp-tx--off > .badge { opacity: 0.55; }
+
+/* The block: the purchase against the month's largest. Under the pointer it gives way to where the
+   purchase sits in its group: what the group had spent before it, the purchase, the group's budget line. */
+.sp-tx__scale { height: 1.875rem; }
+.sp-tx__bar { position: absolute; right: 0; top: 50%; height: 0.625rem; margin-top: -0.3125rem; min-width: 2px; background: var(--c); transform-origin: right; transition: opacity 0.2s, transform 0.35s var(--ease-spring); animation: sp-grow 0.6s var(--ease-out) backwards; animation-delay: calc(var(--wait, 0s) + 0.12s); }
+/* The block grows to its size as the row's day arrives. */
+@keyframes sp-grow { from { transform: scaleX(0); } }
+.sp-tx__place { position: absolute; inset: 0; display: grid; align-content: center; gap: 0.25rem; opacity: 0; transform: translateX(0.75rem); transition: opacity 0.2s, transform 0.35s var(--ease-spring); }
+.sp-tx:hover .sp-tx__bar { opacity: 0; transform: scaleX(0.3); }
+.sp-tx:hover .sp-tx__place { opacity: 1; transform: none; }
+.sp-tx__share { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; line-height: 1; color: var(--ink-2); }
+.sp-tx__track { position: relative; height: 0.5rem; background: var(--fill-2); }
+.sp-tx__spent { position: absolute; inset: 0 auto 0 0; background: color-mix(in oklch, var(--c) 36%, transparent); }
+.sp-tx__here { position: absolute; top: -0.125rem; bottom: -0.125rem; min-width: 3px; background: var(--c); box-shadow: 0 0 0 1px var(--solid); }
+.sp-tx__limit { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 2px; margin-left: -1px; background: var(--ink); }
+
+/* Where it went: a bar per budget group on one scale, cut into its subcategories, the budget as a line.
+   The groups run down two columns; the one in focus takes the full width above them. */
+.sp-where { container-type: inline-size; }
+.sp-groups { columns: 2; column-gap: 2.25rem; }
+@container (max-width: 31rem) { .sp-groups { columns: 1; } }
+.sp-grp { display: grid; gap: 0.1875rem; padding: 0.5rem 0 0.75rem; break-inside: avoid; background: var(--solid); }
+.sp-grp--open { column-span: all; padding-bottom: 1rem; margin-bottom: 0.5rem; border-bottom: 2px solid var(--ink); }
+.sp-grp > * { transition: opacity 0.25s; }
+.sp-grp--dim > * { opacity: 0.42; }
+.sp-grp--dim:hover > * { opacity: 0.8; }
+.sp-grp__head { display: flex; align-items: baseline; gap: 0.5rem; width: 100%; min-width: 0; }
+.sp-grp__name { font-weight: 680; font-stretch: 100%; transition: font-stretch 0.35s var(--ease-spring); }
+.sp-grp__head:hover > .sp-grp__name, .sp-grp--lit .sp-grp__name, .sp-grp--open .sp-grp__name { font-stretch: 116%; }
+.sp-grp__nums { margin-left: auto; white-space: nowrap; color: var(--ink-2); }
+.sp-grp__nums > strong { color: var(--ink); font-weight: 720; }
+.sp-grp__nums.neg, .sp-grp__nums.neg > strong { color: var(--neg); }
+.sp-grp__track { position: relative; height: 0.875rem; margin: 0.25rem 0; }
+.sp-grp--open > .sp-grp__track { height: 0.5rem; }
+.sp-grp__room { position: absolute; inset: 0 auto 0 0; background: var(--fill-2); }
+.sp-grp__stack { position: absolute; inset: 0 auto 0 0; display: flex; gap: 2px; }
+.sp-grp__whole { flex: 1; background: color-mix(in oklch, var(--c) 45%, transparent); }
+.sp-grp__over { position: absolute; top: 0; bottom: 0; z-index: 1; background: var(--flare); pointer-events: none; }
+.sp-grp__line { position: absolute; top: -0.25rem; bottom: -0.25rem; z-index: 2; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; }
+.sp-seg { min-width: 2px; background: var(--c); }
+.sp-grp__stack > .sp-seg:nth-child(even) { background: color-mix(in oklch, var(--c) 64%, var(--solid)); }
+.sp-grp__stack > .sp-seg--hot, .sp-sub--hot .sp-seg--own { background: var(--ink); }
+.sp-seg--own { position: absolute; inset: 0 auto 0 0; }
+.sp-grp--lit > .sp-grp__head > .row__dot { transform: scale(1.5); }
+.sp-grp .row__dot { transition: transform 0.3s var(--ease-spring); }
+
+.sp-subs { display: grid; }
+.sp-sub { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 2.25rem 4.75rem; align-items: center; column-gap: 0.5rem; width: 100%; padding: 0.125rem 0.375rem 0.125rem 1.125rem; border-radius: 0.3125rem; font-size: 0.875rem; text-align: left; transition: background-color 0.15s; }
+.sp-sub > :first-child { transition: transform 0.3s var(--ease-spring); }
+.sp-sub:hover, .sp-sub--hot { background: var(--fill); }
+.sp-sub:hover > :first-child, .sp-sub--hot > :first-child { transform: translateX(0.375rem); }
+.sp-sub[aria-pressed='true'] { background: var(--accent-soft); font-weight: 660; }
+.sp-sub > .num { text-align: right; white-space: nowrap; }
+.sp-sub__count { color: var(--ink-3); font-size: 0.75rem; }
+.sp-sub--bar { grid-template-columns: minmax(0, 0.9fr) 2.25rem minmax(0, 1.4fr) 4.75rem; padding-top: 0.3125rem; padding-bottom: 0.3125rem; }
+.sp-sub__slot { position: relative; height: 0.875rem; }
+.sp-sub__line { position: absolute; top: -0.1875rem; bottom: -0.1875rem; width: 2px; margin-left: -1px; background: var(--ink-3); }
+.sp-unsorted { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 0.75rem; width: 100%; padding: 0.625rem 0.375rem; border-radius: 0.3125rem; text-align: left; transition: background-color 0.15s; }
+.sp-unsorted:hover { background: var(--fill); }
+.sp-unsorted[aria-pressed='true'] { background: var(--accent-soft); }
+.sp-where__total { display: flex; justify-content: space-between; gap: 1rem; flex: none; padding-top: 0.625rem; border-top: 2px solid var(--ink); font-weight: 680; }
+
+/* Still to come: hatched, because it hasn't happened; solid once it's marked paid. */
+.sp-due__list { display: grid; }
+.sp-due__row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 0.625rem; row-gap: 0.25rem; padding: 0.5rem 0 0.625rem; border-bottom: 1px solid var(--rule); animation: sp-rise 0.45s var(--ease-out) backwards; animation-delay: calc(var(--i) * 45ms); }
+@keyframes sp-rise { from { transform: translateY(0.75rem); opacity: 0; } }
+.sp-due__text { display: grid; min-width: 0; }
+.sp-due__amount { font-weight: 640; white-space: nowrap; }
+.sp-due__check { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; font-size: 1.25rem; color: var(--ink-3); transition: transform 0.3s var(--ease-spring), color 0.15s, background-color 0.15s; }
+.sp-due__check:hover { color: var(--ink); background: var(--fill); transform: scale(1.12); }
+.sp-due__check:active { transform: scale(0.86); }
+.sp-due__check:disabled { color: var(--pos); cursor: default; transform: none; background: none; }
+.sp-due__block { position: relative; grid-column: 1 / -1; height: 0.5rem; min-width: 3px; background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.sp-due__block--in { background: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.sp-due__block::after { content: ''; position: absolute; inset: 0; background: var(--ink-2); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease-out); }
+.sp-due__block--in::after { background: var(--accent); }
+.sp-due__row--paid > .sp-due__block::after { transform: none; }
+.sp-due__row--paid > .sp-due__text, .sp-due__row--paid > .sp-due__amount { opacity: 0.6; }
+
+/* Pay, beside the month: deposits as blocks to scale, hatching for what's still expected, the line at
+   what was expected. */
+.sp-in { position: relative; display: flex; gap: 2px; flex: none; height: 2.5rem; margin: 0.25rem 0 0.375rem; }
+.sp-in__block, .sp-in__wait { position: relative; display: flex; align-items: center; min-width: 3px; overflow: hidden; animation: sp-land 0.55s var(--ease-spring) backwards; animation-delay: calc(0.3s + var(--i) * 110ms); }
+@keyframes sp-land { from { transform: translateY(-1.25rem); opacity: 0; } }
+.sp-in__block { background: var(--accent); color: var(--on-accent); transition: filter 0.15s; }
+.sp-in__block--other { background: color-mix(in oklch, var(--accent) 58%, transparent); }
+.sp-in__block--at { filter: brightness(1.15); }
+.sp-in__wait { background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 9px); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.sp-in__wait--missed { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.sp-in__block, .sp-in__wait { container-type: inline-size; }
+.sp-in__label { padding: 0 0.5rem; font-size: 0.75rem; font-weight: 660; font-stretch: 92%; }
+@container (max-width: 3.5rem) { .sp-in__label { display: none; } }
+@container (max-width: 9rem) { .sp-in__wait > .sp-in__label { display: none; } }
+.sp-in__wait > .sp-in__label { margin-left: 0.375rem; padding: 0.0625rem 0.375rem; border-radius: 0.25rem; background: var(--stage-2); color: var(--ink); }
+.sp-in__line { position: absolute; top: -0.375rem; bottom: -0.375rem; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; }
+
+/* The paycheck check, a month a row. */
+.sp-chk { display: grid; grid-template-columns: 3.5rem minmax(4rem, 1fr) repeat(var(--n), minmax(4.25rem, auto)); column-gap: 0.75rem; flex: none; font-size: 0.8125rem; }
+.sp-chk__head, .sp-chk__row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.sp-chk__head { align-items: end; padding-bottom: 0.375rem; border-bottom: 2px solid var(--ink); }
+.sp-chk__head > :first-child { grid-column: span 2; color: var(--ink); font-size: 0.9375rem; font-weight: 720; font-stretch: 112%; }
+.sp-chk__head > :not(:first-child), .sp-chk__row > .num { text-align: right; white-space: nowrap; }
+.sp-chk__row { position: relative; min-height: 1.9375rem; border-bottom: 1px solid var(--rule); text-align: left; }
+button.sp-chk__row { transition: background-color 0.15s; }
+button.sp-chk__row > .sp-chk__month { transition: transform 0.3s var(--ease-spring), font-stretch 0.3s var(--ease-spring); font-stretch: 100%; }
+button.sp-chk__row:hover { background: var(--fill); }
+button.sp-chk__row:hover > .sp-chk__month { transform: translateX(0.375rem); font-stretch: 114%; }
+.sp-chk__row--on { background: var(--accent-soft); font-weight: 680; }
+.sp-chk__row--on > .sp-chk__month { transform: translateX(0.375rem); }
+.sp-chk__row--sum { border-bottom: 0; border-top: 2px solid var(--ink); font-weight: 700; min-height: 2.25rem; }
+.sp-chk__bar { position: relative; display: flex; gap: 2px; height: 0.75rem; animation: sp-draw 0.7s var(--ease-out) backwards; animation-delay: calc(0.35s + var(--i) * 50ms); }
+@keyframes sp-draw { from { clip-path: inset(-0.5rem 100% -0.5rem 0); } to { clip-path: inset(-0.5rem -0.5rem -0.5rem 0); } }
+.sp-chk__got { background: var(--accent); }
+.sp-chk__fixed { background: color-mix(in oklch, var(--accent) 45%, transparent); }
+.sp-chk__gap { box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.sp-chk__gap--ahead { background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 6px); }
+.sp-chk__line { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 2px; margin-left: -1px; background: var(--ink); }
+.sp-chk__soft { color: var(--ink-2); }
+
+/* The year: a stack per month to scale under the budget line, then the same months as a table. */
+.sp-yr { --label: 10.5rem; --total: 4.75rem; flex: 1 0 auto; display: grid; grid-template-columns: var(--label) repeat(12, minmax(0, 1fr)) var(--total); grid-template-rows: minmax(8.5rem, 1fr); grid-auto-rows: auto; gap: 2px; font-size: 0.75rem; }
+.sp-yr__scale { position: relative; }
+.sp-yr__scale > span { position: absolute; right: 0.5rem; transform: translateY(50%); font-size: 0.6875rem; font-stretch: 88%; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.sp-yr__plot { position: relative; grid-column: 2 / span 12; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2px; min-height: 0; margin-top: 0.5rem; border-bottom: 2px solid var(--ink); cursor: pointer; }
+.sp-yr__grid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--rule); }
+.sp-yr__col { position: relative; display: flex; justify-content: center; min-height: 0; transition: background-color 0.15s; }
+.sp-yr__col--on { background: var(--accent-soft); }
+.sp-yr__col--at { background: var(--fill-2); }
+.sp-yr__col--ahead { cursor: default; }
+.sp-yr__stack { display: flex; flex-direction: column-reverse; width: 62%; height: 100%; transition: transform 0.3s var(--ease-spring); transform-origin: bottom; }
+.sp-yr__col--at > .sp-yr__stack { transform: scaleX(1.18); }
+/* Each piece settles onto the stack, month after month, the way the year built up. */
+.sp-yr__piece { flex: none; box-shadow: inset 0 1px 0 var(--solid); animation: sp-settle 0.5s var(--ease-out) backwards; animation-delay: calc(var(--m) * 45ms + var(--s) * 24ms); transition: opacity 0.2s, filter 0.2s; }
+@keyframes sp-settle { from { transform: translateY(-1.5rem); opacity: 0; } }
+.sp-yr--hot .sp-yr__piece { opacity: 0.35; }
+.sp-yr--hot .sp-yr__piece--hot { opacity: 1; filter: brightness(1.08) saturate(1.2); }
+.sp-yr__headed { flex: none; background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--ink-3); animation: sp-settle 0.5s var(--ease-out) 0.9s backwards; }
+.sp-yr__line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; animation: sp-draw 1s var(--ease-out) 0.15s backwards; }
+.sp-yr__line > path { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.sp-yr__corner { align-self: end; padding-bottom: 0.25rem; }
+.sp-yr__month { margin-top: 0.25rem; padding: 0.25rem 0; border-radius: 0.3125rem; text-align: center; white-space: nowrap; font-stretch: 86%; transition: background-color 0.15s, color 0.15s, font-stretch 0.3s var(--ease-spring); }
+button.sp-yr__month:not(:disabled):hover, .sp-yr__month--at { background: var(--fill-2); color: var(--ink); font-stretch: 100%; }
+.sp-yr__month:disabled { color: var(--ink-3); cursor: default; }
+.sp-yr__month--on, button.sp-yr__month--on:not(:disabled):hover { background: var(--accent); color: var(--on-accent); }
+.sp-yr__month--total { text-align: right; padding-right: 0.375rem; }
+.sp-yr__row { display: contents; }
+.sp-yr__name { display: flex; align-items: center; gap: 0.4375rem; min-width: 0; padding-right: 0.375rem; font-size: 0.8125rem; text-align: left; font-stretch: 100%; transition: font-stretch 0.3s var(--ease-spring); }
+button.sp-yr__name:hover { font-stretch: 112%; }
+.sp-yr__name[aria-pressed='true'], .sp-yr__row--at > .sp-yr__name { font-weight: 700; }
+.sp-yr__cell { position: relative; display: flex; align-items: center; justify-content: flex-end; min-height: 1.5625rem; padding: 0 0.3125rem 0.125rem; overflow: hidden; border-radius: 0.1875rem; background: var(--fill); font-stretch: 88%; white-space: nowrap; text-align: right; transition: background-color 0.15s, box-shadow 0.15s; }
+.sp-yr__cell:disabled { background: transparent; box-shadow: inset 0 0 0 1px var(--rule); cursor: default; }
+/* How much of that month's budget it used. */
+.sp-yr__cell::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 0.1875rem; background: var(--c, var(--ink-2)); transform: scaleX(var(--use, 0)); transform-origin: left; }
+.sp-yr__cell--over { color: var(--neg); font-weight: 700; }
+.sp-yr__cell--over::after { background: var(--flare); transform: none; }
+.sp-yr__cell--col, .sp-yr__row--at > .sp-yr__cell { background: var(--fill-2); }
+.sp-yr__cell--on { background: var(--accent-soft); }
+button.sp-yr__cell:not(:disabled):hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.sp-yr__cell--total { background: transparent; font-weight: 680; }
+.sp-yr__row--dim > * { opacity: 0.32; }
+.sp-yr__row--sum > *, .sp-yr__row--in > * { font-weight: 700; }
+.sp-yr__row--sum > * { margin-top: 0.375rem; }
+.sp-yr__row--in > .sp-yr__cell { background: transparent; color: var(--pos); }
+
+/* The editor's own pieces. */
+.sp-edit { display: grid; gap: 1rem; }
+.sp-edit > .seg { justify-self: start; }
+.sp-edit__facts { margin: 0; display: grid; gap: 0.5rem; padding: 0.75rem 0.875rem; border-radius: var(--r-ctl); background: var(--fill); }
+.sp-edit__facts dd { margin: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 89.99rem) {
+  .sp-scroll { flex: none; max-height: 34rem; }
+  .sp__band > :last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 59.99rem) {
+  .sp-list > .panel__head { flex-wrap: wrap; row-gap: 0.5rem; }
+  .sp-tools { flex-wrap: wrap; }
+  .sp-tx { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .sp-tx__scale { display: none; }
+  .sp-chk { grid-template-columns: 3rem repeat(var(--n), minmax(0, 1fr)); column-gap: 0.375rem; }
+  .sp-chk__bar { display: none; }
+  .sp-chk__head > :first-child { grid-column: auto; font-size: 0.8125rem; }
+  .sp-yr { --label: 6.5rem; --total: 3.5rem; min-width: 44rem; }
+  .sp-year > .panel__body { overflow-x: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-chip, .sp-tx__bar, .sp-due__row, .sp-in__block, .sp-in__wait, .sp-chk__bar, .sp-yr__piece, .sp-yr__headed, .sp-yr__line { animation: none; }
+}

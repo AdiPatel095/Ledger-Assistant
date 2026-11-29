@@ -1,0 +1,180 @@
+/* The laptop Spending: five scenes (the month and its transactions, pay, where it went, still to come, the year).
+   What runs through them: a row's piece is set where it sits on the tape above it, so a list is its tape
+   opened out; and the month's tape can be cut, which cuts the list. */
+
+/* The month's name and the keys that step it (and the year's). */
+.lt-sp-steps { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.5rem; }
+.lt-sp-step { display: inline-flex; align-items: center; gap: 0.1875rem; height: 1.625rem; padding: 0 0.375rem; border-radius: 0.4375rem; background: var(--fill); color: var(--ink-2); font-size: 0.75rem; font-weight: 640; font-stretch: 100%; white-space: nowrap; transition: background-color 0.15s, color 0.15s, transform 0.3s var(--ease-spring); }
+.lt-sp-step:hover { background: var(--fill-2); color: var(--ink); }
+.lt-sp-step:active { transform: scale(0.94); }
+.lt-sp-step:disabled { opacity: 0.35; pointer-events: none; }
+.lt-sp-acts { display: flex; align-items: center; gap: 0.5rem; }
+.lt-sp-fit { display: inline-block; max-width: 9rem; vertical-align: bottom; }
+.lt-sp-none { display: grid; gap: 0.75rem; justify-items: start; padding-top: 1rem; }
+
+/* ------------------------------------------------------------------------------------------- the month */
+
+/* A transaction's name needs more room than a budget group's. */
+.lt-sp-month { --lt-gutter: 17rem; }
+.lt-sp-tape { min-height: calc(6rem + 5.25rem); }
+.lt-sp-tape .lt-tape { cursor: crosshair; touch-action: none; user-select: none; }
+.lt-sp-pulling .lt-piece { transition: opacity 0.12s; }
+/* The stretch that's cut: a frame around it, standing proud of the tape. */
+.lt-sp-kept { position: absolute; top: -0.4375rem; bottom: -0.4375rem; z-index: 3; border: 0.125rem solid var(--chip); border-radius: 0.1875rem; pointer-events: none; transition: left 0.32s var(--ease-out), width 0.32s var(--ease-out); animation: lt-sp-cut 0.36s var(--ease-spring) backwards; }
+.lt-sp-kept--live { transition: none; animation: none; }
+@keyframes lt-sp-cut { from { top: -1.125rem; bottom: -1.125rem; opacity: 0; } }
+/* The stretch of the tape the rows in the window cover; it rides along as the list scrolls. */
+.lt-sp-window { position: absolute; top: calc(100% + 0.1875rem); height: 0.1875rem; border-radius: 0.125rem; background: var(--chip); opacity: 0; pointer-events: none; transition: left 0.2s var(--ease-out), width 0.2s var(--ease-out), opacity 0.2s; }
+
+/* The list keeps its tools in view and scrolls under them. */
+.lt-sp-ledger { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+.lt-sp-tools { position: static; flex: none; min-height: 2.875rem; align-items: center; padding: 0.375rem 0; }
+.lt-sp-tools__name { display: flex; align-items: baseline; gap: 0.5rem; font-weight: 720; color: var(--ink); }
+.lt-sp-tools__name > .num { font-weight: 560; color: var(--ink-2); }
+.lt-sp-tools__line { display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-stretch: 100%; }
+.lt-sp-tools > .lt-values { text-align: right; }
+.lt-sp-search { position: relative; flex: 0 1 15rem; min-width: 8rem; display: flex; align-items: center; }
+.lt-sp-search > .icon { position: absolute; left: 0.5rem; color: var(--ink-2); pointer-events: none; }
+.lt-sp-search > input { width: 100%; height: 1.875rem; padding: 0 1.875rem 0 2rem; border: 0; border-radius: var(--r-ctl); background: var(--fill); color: var(--ink); font-size: 0.8125rem; outline: none; transition: background-color 0.15s, box-shadow 0.15s; }
+.lt-sp-search > input::placeholder { color: var(--ink-3); }
+.lt-sp-search > input::-webkit-search-cancel-button { display: none; }
+.lt-sp-search > input:hover { background: var(--fill-2); }
+.lt-sp-search > input:focus-visible { box-shadow: inset 0 0 0 0.125rem var(--accent); }
+.lt-sp-search > .lt-key { position: absolute; right: 0.4375rem; pointer-events: none; }
+.lt-sp-search > input:focus + .lt-key { display: none; }
+/* What the list is cut to: a chip for each blade of the cut. */
+.lt-sp-chip { display: inline-flex; align-items: center; gap: 0.125rem; flex: 0 1 auto; min-width: 0; max-width: 11rem; height: 1.75rem; padding: 0 0.25rem 0 0.625rem; border-radius: var(--r-ctl); background: var(--ink); color: var(--ground); font-size: 0.8125rem; font-weight: 680; white-space: nowrap; animation: lt-sp-pop 0.4s var(--ease-spring) backwards; transition: transform 0.3s var(--ease-spring); }
+.lt-sp-chip--group { background: var(--c); color: oklch(0.19 0.045 var(--hue)); }
+.lt-sp-chip:hover { transform: scale(1.04); }
+.lt-sp-chip:active { transform: scale(0.94); }
+@keyframes lt-sp-pop { from { transform: scale(0.6); opacity: 0; } }
+.lt-sp-review { display: inline-flex; align-items: center; gap: 0.3125rem; flex: none; height: 1.75rem; padding: 0 0.625rem; border-radius: var(--r-ctl); color: var(--warn); background: color-mix(in oklch, var(--warn) 16%, transparent); font-weight: 660; white-space: nowrap; transition: background-color 0.15s; }
+.lt-sp-review:hover { background: color-mix(in oklch, var(--warn) 28%, transparent); }
+.lt-sp-scroll { position: relative; flex: 1 1 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent; padding-bottom: 0.75rem; }
+
+/* A day: its name, and the stretch of the tape it covers drawn on its rule. */
+.lt-sp-day { position: sticky; top: 0; z-index: 2; min-height: 1.75rem; align-items: end; padding: 0.3125rem 0 0.1875rem; background: var(--lt-under); border-bottom: 0.0625rem solid var(--ink-3); }
+.lt-sp-day > .title { font-size: 0.8125rem; }
+.lt-sp-day > .lt-row__line { position: relative; align-self: stretch; }
+.lt-sp-day__run { position: absolute; bottom: -0.25rem; height: 0.1875rem; min-width: 0.125rem; background: var(--ink); }
+.lt-sp-day > .lt-values { text-align: right; }
+
+/* One transaction: who and what, its piece under its place on the tape, the amount. */
+.lt-sp-tx { width: 100%; min-height: 2.75rem; background: var(--lt-under); text-align: left; cursor: pointer; }
+.lt-sp-tx.lt-row--hot, .lt-sp-tx:hover { background-image: linear-gradient(var(--fill), var(--fill)); }
+.lt-sp-tx.lt-row--on { background-image: linear-gradient(var(--accent-soft), var(--accent-soft)); box-shadow: inset 0.1875rem 0 0 var(--accent); }
+.lt-sp-tx > .lt-row__name { gap: 0.625rem; }
+.lt-sp-tx:hover > .lt-row__name { padding-left: 0.5rem; }
+.lt-sp-tx:hover > .lt-row__values { padding-right: 0.5rem; }
+.lt-sp-tx > .lt-row__name > .badge { transition: transform 0.3s var(--ease-spring); }
+.lt-sp-tx:hover > .lt-row__name > .badge { transform: rotate(-8deg) scale(1.08); }
+.lt-sp-tx:hover .lt-row__title { font-stretch: 110%; }
+.lt-sp-tx__line { position: relative; align-self: stretch; }
+.lt-sp-tx__piece { position: absolute; top: 50%; height: 1.25rem; margin-top: -0.625rem; min-width: 0.125rem; border-radius: 0.125rem; background: var(--c); transition: transform 0.5s var(--ease-spring) calc(var(--i) * 26ms + 0.4s), opacity 0.25s linear calc(var(--i) * 26ms + 0.4s), filter 0.15s; }
+/* What the month had spent before it: the tape up to there, standing back. */
+.lt-sp-tx__before { position: absolute; left: 0; top: 50%; height: 1.25rem; margin-top: -0.625rem; border-radius: 0.125rem 0 0 0.125rem; background: var(--fill); transform-origin: left; transition: transform 0.6s var(--ease-out) calc(var(--i, 0) * 26ms + 0.15s); }
+.lt-scene:not(.lt-scene--seen) .lt-sp-tx__before { transform: scaleX(0); transition: none; }
+/* The pieces drop out of the tape into their rows when the scene first arrives. */
+.lt-scene:not(.lt-scene--seen) .lt-sp-tx__piece { transform: translateY(-1.5rem); opacity: 0; transition: none; }
+.lt-sp-tx:hover .lt-sp-tx__piece, .lt-sp-tx.lt-row--hot .lt-sp-tx__piece { filter: brightness(1.12) saturate(1.15); }
+/* A refund comes off its group: an outline. What the month leaves out: an outline with no color. */
+.lt-sp-tx__piece--refund { background: none; box-shadow: inset 0 0 0 0.09375rem var(--c); }
+.lt-sp-tx__piece--off { background: none; box-shadow: inset 0 0 0 0.09375rem var(--ink-3); }
+.lt-sp-tx__amount { font-weight: 640; }
+.lt-sp-tx--off .lt-sp-tx__amount { text-decoration: line-through; color: var(--ink-2); font-weight: 430; }
+.lt-sp-tx--off > .lt-row__name > .badge { opacity: 0.55; }
+
+/* --------------------------------------------------------------------------------------------------- pay */
+
+/* The paycheck check has a figure column for each thing it counts. */
+.lt-sp-pay--3 { --lt-values: 21.5rem; }
+.lt-sp-pay--4 { --lt-values: 27.5rem; }
+.lt-sp-pay--5 { --lt-values: 33.5rem; }
+.lt-sp-cols { flex: 1 1 auto; justify-self: stretch; display: grid; grid-template-columns: repeat(calc(var(--n) - 1), minmax(0, 1fr)) minmax(0, 1.4fr); column-gap: 1rem; align-items: end; justify-items: end; text-align: right; min-width: 0; }
+.lt-row--head .lt-sp-cols > span { white-space: normal; line-height: 1.15; }
+/* A row a month: twelve of them and their total fit the window. */
+.lt-sp-chk > .lt-row:not(.lt-row--head) { min-height: 3rem; }
+.lt-sp-chk__sum { border-top: 0.125rem solid var(--ink); font-weight: 680; }
+.lt-sp-chk__sum .lt-row__title { font-weight: 740; }
+
+/* ----------------------------------------------------------------------------------------- where it went */
+
+.lt-sp-where { min-height: calc(6rem + 5.25rem); }
+/* Rows share the height there is to spare, as a spread ledger's do. */
+.lt-sp-groups__rows, .lt-sp-spread { display: flex; flex-direction: column; min-height: 100%; }
+.lt-sp-groups__rows > *, .lt-sp-spread > * { flex: none; }
+.lt-sp-groups__rows > .lt-row:not(.lt-row--head):not(.lt-sp-sub), .lt-sp-spread > .lt-sp-due__wrap { flex: 1 0 auto; max-height: 4.75rem; }
+.lt-sp-groups__rows > .lt-row:last-child { border-bottom-color: transparent; }
+/* A subcategory of the open group: its piece sits under its place in the group's tape. */
+.lt-sp-sub { min-height: 2.875rem; background: var(--fill); }
+.lt-sp-sub > .lt-row__name { padding-left: 1.125rem; }
+.lt-sp-sub.lt-row--hot > .lt-row__name { padding-left: 1.625rem; }
+.lt-sp-sub .lt-row__title { font-weight: 560; }
+.lt-sp-sub__line { position: relative; display: block; height: 1.5rem; }
+.lt-sp-sub__piece { position: absolute; top: 50%; height: 1rem; margin-top: -0.5rem; min-width: 0.125rem; border-radius: 0.125rem; background: var(--c); animation: lt-sp-drop 0.5s var(--ease-spring) backwards; animation-delay: calc(var(--i) * 34ms); }
+@keyframes lt-sp-drop { from { transform: translateY(-1.5rem); opacity: 0; } }
+.lt-sp-total { border-top: 0.125rem solid var(--ink); }
+.lt-sp-total .lt-row__title { font-weight: 740; }
+
+/* ----------------------------------------------------------------------------------------- still to come */
+
+.lt-sp-upcoming { --lt-values: 17rem; }
+.lt-sp-due__legend { align-self: start; padding-left: 1.25rem; }
+.lt-sp-due .lt-piece { transition: left 0.55s var(--ease-out), width 0.55s var(--ease-out), opacity 0.2s, filter 0.15s, background-color 0.35s; }
+.lt-sp-due__wrap { display: grid; }
+.lt-sp-due__wrap > .lt-row { border-bottom-color: var(--rule); }
+.lt-sp-due__end { justify-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) 7.75rem; column-gap: 0.875rem; align-items: center; justify-items: end; }
+/* What's still due is hatched: its name is set on the stage's own color so it reads over the hatching. */
+.lt-sp-due .lt-piece--hatch > .lt-piece__label { left: 0.375rem; right: auto; max-width: calc(100% - 0.75rem); padding: 0.0625rem 0.4375rem; border-radius: 0.3125rem; background: var(--stage); color: var(--ink); }
+.lt-sp-due__line { position: relative; display: block; height: 1.75rem; }
+.lt-sp-due__piece { position: absolute; top: 50%; height: 1.25rem; margin-top: -0.625rem; min-width: 0.125rem; border-radius: 0.125rem; background-color: var(--c); transition: background-color 0.35s, transform 0.5s var(--ease-spring) calc(var(--i) * 26ms + 0.4s), opacity 0.25s linear calc(var(--i) * 26ms + 0.4s); }
+.lt-sp-due__piece--open { background-color: transparent; box-shadow: inset 0 0 0 0.09375rem color-mix(in oklch, var(--c) 60%, transparent); }
+.lt-scene:not(.lt-scene--seen) .lt-sp-due__piece { transform: translateY(-1.5rem); opacity: 0; transition: none; }
+/* Marking one paid. */
+.lt-sp-check { display: inline-flex; align-items: center; gap: 0.3125rem; width: 100%; height: 1.875rem; padding: 0 0.625rem 0 0.4375rem; border-radius: var(--r-ctl); background: var(--fill); font-size: 0.8125rem; font-weight: 640; transition: background-color 0.15s, transform 0.3s var(--ease-spring); }
+.lt-sp-check:hover { background: var(--fill-2); }
+.lt-sp-check:active { transform: scale(0.95); }
+.lt-sp-check > .lt-key { margin-left: auto; }
+.lt-sp-check--at { background: var(--accent); color: var(--on-accent); }
+.lt-sp-check--at:hover { background: color-mix(in oklch, var(--accent) 86%, var(--ink)); }
+.lt-sp-check--done { justify-content: flex-end; background: none; color: var(--pos); padding-right: 0.25rem; }
+
+/* ------------------------------------------------------------------------------------------------ the year */
+
+.lt-sp-yr { display: grid; grid-template-columns: var(--lt-gutter) repeat(12, minmax(0, 1fr)) var(--lt-values); font-size: 0.75rem; }
+.lt-sp-yr__row { display: contents; }
+.lt-sp-yr__row--head > * { position: sticky; top: 0; z-index: 3; display: grid; align-items: end; min-height: 2.125rem; padding: 0.5rem 0 0.3125rem; border-bottom: 0.125rem solid var(--ink); background: var(--lt-under); }
+.lt-sp-yr__month { justify-items: end; padding-right: 0.5rem !important; font: inherit; color: inherit; letter-spacing: inherit; white-space: nowrap; transition: color 0.15s, font-stretch 0.3s var(--ease-spring); }
+.lt-sp-yr__month:hover, .lt-sp-yr__month--at { color: var(--ink); font-stretch: 104%; font-weight: 720; }
+.lt-sp-yr__month--on { color: var(--accent); font-weight: 760; }
+.lt-sp-yr__month:disabled { color: var(--ink-3); pointer-events: none; }
+.lt-sp-yr__num { justify-items: end; text-align: right; }
+.lt-sp-yr__name { display: flex; align-items: center; gap: 0.4375rem; min-width: 0; padding-right: 1rem; border-bottom: 0.0625rem solid var(--rule); font-size: 0.8125rem; font-weight: 600; font-stretch: 100%; text-align: left; transition: font-stretch 0.3s var(--ease-spring), padding 0.3s var(--ease-spring); }
+button.lt-sp-yr__name:hover { font-stretch: 110%; padding-left: 0.375rem; }
+.lt-sp-yr__name[aria-pressed='true'], .lt-sp-yr__row--at > .lt-sp-yr__name { font-weight: 740; }
+.lt-sp-yr__row--dim > * { opacity: 0.32; }
+/* A cell: the number, and under it how much of that month's budget it used. */
+.lt-sp-cell { position: relative; display: grid; align-items: center; justify-items: end; min-height: 2.5rem; padding: 0 0.5rem 0.1875rem 0; border-bottom: 0.0625rem solid var(--rule); font: inherit; font-stretch: 92%; color: inherit; text-align: right; transition: background-color 0.15s; }
+button.lt-sp-cell { cursor: pointer; }
+.lt-sp-cell:disabled { pointer-events: none; }
+.lt-sp-cell::after { content: ''; position: absolute; left: 0.25rem; bottom: 0.1875rem; width: calc((100% - 0.75rem) * var(--use, 0)); height: 0.1875rem; border-radius: 0.0625rem; background: var(--c, var(--ink-2)); transform-origin: left; transition: transform 0.6s var(--ease-out) calc(var(--m, 0) * 28ms); }
+.lt-scene:not(.lt-scene--seen) .lt-sp-cell::after { transform: scaleX(0); transition: none; }
+.lt-sp-cell--over { color: var(--neg); font-weight: 720; }
+.lt-sp-cell--over::after { background: var(--flare); }
+.lt-sp-cell--col, .lt-sp-yr__row--at > .lt-sp-cell { background: var(--fill); }
+.lt-sp-cell--on { background: var(--accent-soft); }
+button.lt-sp-cell:hover { background: var(--fill-2); box-shadow: inset 0 0 0 0.125rem var(--ink); }
+.lt-sp-cell--total { padding-right: 0; font-size: 0.8125rem; font-weight: 700; }
+.lt-sp-cell--total::after { left: auto; right: 0; width: calc(60% * var(--use, 0)); transform-origin: right; }
+.lt-sp-yr__row--sum > * { border-top: 0.125rem solid var(--ink); font-weight: 720; }
+.lt-sp-yr__row--sum > .lt-sp-cell::after { background: var(--ink-2); }
+.lt-sp-yr__row--sum > .lt-sp-cell--over::after { background: var(--flare); }
+.lt-sp-yr__row--in > .lt-sp-cell { color: var(--pos); border-bottom-color: transparent; }
+.lt-sp-yr__row--in > .lt-sp-yr__name { border-bottom-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-sp-tx__piece, .lt-sp-tx__before, .lt-sp-due__piece, .lt-sp-cell::after, .lt-sp-kept, .lt-sp-window { transition: none !important; }
+  .lt-scene:not(.lt-scene--seen) .lt-sp-tx__piece, .lt-scene:not(.lt-scene--seen) .lt-sp-due__piece { transform: none; opacity: 1; }
+  .lt-scene:not(.lt-scene--seen) .lt-sp-tx__before { transform: none; }
+  .lt-scene:not(.lt-scene--seen) .lt-sp-cell::after { transform: none; }
+}

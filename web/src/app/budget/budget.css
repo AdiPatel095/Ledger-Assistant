@@ -1,0 +1,205 @@
+/* Budget: a slim stage (take-home as a bar the budget fills), then the table, the categories or the bills. */
+
+.bg { display: flex; flex-direction: column; flex: 1 0 auto; min-height: 100%; }
+
+/* The stage: the figure at the left, two bars to scale beside it. */
+.bgs { flex: none; display: grid; grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr); min-height: 14.5rem; }
+.bgs__aside { display: flex; flex-direction: column; align-items: flex-start; gap: 0.625rem; min-width: 0; padding: 1.125rem 1.25rem 1.125rem var(--pad); }
+.bgs__when { display: flex; align-items: baseline; gap: 0.625rem; min-width: 0; max-width: 100%; }
+.bgs__name { font-size: 1.75rem; }
+.bgs__lead { margin: auto 0; min-width: 0; }
+.bgs__figure { font-size: 3.5rem; white-space: nowrap; }
+.bgs__caption { margin-top: 0.375rem; min-height: 2.8em; font-weight: 560; color: var(--ink-2); }
+.bgs__bars { display: flex; flex-direction: column; min-width: 0; padding: 1.125rem var(--pad) 1rem 1rem; background: var(--stage-2); }
+.bgs__head { display: flex; align-items: baseline; gap: 0.75rem; min-width: 0; margin-bottom: 0.5rem; }
+.bgs__head > .title { font-size: 1.3125rem; white-space: nowrap; }
+.bgs__head--year { margin-top: auto; padding-top: 0.5rem; }
+.bgs__head--year > .title { font-size: 1.0625rem; }
+.bgs__read { min-width: 0; color: var(--ink-2); }
+.bgs__read strong { color: var(--ink); font-weight: 720; font-stretch: 112%; }
+.bgs__legend { margin-left: auto; flex-wrap: nowrap; }
+.bgs__soft { background: color-mix(in oklch, var(--accent) 36%, transparent); }
+.bgs__hatch { width: 1.125rem; height: 0.625rem; background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 6px); }
+
+/* A bar that fills: every layer is the whole bar, cut down to its own stretch with clip-path, so a layer
+   moves or grows without anything being laid out again. */
+.fill { position: relative; flex: none; }
+.fill--month { height: 3.5rem; margin-bottom: 1.375rem; }
+.fill--year { height: 1.375rem; margin-bottom: 1.375rem; }
+.fill__track, .fill__block, .fill__free, .fill__over { position: absolute; inset: 0; clip-path: inset(0 var(--r, 0%) 0 var(--l, 0%)); transition: clip-path 0.6s var(--ease-spring), transform 0.3s var(--ease-spring), opacity 0.2s; }
+.fill__track { background: var(--fill); }
+/* A block grows out from where it starts, one after another along the bar. */
+.fill__block { clip-path: inset(0 calc(var(--r) + 1px) 0 calc(var(--l) + 1px)); animation: fill-in 0.65s var(--ease-out) calc(var(--i) * 55ms + 0.1s) backwards; }
+@keyframes fill-in { from { clip-path: inset(0 calc(100% - var(--l)) 0 var(--l)); } }
+.fill__block--hot { transform: translateY(-0.3125rem); }
+.fill__block--dim { opacity: 0.5; }
+.fill__free { background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 7px); pointer-events: none; animation: fill-end 0.5s var(--ease-out) 1s backwards; }
+.fill__over { background: repeating-linear-gradient(-45deg, var(--flare) 0 3px, transparent 3px 7px); box-shadow: inset 0 0.3125rem 0 var(--flare), inset 0 -0.3125rem 0 var(--flare); pointer-events: none; animation: fill-end 0.5s var(--ease-out) 1s backwards; }
+@keyframes fill-end { from { clip-path: inset(0 calc(100% - var(--l)) 0 var(--l)); } }
+/* While an amount is dragged the bar keeps up with it instead of easing behind. */
+.fill--live > * { transition-duration: 0.09s; }
+.fill__label { position: absolute; left: 0; top: 0; display: block; padding: 0 0.625rem; font-size: 0.8125rem; font-weight: 680; font-stretch: 96%; line-height: 3.5rem; color: oklch(0.19 0.045 var(--hue)); pointer-events: none; transition: transform 0.6s var(--ease-spring); animation: fill-label 0.35s var(--ease-out) calc(var(--i) * 55ms + 0.45s) backwards; }
+.fill__label > .num { font-weight: 560; opacity: 0.78; }
+@keyframes fill-label { from { opacity: 0; } }
+.fill__label--under { top: 100%; padding: 0.1875rem 0 0 0.125rem; line-height: 1.2; color: var(--ink-2); font-size: 0.75rem; }
+.fill__label--now { color: var(--ink); font-weight: 760; }
+.fill__mark { position: absolute; left: -1px; top: -0.3125rem; bottom: -0.3125rem; width: 2px; background: var(--ink); pointer-events: none; transition: transform 0.6s var(--ease-spring); }
+.fill__tag { position: absolute; top: calc(100% - 0.125rem); left: 0.375rem; white-space: nowrap; color: var(--ink); }
+.fill__mark--left > .fill__tag { left: auto; right: 0.375rem; }
+.fill__block--month { background: color-mix(in oklch, var(--accent) 36%, transparent); }
+.fill__block--month:hover, .fill__block--month.fill__block--hot { transform: translateY(-0.1875rem); }
+.fill__spent { position: absolute; top: 0; bottom: 0; background: var(--accent); transform-origin: left; transition: transform 0.6s var(--ease-out); }
+
+/* The table. Two bands follow the pointer: one over its row, one over its column. They are moved and
+   stretched with transform only. */
+.bgt > .panel { padding-bottom: 0.875rem; }
+.bgt__sheet { position: relative; flex: 1; display: flex; min-width: 0; min-height: 0; }
+.bgt__marks, .bgt__cols { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.bgt__marks { z-index: 4; }
+.bgt__cols { left: 16rem; }
+.bgt__mark { position: absolute; left: 0; top: 0; opacity: 0; background: var(--fill); transform-origin: 0 0; transition: transform 0.26s var(--ease-out), opacity 0.18s; will-change: transform; }
+.bgt__mark--row { width: 100%; height: 100px; }
+.bgt__mark--col { width: 100px; height: 100%; }
+.bgt .grid__cell[data-editing] { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+/* A change travelling along its row: the old amount slides out of each cell in turn. */
+.bgt .grid__cell[data-was] { position: relative; clip-path: inset(0); }
+.bgt .grid__cell[data-was]::before { content: attr(data-was); position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: flex-end; padding: 0.3125rem 0.75rem; background: var(--solid); box-shadow: inset 3px 0 0 var(--accent); animation: bgt-travel 0.5s var(--ease-out) var(--delay, 0ms) both; }
+.bgt .grid__cell.grid__col--now[data-was]::before { background-image: linear-gradient(var(--accent-soft), var(--accent-soft)); }
+@keyframes bgt-travel { from, 10% { transform: translateX(0); } to { transform: translateX(103%); } }
+
+/* The cell editor: anchored to its cell. */
+.cellpop__at { z-index: 30; }
+.cellpop { width: 23rem; max-width: calc(100vw - 2rem); padding: 1rem 1.125rem; border-radius: 0.875rem; border: 2px solid var(--ink); background: var(--ground-3); color: var(--ink); outline: none; transform-origin: var(--transform-origin); transition: transform 0.3s var(--ease-spring), opacity 0.15s; }
+.cellpop[data-starting-style], .cellpop[data-ending-style] { opacity: 0; transform: scale(0.92); }
+.cellpop form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+.cellpop__head { display: flex; align-items: flex-start; gap: 0.5rem; }
+.cellpop__titles { display: grid; min-width: 0; margin-right: auto; }
+.cellpop__title { margin: 0; font-size: 1.1875rem; }
+.cellpop .seg { justify-self: start; }
+.cellpop__amount { display: flex; align-items: baseline; gap: 0.375rem; padding: 0.25rem 0.75rem; border-radius: var(--r-ctl); border: 2px solid var(--fill-2); background: var(--ground); transition: border-color 0.15s; }
+.cellpop__amount:focus-within { border-color: var(--accent); }
+.cellpop__sign { font-size: 1.375rem; color: var(--ink-2); }
+.cellpop__input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; outline: none; font-size: 1.875rem; }
+.cellpop__delta strong { font-weight: 700; }
+.cellpop__months { display: grid; gap: 0.25rem; padding-top: 0.5rem; border-top: 1px solid var(--rule); }
+.cellpop__month { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.75rem; }
+.cellpop__foot { display: flex; align-items: center; gap: 0.5rem; padding-top: 0.25rem; }
+
+/* The tape: drag it sideways to raise or lower the amount; it slides under the needle. */
+.tape { position: relative; height: 2.75rem; overflow: hidden; border-radius: var(--r-ctl); background: var(--fill); cursor: ew-resize; touch-action: none; user-select: none; transition: background-color 0.15s; }
+.tape:hover, .tape--held { background: var(--accent-soft); }
+.tape__strip { position: absolute; top: 0; bottom: 0; left: -100px; right: -100px; background:
+  linear-gradient(90deg, var(--ink-2) 0 2px, transparent 2px) 0 100% / 100px 46% repeat-x,
+  linear-gradient(90deg, var(--ink-3) 0 1px, transparent 1px) 0 100% / 10px 24% repeat-x; will-change: transform; }
+.tape__needle { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); }
+.tape__needle::before { content: ''; position: absolute; left: -0.25rem; top: 0; border: 0.3125rem solid transparent; border-top-color: var(--accent); }
+.tape__hint { position: absolute; left: 0.625rem; top: 0.25rem; display: flex; align-items: center; gap: 0.25rem; color: var(--ink-2); pointer-events: none; transition: opacity 0.2s; }
+.tape--held > .tape__hint { opacity: 0; }
+
+/* Categories: the groups, to scale by budget. Rows glide to their new place when the order changes. */
+.cats > :nth-child(3) { --solid: var(--ground); }
+.cat__section { display: flex; flex-direction: column; }
+.cat__section + .cat__section { margin-top: 1.25rem; }
+.cat__head { display: flex; justify-content: space-between; gap: 1rem; padding: 0 2.5rem 0.375rem 0; border-bottom: 2px solid var(--ink); }
+.cat { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--rule); }
+.cat__main { display: grid; grid-template-columns: auto minmax(7rem, 1fr) minmax(3rem, 1.1fr) 5.25rem; align-items: center; gap: 0.75rem; min-width: 0; padding: 0.5rem 0.5rem 0.5rem 0; text-align: left; transition: padding 0.25s var(--ease-spring), background-color 0.15s; }
+.cat__main:hover { padding-left: 0.5rem; background: var(--fill); }
+.cat--on > .cat__main { padding-left: 0.5rem; background: var(--accent-soft); }
+.cat__main .badge { transition: transform 0.35s var(--ease-spring); }
+.cat__main:hover .badge { transform: rotate(-8deg) scale(1.08); }
+.cat__name { display: grid; min-width: 0; font-weight: 620; }
+.cat__detail { font-size: 0.75rem; font-weight: 430; color: var(--ink-2); }
+.cat__bar { height: 0.75rem; background: var(--fill); }
+.cat__bar > span { display: block; height: 100%; background: var(--c); transform-origin: left; transition: transform 0.7s var(--ease-out); }
+.cat__value { text-align: right; white-space: nowrap; font-weight: 680; }
+.cat__order { display: flex; gap: 0.125rem; padding-left: 0.375rem; opacity: 0; transition: opacity 0.15s; }
+.cat:hover > .cat__order, .sub:hover > .cat__order, .cat__order:focus-within, .cat--on > .cat__order { opacity: 1; }
+.cat__order > .iconbtn { width: 1.625rem; height: 1.625rem; font-size: 0.875rem; }
+.cat__order > .iconbtn:hover { transform: none; }
+.cat__order > .iconbtn:disabled { opacity: 0.25; pointer-events: none; }
+.cat--archived { color: var(--ink-2); }
+
+.catd { display: flex; align-items: center; gap: 1rem; padding-bottom: 0.25rem; }
+.catd__lead { min-width: 0; }
+.catd__figure { font-size: 2rem; }
+.catd__figure > .label { font-size: 0.875rem; }
+.subs { display: grid; grid-template-columns: minmax(0, 1fr) 4.75rem 4.75rem 5.25rem auto; }
+.subs__head, .sub, .sub__main { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.subs__head { padding-bottom: 0.375rem; border-bottom: 2px solid var(--ink); }
+.subs__head > :not(:first-child), .sub__main > :not(:first-child) { text-align: right; white-space: nowrap; }
+.subs > .empty { grid-column: 1 / -1; padding: 0.75rem 0; }
+.sub { border-bottom: 1px solid var(--rule); }
+.sub__main { grid-column: 1 / 5; padding: 0.5rem 0; text-align: left; transition: padding 0.25s var(--ease-spring), background-color 0.15s; }
+.sub__main:hover { padding-left: 0.5rem; background: var(--fill); }
+.sub__name { display: grid; gap: 0.25rem; min-width: 0; padding-right: 1rem; }
+.sub__bar { height: 0.25rem; background: var(--fill); }
+.sub__bar > span { display: block; height: 100%; background: var(--c, var(--ink)); transform-origin: left; transition: transform 0.7s var(--ease-out); }
+.sub--archived { color: var(--ink-3); }
+
+/* Match budgets: what a group costs is solid, its budget is the line; the line moves when it's ticked. */
+.match { display: grid; grid-template-columns: auto minmax(6rem, 0.8fr) minmax(4rem, 1.4fr) 5rem 6.25rem; column-gap: 0.75rem; }
+.match__row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: 0.4375rem 0; border-bottom: 1px solid var(--rule); text-align: left; transition: background-color 0.15s; }
+.match__row:hover { background: var(--fill); }
+.match__row:disabled { opacity: 0.55; cursor: default; }
+.match__tick { display: grid; color: var(--ink-3); font-size: 1.125rem; transition: transform 0.3s var(--ease-spring), color 0.15s; }
+.match__row--on > .match__tick { color: var(--accent); transform: scale(1.12); }
+.match__name { font-weight: 620; }
+.match__track { position: relative; height: 1rem; background: var(--fill); }
+.match__cost { position: absolute; inset: 0; background: var(--c); transform-origin: left; transition: transform 0.7s var(--ease-out); }
+.match__line { position: absolute; inset: -0.25rem 0; transition: transform 0.55s var(--ease-spring); }
+.match__line::before { content: ''; position: absolute; left: -1px; top: 0; bottom: 0; width: 3px; background: var(--ink); }
+.match__num { display: grid; justify-items: end; text-align: right; white-space: nowrap; font-weight: 660; line-height: 1.2; }
+.match__num > .tiny { font-weight: 430; }
+.match__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; margin-top: auto; padding-top: 0.875rem; border-top: 2px solid var(--ink); }
+.match__total { display: flex; gap: 2rem; margin-bottom: 0.375rem; }
+.match__total > span { display: grid; }
+.match__total .figure { font-size: 1.625rem; }
+.match__foot > .btn { flex: none; }
+
+/* Color and icon. */
+.look { display: grid; gap: 0.75rem; }
+.look__colors { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.look__color { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 0.5rem; color: oklch(0.2 0.04 var(--hue)); transition: transform 0.3s var(--ease-spring); }
+.look__color:hover { transform: scale(1.12); }
+.look__color[aria-pressed='true'] { transform: scale(1.18); box-shadow: 0 0 0 2px var(--ground-3), 0 0 0 4px var(--ink); }
+.look__icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr)); gap: 0.375rem; }
+.look__icon { display: grid; place-items: center; height: 2.5rem; border-radius: 0.5rem; background: color-mix(in oklch, var(--c) 16%, transparent); font-size: 1rem; transition: transform 0.3s var(--ease-spring), background-color 0.15s; }
+.look__icon:hover { transform: scale(1.1) rotate(-6deg); }
+.look__icon--on { background: var(--c); color: oklch(0.2 0.04 var(--hue)); }
+
+/* Bills: the month as a ruler, each bill standing on its day, as tall as its amount. */
+.ruler { position: relative; flex: none; height: 7rem; margin: 1.5rem 0 1.75rem; border-bottom: 2px solid var(--ink); background: repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px calc(100% / var(--days))); }
+.ruler__due { position: absolute; bottom: 0; height: 100%; transform: scaleY(max(0.06, var(--h))); transform-origin: bottom; background: repeating-linear-gradient(-45deg, var(--ink-2) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--ink-2); animation: ruler-up 0.6s var(--ease-spring) calc(var(--i) * 60ms) backwards; transition: opacity 0.15s; }
+@keyframes ruler-up { from { transform: scaleY(0); } }
+.ruler__due--paid { background: var(--ink); }
+.ruler__due--in { --ink: var(--pos); --ink-2: var(--pos); }
+.ruler:hover > .ruler__due:not(.ruler__due--at) { opacity: 0.35; }
+.ruler__today { position: absolute; top: -0.25rem; bottom: 0; width: 2px; background: var(--accent); }
+.ruler__today > .label { position: absolute; top: -1.125rem; left: -1rem; color: var(--accent); }
+.ruler__days { position: absolute; top: calc(100% + 0.25rem); left: 0; right: 0; display: flex; justify-content: space-between; }
+.dues, .recs { display: grid; }
+.due { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--rule); transition: padding 0.25s var(--ease-spring), background-color 0.15s; }
+.due--at { padding-left: 0.5rem; padding-right: 0.5rem; background: var(--fill); }
+.due__name { display: grid; min-width: 0; }
+.rec { display: grid; gap: 0.375rem; width: 100%; padding: 0.5625rem 0; border-bottom: 1px solid var(--rule); text-align: left; }
+.rec:hover { background: var(--fill); }
+.rec__line { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; min-width: 0; }
+.rec__name { display: grid; min-width: 0; font-weight: 620; }
+.rec__amount { display: grid; justify-items: end; white-space: nowrap; font-weight: 680; }
+.rec__bar { height: 0.375rem; background: var(--fill); }
+.rec__bar > span { display: block; height: 100%; background: var(--ink); transform-origin: left; transition: transform 0.7s var(--ease-out); }
+.rec--in .rec__bar > span { background: var(--pos); }
+
+/* Reduced motion: everything is in place from the start, nothing arrives. */
+@media (prefers-reduced-motion: reduce) {
+  .fill__block, .fill__free, .fill__over, .fill__label, .ruler__due, .hist__bar { animation: none; }
+}
+
+/* Not wide enough for the bars beside the figure: they go under it. */
+@media (max-width: 89.99rem) {
+  .bgs { grid-template-columns: minmax(0, 1fr); }
+  .bgs__bars { padding-left: var(--pad); }
+  .bgs__legend { display: none; }
+  .bgt > .panel > .panel__body { min-height: 30rem; }
+  .bgt__sheet { min-height: 30rem; }
+}

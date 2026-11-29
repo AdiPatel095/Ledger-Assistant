@@ -1,0 +1,20 @@
+Account Summary/Payment Information
+Previous Balance $1,200.00
+Payments and Other Credits -$500.00
+Purchases and Adjustments $350.25
+Fees Charged $0.00
+Interest Charged $0.00
+New Balance Total $1,050.25
+Total Credit Line $5,000.00
+Statement Closing Date 11/09/2026
+Days in Billing Cycle 31
+Total Minimum Payment Due $30.00
+Payment Due Date 12/06/2026
+Interest Charge Calculation
+Your Annual Percentage Rate (APR) is the annual interest rate on your account.
+Annual Percentage Rate Promotional Rate End Date Balance Subject to Interest Rate Interest Charges by Transaction Type
+Purchases 0.00% 08/31/2027 $1,000.00 $0.00
+Balance Transfers 0.00% 08/31/2027 $0.00 $0.00
+Direct Deposit and Check Cash Advances 26.99%V $0.00 $0.00
+Bank Cash Advances 28.99%V $0.00 $0.00
+APR Type Definitions: Daily Interest Rate Type: V= Variable Rate

@@ -1,0 +1,170 @@
+/* The laptop Budget: four scenes (the budget through time, the categories, budgets matched to what things
+   cost, bills and income). */
+
+/* ------------------------------------------------------------------------------------ through time */
+
+/* Names of budget groups are long and a row's figure is one year's sum: a wider gutter, a slim last column. */
+.lt-bg { --lt-gutter: 13.5rem; --lt-values: 8.5rem; }
+.lt-bg-channel { row-gap: 0.5rem; }
+.lt-bg-steps { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.5rem; }
+.lt-bg-step { display: inline-flex; align-items: center; gap: 0.1875rem; height: 1.625rem; padding: 0 0.375rem; border-radius: 0.4375rem; background: var(--fill); color: var(--ink-2); font-size: 0.75rem; font-weight: 640; white-space: nowrap; transition: background-color 0.15s, color 0.15s, transform 0.3s var(--ease-spring); }
+.lt-bg-step:hover { background: var(--fill-2); color: var(--ink); }
+.lt-bg-step:active { transform: scale(0.94); }
+.lt-bg-step:disabled { opacity: 0.35; pointer-events: none; }
+
+/* The tape of a period. A budget is an outline in its group's color, lightly filled so the line reads as a
+   box; its name is written in ink, since there's no solid color under it. */
+.lt-bg-tape .lt-piece--line { background: color-mix(in oklch, var(--c) 17%, transparent); }
+.lt-bg-tape .lt-piece--line > .lt-piece__label, .lt-bg-tape .lt-piece--hatch > .lt-piece__label { color: var(--ink); }
+.lt-bg-tape .lt-piece--hatch > .lt-piece__label > span { padding: 0 0.25rem; border-radius: 0.1875rem; background: var(--stage); }
+.lt-bg-tape .lt-piece--press { cursor: pointer; }
+/* What's been spent of a budget so far this month: a solid run along the foot of its box. */
+.lt-bg-spent { position: absolute; bottom: 0; height: 0.4375rem; background: var(--c, var(--ink)); pointer-events: none; z-index: 1; transition: left 0.55s var(--ease-out), width 0.55s var(--ease-out), opacity 0.2s; }
+.lt-bg-spent--over { box-shadow: inset -0.25rem 0 0 var(--flare); }
+.lt-bg-spent--dim { opacity: 0.3; }
+.lt-tape--live > .lt-bg-spent, .lt-tape--live .lt-piece, .lt-tape--live > .lt-tape__limit, .lt-tape--live > .lt-tape__over, .lt-tape--live > .lt-bg-grip { transition: none; }
+.lt-scene:not(.lt-scene--seen) .lt-bg-spent { opacity: 0; }
+/* While an edge is dragged the tape keeps its scale, so what's pushed past its end leaves it. */
+.lt-bg-tape.lt-tape--live { clip-path: inset(-1rem 0 -1rem 0); }
+
+/* Give way: the edge of a budget is a grip. It shows under the pointer and is dragged sideways. */
+.lt-bg-grip { position: absolute; top: -0.3125rem; bottom: -0.3125rem; width: 0.875rem; margin-left: -0.4375rem; z-index: 4; cursor: ew-resize; touch-action: none; transition: left 0.55s var(--ease-out); }
+.lt-bg-grip::before { content: ''; position: absolute; inset: 0.3125rem calc(50% - 0.125rem); border-radius: 0.125rem; background: var(--chip); opacity: 0; transform: scaleY(0.6); transition: opacity 0.15s, transform 0.3s var(--ease-spring); }
+.lt-bg-grip--hot::before, .lt-bg-grip:hover::before { opacity: 1; transform: none; }
+.lt-bg-grip--held { transition: none; }
+.lt-bg-grip--held::before { opacity: 1; transform: scaleX(1.5) scaleY(1.16); }
+
+/* The year the period is in, under it: a slimmer tape on a scale of its own, its months named along it. */
+.lt-bg-year { margin-top: 0.625rem; }
+.lt-bg-year.lt-gutter .lt-gutter__title { font-size: 1.25rem; }
+.lt-bg-year .lt-values__figure { font-size: 1.125rem; }
+
+/* Under the tape: what the marks mean, or the budget being tried. Both are one line of the same height. */
+.lt-bg-legend { height: 2.75rem; align-items: center; }
+/* The trying bar sits where the key was, across the line's width. */
+.lt-bg .lt-channel .lt-try { max-width: none; }
+.lt-bg-was { font-weight: 430; }
+.lt-bg-legend__box { width: 1.125rem; height: 0.625rem; border-radius: 0.125rem; background: color-mix(in oklch, var(--accent) 17%, transparent); box-shadow: inset 0 0 0 0.09375rem var(--accent); }
+
+/* The strip: the plan's periods, sliding under the gate. Every row holds the same run of cells. */
+.lt-bg-ledger { padding-bottom: 0; }
+.lt-bg-empty { padding-top: 1rem; }
+.lt-bg-table { position: relative; --row: 2rem; min-height: 100%; display: flex; flex-direction: column; }
+.lt-bg-row { flex: none; display: grid; grid-template-columns: var(--lt-gutter) minmax(0, 1fr) var(--lt-values); align-items: stretch; height: var(--row); border-bottom: 0.0625rem solid var(--rule); transition: background-color 0.15s; }
+.lt-bg-row--hot { background: var(--fill); }
+.lt-bg-row__name { display: flex; align-items: center; gap: 0.5rem; min-width: 0; padding-right: 1rem; font-size: 0.9375rem; font-weight: 600; font-stretch: 100%; text-align: left; transition: font-stretch 0.3s var(--ease-spring), padding 0.3s var(--ease-spring); }
+button.lt-bg-row__name:hover { font-stretch: 110%; }
+.lt-bg-row--hot > .lt-bg-row__name { padding-left: 0.375rem; font-weight: 720; }
+.lt-bg-row__name > .tiny { flex: 0 1 auto; font-weight: 430; }
+.lt-bg-row__name > .lt-swatch { background: var(--c); }
+.lt-bg-row__strip { position: relative; min-width: 0; overflow: hidden; }
+.lt-bg-run { position: absolute; inset: 0 auto 0 0; width: 0; transform: translateX(var(--bg-x, 0px)); transition: transform 0.5s var(--ease-out); will-change: transform; }
+.lt-bg-table--rolling .lt-bg-run { transition: none; }
+.lt-bg-row__value { display: grid; align-items: center; justify-items: end; padding-left: 0.75rem; font-size: 0.9375rem; font-weight: 680; font-stretch: 106%; white-space: nowrap; }
+
+/* The column titles stay put; the totals stay at the foot. */
+.lt-bg-row--head { position: sticky; top: 0; z-index: 3; height: 2.5rem; align-items: end; border-bottom: 0.125rem solid var(--ink); background: var(--lt-under); }
+.lt-bg-row--head > .lt-bg-row__name, .lt-bg-row--head > .lt-bg-row__value { padding-bottom: 0.3125rem; font-weight: 560; font-stretch: 86%; align-items: end; }
+.lt-bg-row--head > .lt-bg-row__strip { align-self: stretch; }
+.lt-bg-row--section { height: calc(var(--row) * 0.9); align-items: end; border-bottom-color: var(--ink-3); }
+.lt-bg-row--section > .lt-bg-row__name { padding-bottom: 0.1875rem; font-weight: 560; font-stretch: 86%; }
+.lt-bg-foot { position: sticky; bottom: 0; z-index: 3; margin-top: auto; border-top: 0.125rem solid var(--ink); background: var(--lt-under); }
+.lt-bg-foot > .lt-bg-row { border-bottom-color: transparent; }
+.lt-bg-foot .lt-bg-row__name { font-weight: 720; }
+.lt-bg-row--total .lt-bg-cell__n, .lt-bg-row--left .lt-bg-cell__n { font-weight: 720; }
+
+/* A period's name. The year's own column is ruled off; the one in the gate is the chip. */
+.lt-bg-when { position: absolute; bottom: 0.25rem; left: calc(var(--j) * var(--col)); width: var(--col); height: 1.375rem; display: grid; place-items: center; font: inherit; color: var(--ink-2); font-size: 0.8125rem; white-space: nowrap; }
+.lt-bg-when > span { padding: 0.0625rem 0.4375rem; border-radius: 0.3125rem; transition: background-color 0.15s, color 0.15s, font-stretch 0.3s var(--ease-spring); }
+.lt-bg-when--past > span { color: var(--ink-3); }
+.lt-bg-when--year > span { font-weight: 760; font-stretch: 104%; color: var(--ink); }
+.lt-bg-when--year::before { content: ''; position: absolute; left: 0; top: -0.25rem; bottom: -0.25rem; border-left: 0.125rem solid var(--ink-3); }
+.lt-bg-when--now > span { box-shadow: inset 0 -0.125rem 0 var(--accent); border-radius: 0.3125rem 0.3125rem 0 0; color: var(--ink); font-weight: 720; }
+.lt-bg-when:hover > span, .lt-bg-when--at > span { background: var(--fill-2); color: var(--ink); font-stretch: 104%; }
+.lt-bg-when--gate > span, .lt-bg-when--gate:hover > span { background: var(--accent); color: var(--on-accent); font-weight: 760; box-shadow: none; border-radius: 0.3125rem; }
+
+/* A cell is a small tape: filled with what was spent of the budget, an outline for a budget still ahead. */
+.lt-bg-cell { position: absolute; top: 0.125rem; bottom: 0.125rem; left: calc(var(--j) * var(--col) + 0.0625rem); width: calc(var(--col) - 0.125rem); display: grid; place-items: center; overflow: hidden; border-radius: 0.1875rem; font: inherit; font-size: 0.8125rem; font-stretch: 92%; color: var(--ink); white-space: nowrap; transition: background-color 0.15s, box-shadow 0.15s; }
+.lt-bg-cell--drawn.lt-bg-cell--past { background: var(--fill); }
+.lt-bg-cell--drawn.lt-bg-cell--plan, .lt-bg-cell--drawn.lt-bg-cell--now { box-shadow: inset 0 0 0 0.09375rem color-mix(in oklch, var(--c, var(--ink-2)) 62%, transparent); }
+.lt-bg-row--total .lt-bg-cell--drawn.lt-bg-cell--plan, .lt-bg-row--total .lt-bg-cell--drawn.lt-bg-cell--now { box-shadow: inset 0 0 0 0.09375rem var(--ink-3); }
+.lt-bg-cell--year { font-weight: 680; }
+.lt-bg-cell--year.lt-bg-cell--drawn { background-image: linear-gradient(var(--fill), var(--fill)); }
+.lt-bg-cell--none { color: var(--ink-3); }
+.lt-bg-cell--drawn.lt-bg-cell--none { background: none; box-shadow: none; }
+.lt-bg-cell__fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--fill) * 100%); background: color-mix(in oklch, var(--c, var(--ink)) 56%, transparent); transform-origin: left; transition: transform 0.7s var(--ease-out) calc(var(--o) * 28ms), width 0.4s var(--ease-out); }
+.lt-bg-row--total .lt-bg-cell__fill { background: color-mix(in oklch, var(--ink) 18%, transparent); }
+.lt-scene:not(.lt-scene--seen) .lt-bg-cell__fill { transform: scaleX(0); transition: none; }
+.lt-bg-cell__added { position: absolute; inset: 0 0 0 auto; width: calc(var(--added) * 100%); --hatch: var(--c, var(--ink-2)); opacity: 0.8; }
+.lt-bg-cell__n { position: relative; }
+/* An amount that sits on hatching gets the ground behind it. */
+.lt-bg-cell--added > .lt-bg-cell__n { padding: 0 0.25rem; border-radius: 0.1875rem; background: var(--lt-under); }
+.lt-bg-cell--over { box-shadow: inset -0.1875rem 0 0 var(--flare) !important; color: var(--neg); font-weight: 720; }
+/* An amount set by hand carries a corner. */
+.lt-bg-cell--changed::after { content: ''; position: absolute; top: 0; right: 0; border: 0.25rem solid transparent; border-top-color: var(--accent); border-right-color: var(--accent); }
+.lt-bg-cell--trying { color: var(--accent); font-weight: 760; }
+button.lt-bg-cell { cursor: pointer; }
+button.lt-bg-cell:hover { z-index: 1; box-shadow: 0 0 0 0.125rem var(--ink); background-color: var(--fill); }
+.lt-bg-cell[data-editing] { z-index: 1; box-shadow: 0 0 0 0.125rem var(--accent); background-color: var(--accent-soft); }
+.lt-bg-cell__key { position: absolute; right: 0.1875rem; top: 50%; margin-top: -0.5625rem; background: var(--lt-under); opacity: 1; }
+/* A change travels: an amount that changed comes up into its cell, the ones nearest the gate first. */
+.lt-scene--seen .lt-bg-table:not(.lt-bg-table--live) .lt-bg-cell__n { animation: lt-bg-swap 0.42s var(--ease-out) backwards; animation-delay: calc(max(var(--j) - var(--g), var(--g) - var(--j)) * 26ms); }
+@keyframes lt-bg-swap { from { transform: translateY(70%); opacity: 0; } }
+
+/* The gate: the period the tape above is drawn for. The strip slides under it. */
+.lt-bg-gate { position: absolute; top: 0; bottom: 0; left: calc(var(--lt-gutter) + var(--before) * var(--col)); width: var(--col); z-index: 4; background: var(--accent-soft); box-shadow: inset 0.125rem 0 0 var(--accent), inset -0.125rem 0 0 var(--accent); pointer-events: none; }
+
+/* -------------------------------------------------------------------------------------- categories */
+
+/* Two columns under the open group: every group, and the open group's subcategories. Each scrolls by itself. */
+.lt-bc { --lt-gutter: 13rem; --lt-values: 16rem; }
+.lt-bc-last { margin-bottom: 0.25rem; }
+.lt-bc-last > .lt-tape__bed { background: none; box-shadow: inset 0 -0.0625rem 0 var(--rule); }
+.lt-bc-last .lt-piece { opacity: 0.62; }
+.lt-bc-last .lt-piece--dim { opacity: 0.22; }
+.lt-bc-two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 3rem; padding-bottom: 0; overflow: hidden; }
+.lt-bc-col { min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent; padding-bottom: 0.75rem; --lt-gutter: 12.5rem; --lt-values: 16.5rem; }
+/* Three figures a row: last month, this month, the budget (or what's set aside on the 1st). */
+.lt-bc-col .lt-row--head > .lt-row__values, .lt-bc-row > .lt-row__values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: end; align-items: center; gap: 0; }
+.lt-bc-row { min-height: 3rem; }
+.lt-bc-row > .lt-row__line { position: relative; }
+.lt-bc-section__head, .lt-bb-head { display: flex; align-items: end; min-height: 2.5rem; padding-bottom: 0.25rem; border-bottom: 0.125rem solid var(--ink); }
+.lt-bc-none { padding: 0.75rem 0; }
+/* Up and down, on the row under the pointer. */
+.lt-bc-order { position: absolute; right: 0.25rem; top: 50%; display: flex; gap: 0.125rem; transform: translateY(-50%); opacity: 0; transition: opacity 0.15s; }
+.lt-row--hot .lt-bc-order, .lt-bc-order:focus-within { opacity: 1; }
+.lt-bc-order > .iconbtn { width: 1.625rem; height: 1.625rem; font-size: 0.875rem; background: var(--lt-under); }
+.lt-bc-order > .iconbtn:hover { transform: none; }
+.lt-bc-order > .iconbtn:disabled { opacity: 0.3; pointer-events: none; }
+
+/* ------------------------------------------------------------------------------------ match budgets */
+
+.lt-bm { --lt-gutter: 15.5rem; }
+.lt-bm-row { min-height: 2.5rem; }
+.lt-bm-row > .lt-row__values, .lt-row--head:has(+ .lt-bm-row) > .lt-row__values { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); justify-items: end; align-items: center; gap: 0; }
+.lt-bm-budget { display: grid; justify-items: end; line-height: 1.2; }
+.lt-bm-tick { margin-right: 0.375rem; font-size: 1.125rem; vertical-align: -0.2em; color: var(--ink-3); transition: transform 0.3s var(--ease-spring), color 0.15s; }
+.lt-row--on .lt-bm-tick { color: var(--accent); transform: scale(1.1); }
+.lt-bm-row--same { opacity: 0.6; }
+
+/* ---------------------------------------------------------------------------------- bills and income */
+
+.lt-bb { --lt-gutter: 13rem; --lt-values: 13rem; }
+/* The bills beside the regular income; each column scrolls by itself. */
+.lt-bb-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; padding-bottom: 0; overflow: hidden; }
+.lt-bb-col { min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent; padding-bottom: 0.75rem; --lt-gutter: 13rem; --lt-values: 17rem; }
+.lt-bb-channel { row-gap: 0.25rem; }
+.lt-bb-today { width: 0; height: 0.625rem; border-left: 0.125rem dotted var(--ink-2); }
+.lt-bb-row { min-height: 3.5rem; }
+.lt-bb-row > .lt-row__values { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; }
+.lt-bb-amount { display: grid; justify-items: end; line-height: 1.2; }
+.lt-bb-pay { min-width: 8.75rem; }
+
+/* The cell editor on a laptop: the same editor, set on the floor like the frame's other sheets. */
+:root[data-form='laptop'] .cellpop { border: 0; background: var(--lt-floor-2); color-scheme: dark; color: var(--ink); }
+:root[data-form='laptop'] .cellpop__amount { background: var(--fill); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-bg-cell__fill, .lt-bg-run, .lt-bg-spent, .lt-bg-grip { transition: none !important; }
+  .lt-bg-cell__n { animation: none !important; }
+}

@@ -1,0 +1,285 @@
+/* Goals: what you're filling up (the left of the stage) and what you're paying down (the right), then the
+   same goals and debts as tables. Everything here moves by transform, opacity or clip-path only. */
+
+/* The area measures its own width (LEA may be open beside it), and lays out by that. */
+.gl { container-type: inline-size; display: flex; flex-direction: column; flex: 1 0 auto; min-height: 100%; }
+
+.gl-stage { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: clamp(29rem, 46vh, 47rem); }
+.gl-half { display: grid; grid-template-columns: minmax(15rem, 20.5rem) minmax(0, 1fr); min-width: 0; min-height: 0; }
+.gl-half--debts { background: var(--stage-2); }
+
+/* Beside each drawing: the figure that matters, and what it means. */
+.gl-aside { container-type: inline-size; display: flex; flex-direction: column; gap: 0.875rem; min-height: 0; padding: 1.125rem 1.25rem 1.25rem var(--pad); overflow-y: auto; scrollbar-width: none; }
+.gl-when { display: flex; align-items: baseline; gap: 0.625rem; flex: none; }
+.gl-name { font-size: 1.75rem; }
+.gl-lead { margin: 0.5rem 0 0.25rem; flex: none; }
+.gl-figure { white-space: nowrap; }
+.gl-figure.warn { color: var(--warn); }
+.gl-caption { margin-top: 0.5rem; font-size: 1.0625rem; font-weight: 560; color: var(--ink-2); }
+.gl-blank { font-size: 1.75rem; line-height: 1.1; }
+.gl-facts { margin: 0; display: grid; flex: none; }
+.gl-fact { display: grid; gap: 0.0625rem; padding: 0.4375rem 0; border-top: 1px solid var(--rule); }
+.gl-fact > dd { margin: 0; }
+.gl-fact__value { color: var(--ink-2); }
+.gl-fact__value > strong { color: var(--ink); font-weight: 720; font-stretch: 112%; font-size: 1.0625rem; }
+.gl-fact__value.warn, .gl-fact__value.warn > strong { color: var(--warn); }
+.gl-fact__value.pos, .gl-fact__value.pos > strong { color: var(--pos); }
+.gl-fact__value.neg, .gl-fact__value.neg > strong { color: var(--neg); }
+.gl-actions { display: flex; align-items: center; gap: 0.5rem 0.625rem; flex-wrap: wrap; flex: none; }
+.gl-note { display: flex; gap: 0.375rem; line-height: 1.35; }
+.gl-note > .icon { margin-top: 0.0625rem; }
+
+.gl-chart { display: flex; min-width: 0; min-height: 0; padding: 1.125rem var(--pad) 0.75rem 0; }
+.gl-chart__stack { position: relative; flex: 1; display: flex; min-width: 0; min-height: 0; }
+
+/* ---- Vessels: every goal on one dollar scale. ---- */
+
+.gl-vessels { --foot: 7.875rem; flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); }
+.gl-vessels__ticks { position: relative; margin-bottom: var(--foot); }
+.gl-vessels__tick, .gl-layers__tick { position: absolute; right: 0.625rem; transform: translateY(50%); font-size: 0.6875rem; font-stretch: 88%; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.gl-vessels__plot { position: relative; min-width: 0; }
+.gl-vessels__grid { position: absolute; inset: 0 0 var(--foot) 0; border-bottom: 2px solid var(--ink); }
+.gl-vessels__rule, .gl-layers__rule { position: absolute; left: 0; right: 0; height: 1px; background: var(--rule); }
+.gl-vessels__row { position: absolute; inset: 0; display: flex; gap: 2.25rem; padding: 0 0.5rem; overflow-x: auto; scrollbar-width: none; }
+.gl-vessels__group { position: relative; display: flex; gap: 0.875rem; flex: 1 1 0; min-width: 0; }
+/* Which kind a run of vessels is, under them like an axis. */
+.gl-vessels__kind { position: absolute; left: 0; right: 0; bottom: 0; padding-top: 0.25rem; border-top: 1px solid var(--rule); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+
+.gl-vessel { position: relative; flex: 1 1 0; min-width: 4.75rem; max-width: 12.5rem; display: grid; grid-template-rows: minmax(0, 1fr) var(--foot); outline-offset: 4px; transition: opacity 0.25s; }
+.gl-vessel--dim { opacity: 0.4; }
+.gl-vessel__well { position: relative; cursor: ns-resize; touch-action: none; user-select: none; }
+.gl-vessel__well > span { position: absolute; inset: 0; pointer-events: none; }
+
+/* The room up to the target. */
+.gl-vessel__room { background: var(--fill); clip-path: inset(calc(100% - var(--target)) 0 0 0); }
+.gl-vessel--hot .gl-vessel__room, .gl-vessel--pouring .gl-vessel__room { background: var(--fill-2); }
+
+/* What's saved: fills to its level when it appears (and overshoots a little, like something poured), and
+   rises to the new level when money goes in. */
+.gl-vessel__saved {
+  background: var(--c);
+  clip-path: inset(calc(100% - var(--saved)) 0 0 0);
+  transition: clip-path 0.9s var(--ease-spring);
+  animation: gl-fill 1.15s var(--ease-spring) backwards;
+  animation-delay: calc(var(--i) * 80ms + 0.15s);
+}
+.gl-vessel--pouring .gl-vessel__saved { transition: none; }
+@keyframes gl-fill { from { clip-path: inset(100% 0 0 0); } }
+
+/* What the plan still puts in: hatched, one slice a month. The slices arrive one by one. */
+.gl-vessel__plan {
+  clip-path: inset(calc(100% - var(--target)) 0 var(--level) 0);
+  animation: gl-climb 0.9s steps(var(--slices), end) backwards;
+  animation-delay: calc(var(--i) * 80ms + 1s);
+}
+.gl-vessel__plan::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, var(--c) 0 2px, transparent 2px 7px); box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--c) 50%, transparent); }
+.gl-vessel__plan--sliced::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--stage) 0 2px, transparent 2px) left 0 bottom var(--from) / 100% var(--slice) repeat-y; }
+@keyframes gl-climb { from { clip-path: inset(calc(100% - var(--level)) 0 var(--level) 0); } }
+
+/* Money on its way in (brighter than what's saved), or on its way out (hatched in red). */
+.gl-vessel__pour { background: color-mix(in oklch, var(--c) 52%, white); clip-path: inset(calc(100% - var(--to)) 0 var(--from-level) 0); opacity: 0; transition: opacity 0.7s var(--ease-out); }
+.gl-vessel__pour--on { opacity: 1; transition: none; }
+.gl-vessel__out { clip-path: inset(calc(100% - var(--was)) 0 var(--level) 0); background: repeating-linear-gradient(-45deg, var(--flare) 0 2px, transparent 2px 7px), var(--stage); box-shadow: inset 0 0 0 1.5px var(--flare); opacity: 0; }
+.gl-vessel__out--on { opacity: 1; }
+
+/* A line that spreads across the surface when the level settles. */
+.gl-vessel__well > .gl-vessel__ripple { inset: auto -0.375rem auto -0.375rem; top: calc(100% - var(--level)); height: 2px; margin-top: -1px; background: var(--ink); opacity: 0; animation: gl-ripple 0.9s var(--ease-out) 0.3s backwards; }
+@keyframes gl-ripple { from { opacity: 0.95; transform: scaleX(0.15); } to { opacity: 0; transform: scaleX(1.2); } }
+
+/* The handle on the level. */
+.gl-vessel__well > .gl-vessel__grip { inset: -0.5625rem 0 auto 0; height: 1.125rem; display: grid; place-items: center; opacity: 0; transition: opacity 0.15s; will-change: transform; }
+.gl-vessel__grip > .icon { display: grid; place-items: center; width: 2.25rem; height: 1.125rem; border-radius: 0.375rem; background: var(--chip); color: var(--on-chip); font-size: 1rem; }
+.gl-vessel--hot .gl-vessel__grip, .gl-vessel--pouring .gl-vessel__grip, .gl-vessel:focus-visible .gl-vessel__grip { opacity: 1; }
+
+/* The target: a line, with its amount resting on it. */
+.gl-vessel__well > .gl-vessel__line { inset: auto -0.375rem auto -0.375rem; top: calc(100% - var(--target)); height: 0; border-top: 2px solid var(--ink); animation: gl-drop 0.5s var(--ease-out) backwards; animation-delay: calc(var(--i) * 80ms + 0.7s); }
+.gl-vessel__target { position: absolute; left: 0.375rem; bottom: 0.1875rem; font-size: 0.9375rem; white-space: nowrap; }
+@keyframes gl-drop { from { opacity: 0; transform: translateY(-0.875rem); } }
+
+.gl-vessel__foot { display: grid; align-content: start; gap: 0.0625rem; padding: 0.5rem 0 1.625rem; min-width: 0; }
+.gl-vessel__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; line-height: 1.2; font-weight: 620; font-stretch: 96%; }
+.gl-vessel__amount { font-size: 1.3125rem; }
+.gl-vessel__note { display: flex; align-items: center; gap: 0.25rem; color: var(--ink-2); }
+.gl-vessel__note.pos { color: var(--pos); }
+.gl-vessel__note.warn { color: var(--warn); }
+.gl-vessel--pouring .gl-vessel__note { color: var(--ink); font-weight: 680; }
+.gl-vessel__count { color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* No goals yet: two empty vessels to start from. */
+.gl-vessels--empty { display: flex; gap: 2.5rem; padding: 0.5rem 0 0.25rem 1.5rem; }
+.gl-ghost { flex: 1 1 0; max-width: 19rem; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0.3125rem; text-align: left; }
+.gl-ghost__well { position: relative; display: grid; place-items: center; margin-bottom: 0.5rem; background: var(--fill); border-bottom: 2px solid var(--ink); }
+.gl-ghost__well::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, var(--ink-3) 0 2px, transparent 2px 7px); clip-path: inset(100% 0 0 0); transition: clip-path 0.7s var(--ease-spring); }
+.gl-ghost:hover .gl-ghost__well::before, .gl-ghost:focus-visible .gl-ghost__well::before { clip-path: inset(24% 0 0 0); }
+.gl-ghost__line { position: absolute; left: -0.375rem; right: -0.375rem; top: 24%; border-top: 2px solid var(--ink); }
+.gl-ghost__plus { position: relative; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 0.75rem; background: var(--chip); color: var(--on-chip); font-size: 1.75rem; transition: transform 0.45s var(--ease-spring); }
+.gl-ghost:hover .gl-ghost__plus { transform: translateY(-0.625rem) rotate(90deg); }
+.gl-ghost__name { font-size: 1.125rem; }
+/* How a goal is drawn, said once while there are none to show it. */
+
+/* ---- Pouring: the figures beside the vessels while money is on its way in. ---- */
+
+.gl-pour { display: flex; flex-direction: column; gap: 0.875rem; }
+.gl-pour__amount { display: grid; gap: 0.5rem; justify-items: start; }
+.gl-pour__amount > .input { width: 100%; }
+
+/* ---- The two plan settings beside the payoff. ---- */
+
+.gl-knobs { display: grid; gap: 0.75rem; flex: none; }
+.gl-knob { display: grid; gap: 0.3125rem; justify-items: start; }
+.gl-knob__line { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; width: 100%; }
+.gl-knob__value { font-size: 1.3125rem; }
+.gl-range { appearance: none; -webkit-appearance: none; width: 100%; height: 1.75rem; margin: 0; background: transparent; cursor: ew-resize; outline-offset: 2px; }
+.gl-range::-webkit-slider-runnable-track { height: 0.5rem; border-radius: 0.125rem; background: linear-gradient(to right, var(--ink) calc(var(--p) * 100%), var(--fill-2) 0); }
+.gl-range::-webkit-slider-thumb { -webkit-appearance: none; width: 1.125rem; height: 1.75rem; margin-top: -0.625rem; border: 0; border-radius: 0.3125rem; background: var(--chip); transition: transform 0.25s var(--ease-spring); }
+.gl-range:hover::-webkit-slider-thumb { transform: scale(1.12); }
+.gl-range:active::-webkit-slider-thumb { transform: scale(1.25, 0.9); }
+.gl-range::-moz-range-track { height: 0.5rem; border-radius: 0.125rem; background: var(--fill-2); }
+.gl-range::-moz-range-progress { height: 0.5rem; border-radius: 0.125rem; background: var(--ink); }
+.gl-range::-moz-range-thumb { width: 1.125rem; height: 1.75rem; border: 0; border-radius: 0.3125rem; background: var(--chip); }
+
+/* ---- Layers: the payoff, coming down month by month. ---- */
+
+.gl-layers { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: 3.25rem 8.5rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 1.75rem; }
+.gl-layers__ticks { position: relative; }
+
+/* Today's balances: solid, because they're real. They drop into place when the chart appears. */
+.gl-layers__now { position: relative; border-bottom: 2px solid var(--ink); }
+.gl-layers__today { position: absolute; left: 0; top: calc(100% + 0.4375rem); white-space: nowrap; }
+.gl-block { position: absolute; left: 0; right: 0; overflow: hidden; background: var(--c); text-align: left; transition: opacity 0.2s; animation: gl-land 0.6s var(--ease-spring) backwards; }
+.gl-block:nth-child(2) { animation-delay: 70ms; }
+.gl-block:nth-child(3) { animation-delay: 140ms; }
+.gl-block:nth-child(4) { animation-delay: 210ms; }
+.gl-block:nth-child(n + 5) { animation-delay: 280ms; }
+@keyframes gl-land { from { opacity: 0; transform: translateY(-2.5rem); } }
+.gl-block--hot { filter: brightness(1.14) saturate(1.15); }
+.gl-block--dim { opacity: 0.45; }
+.gl-block__label { position: absolute; left: 0.5rem; right: 0.375rem; top: 50%; transform: translateY(-50%); display: grid; font-size: 0.75rem; font-weight: 660; font-stretch: 92%; line-height: 1.2; color: oklch(0.19 0.045 var(--hue)); }
+.gl-block__label > .num { opacity: 0.72; }
+
+.gl-layers__plot { position: relative; border-bottom: 2px solid var(--ink); cursor: crosshair; touch-action: pan-y; outline-offset: 3px; }
+/* A layer: starts level with today's balance and comes down to its real shape. While an extra payment is
+   being tried, it follows the thumb. */
+.gl-layer {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklch, var(--c) 16%, transparent);
+  transition: clip-path 0.55s var(--ease-out), opacity 0.25s;
+  animation: gl-melt 1.5s var(--ease-out) backwards;
+  animation-delay: calc(0.45s + var(--i) * 110ms);
+}
+.gl-layers--live .gl-layer { transition-duration: 0.1s, 0.25s; }
+.gl-layer::before { content: ''; position: absolute; inset: -1rem 0 0 0; background: repeating-linear-gradient(-45deg, var(--c) 0 2px, transparent 2px 9px); animation: gl-fall 1.9s linear infinite; will-change: transform; }
+@keyframes gl-melt { from { clip-path: var(--flat); } }
+@keyframes gl-fall { to { transform: translateY(12.728px); } }
+.gl-layer--hot { background: color-mix(in oklch, var(--c) 34%, transparent); }
+.gl-layer--dim { opacity: 0.4; }
+
+.gl-layers__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.gl-layers__only { fill: none; vector-effect: non-scaling-stroke; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+
+/* The debt-free date: slides when the plan changes. */
+.gl-layers__free { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--chip); pointer-events: none; transition: transform 0.55s var(--ease-spring); will-change: transform; }
+.gl-layers--live .gl-layers__free { transition-duration: 0.1s; }
+.gl-layers__flag { position: absolute; top: 0; left: 0; padding: 0.125rem 0.4375rem; border-radius: 0 0.25rem 0.25rem 0; background: var(--chip); color: var(--on-chip); white-space: nowrap; }
+.gl-layers__flag--left { left: auto; right: 0; border-radius: 0.25rem 0 0 0.25rem; }
+
+.gl-layers__cursor { position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: var(--ink); pointer-events: none; z-index: 3; will-change: transform; }
+.gl-layers__tag { position: absolute; top: 2rem; left: 0.75rem; display: grid; gap: 0.0625rem; min-width: 13rem; max-width: 22rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: var(--chip); color: var(--on-chip); white-space: nowrap; }
+.gl-layers__tag--flip { left: auto; right: 0.75rem; }
+.gl-layers__tagline { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.gl-layers__tagline > .num { margin-left: auto; }
+.gl-layers__swatch { width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; flex: none; }
+
+.gl-layers__axis { grid-column: 3; position: relative; font-size: 0.6875rem; font-stretch: 88%; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.gl-layers__axis > span { position: absolute; top: 0.3125rem; padding-left: 0.3125rem; border-left: 1px solid var(--ink-3); white-space: nowrap; }
+
+/* Debts that can't be planned yet: said where the layers would be. */
+.gl-unplanned { position: absolute; left: 14.5rem; right: 0.5rem; top: 46%; transform: translateY(-50%); display: grid; gap: 0.625rem; max-width: 36rem; animation: gl-drop 0.6s var(--ease-out) 0.5s backwards; }
+.gl-unplanned > .title { font-size: 1.3125rem; }
+.gl-unplanned__list { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.gl-unplanned__list > .btn { max-width: 100%; }
+.gl-none { flex: 1; display: grid; place-content: center; justify-items: center; gap: 0.5rem; }
+.gl-none > .icon { font-size: 2.5rem; color: var(--ink-3); }
+
+/* ---- The tables under the stage. ---- */
+
+.gl .panel__body { overflow-x: auto; }
+.gl-table { display: grid; column-gap: 0.875rem; align-content: start; min-width: 46rem; }
+.gl-table--goals { grid-template-columns: minmax(10rem, 1.25fr) 5.25rem 5.25rem 5.25rem minmax(11rem, 2fr) 5.25rem 5.25rem auto; }
+.gl-table--debts { grid-template-columns: minmax(13rem, 1.7fr) minmax(6rem, 1fr) 5.75rem 4.5rem 5.25rem 5.75rem 5.25rem; }
+.gl-table__head, .gl-row, .gl-table__total { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.gl-table__kind, .gl-table__none { grid-column: 1 / -1; }
+.gl-table__head { align-items: end; padding-bottom: 0.375rem; border-bottom: 2px solid var(--ink); }
+.gl-num { text-align: right; white-space: nowrap; }
+.gl-strong { font-weight: 680; }
+.gl-time { position: relative; height: 1rem; }
+.gl-time > span { position: absolute; bottom: 0; padding-left: 0.3125rem; border-left: 1px solid var(--ink-3); white-space: nowrap; }
+.gl-table__kind { display: flex; align-items: baseline; gap: 0.75rem; min-height: 2.875rem; padding: 0.875rem 0 0.3125rem; border-bottom: 1px solid var(--ink-3); }
+.gl-table__kind > .title { margin: 0; font-size: 1.0625rem; white-space: nowrap; }
+.gl-table__kind > .btn { align-self: center; }
+.gl-table__none { padding: 0.75rem 0; }
+
+.gl-row { width: 100%; min-height: 3.375rem; border-bottom: 1px solid var(--rule); text-align: left; }
+.gl-row--hot, button.gl-row:hover { background: var(--fill); }
+/* The row under the pointer leans in. */
+.gl-row__name { display: flex; align-items: center; gap: 0.625rem; min-width: 0; padding: 0.375rem 0; font-weight: 620; text-align: left; transition: transform 0.3s var(--ease-spring); }
+.gl-row--hot > .gl-row__name, button.gl-row:hover > .gl-row__name { transform: translateX(0.4375rem); }
+button.gl-row__name:hover > .truncate { text-decoration: underline; text-underline-offset: 0.1875rem; }
+.gl-row__names { display: grid; min-width: 0; }
+.gl-row__names > .tiny { font-weight: 430; }
+.gl-row__order { display: inline-block; min-width: 1.125rem; color: var(--ink-3); }
+
+/* How long the plan has to fill a goal: hatched, from today to the due date. */
+.gl-row__track { position: relative; align-self: stretch; display: flex; align-items: center; background: linear-gradient(var(--rule), var(--rule)) 0 50% / 100% 1px no-repeat; }
+.gl-row__span { position: relative; height: 0.875rem; min-width: 2px; background: repeating-linear-gradient(-45deg, var(--c) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--c) 55%, transparent); border-right: 2px solid var(--ink); animation: gl-wipe 0.9s var(--ease-out) backwards; }
+.gl-row__span--late { background: var(--flare); box-shadow: none; }
+.gl-row__left { position: absolute; left: calc(100% + 0.5rem); top: 50%; transform: translateY(-50%); white-space: nowrap; color: var(--ink-2); }
+.gl-row__span--in > .gl-row__left { left: auto; right: 0.375rem; padding: 0 0.3125rem; background: var(--solid); }
+@keyframes gl-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -9rem 0 0); } }
+.gl-row__actions { display: flex; align-items: center; justify-content: flex-end; gap: 0.375rem; }
+
+/* What's owed, to scale: the faint bar is today, the solid part is the month being read on the chart. */
+.gl-row__block { display: flex; align-items: center; min-width: 0; }
+.gl-row__bar { display: block; height: 1.125rem; min-width: 2px; background: color-mix(in oklch, var(--c) 26%, transparent); }
+.gl-row__bar > span { display: block; height: 100%; background: var(--c); transform-origin: left; transition: transform 0.3s var(--ease-out); }
+.gl-table__total { padding-top: 0.625rem; border-top: 2px solid var(--ink); font-weight: 680; }
+
+.gl-archived { display: grid; gap: 0.125rem; justify-items: start; }
+.gl-archived__row { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.375rem 0; border-bottom: 1px solid var(--rule); }
+
+/* ---- The editors. ---- */
+
+.gl-named { display: flex; align-items: center; gap: 0.625rem; }
+.gl-due { display: flex; align-items: center; gap: 0.75rem 1.25rem; flex-wrap: wrap; min-height: 2.75rem; }
+.gl-due > .input { width: 12rem; }
+.gl-swatches { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.gl-swatch { width: 2rem; height: 2rem; border-radius: 0.5rem; background: var(--c); transition: transform 0.3s var(--ease-spring); }
+.gl-swatch:hover { transform: scale(1.14); }
+.gl-swatch[aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: 2px; }
+.gl-symbols { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.375rem, 1fr)); gap: 0.25rem; }
+.gl-symbol { display: grid; place-items: center; height: 2.375rem; border-radius: var(--r-ctl); color: var(--ink-2); font-size: 1.125rem; transition: transform 0.3s var(--ease-spring); }
+.gl-symbol:hover { background: var(--fill-2); transform: scale(1.1); }
+.gl-symbol--on, .gl-symbol--on:hover { background: var(--accent); color: var(--on-accent); }
+
+/* Not wide enough for the two drawings side by side: one under the other; then the tables too. */
+@container (max-width: 120rem) {
+  .gl-stage { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .gl-half { height: clamp(28rem, 44vh, 42rem); }
+}
+@container (max-width: 104rem) {
+  .gl > .band { grid-template-columns: minmax(0, 1fr); flex: none; }
+  .gl .panel--scroll > .panel__body { max-height: 38rem; }
+}
+@container (max-width: 56rem) {
+  .gl-half { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .gl-aside { overflow: visible; }
+  .gl-chart { height: 25rem; padding-left: 0.5rem; }
+  .gl-unplanned { position: static; transform: none; padding: 0 var(--pad) 1rem; }
+  .gl-chart__stack { flex-direction: column; }
+}
+
+/* Asked for less motion: everything is in place at once. */
+@media (prefers-reduced-motion: reduce) {
+  .gl *, .gl *::before, .gl *::after { animation-delay: 0s !important; transition-delay: 0s !important; }
+}

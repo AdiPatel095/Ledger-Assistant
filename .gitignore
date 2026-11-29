@@ -1,0 +1,18 @@
+# Build output
+/target/
+/web/node_modules/
+
+# Never commit data, secrets or pairing files
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.env
+.env*
+plaid.key
+*.enc
+*.enc.key
+pairing.json
+last-voice.m4a
+lea-attachments/
+statements/

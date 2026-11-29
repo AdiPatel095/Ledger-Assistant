@@ -1,0 +1,296 @@
+/* Income. The stage is income through the years as a stream: a ribbon for each source over the line (what's
+   kept), and what leaves before it reaches the bank under it. The band under it lists every source, with a
+   way to add another, beside the table of income by period. Class names start with `inc-`.
+
+   This area's own motion: the stream arrives whole, then splits at the line: taxes and the 401k and HSA
+   sink under it while what's kept rises over it. A ribbon can be lifted up out of the stream to try the plan
+   without that source. Without motion the stream is simply there, already split. */
+
+/* The area measures its own width (LEA may be open beside it), and lays out by that. */
+.inc { container: inc / inline-size; display: flex; flex-direction: column; flex: 1 0 auto; min-height: 100%; }
+.inc .band > :nth-child(even) { --solid: var(--ground-2); }
+.inc-band { --cols: minmax(0, 1.08fr) minmax(0, 1.4fr); --min: 26rem; }
+.inc--table > .inc-band { --cols: minmax(0, 0.46fr) minmax(0, 2fr); --min: 34rem; }
+
+/* Anything drawn as a forecast: a tint of its color under hatching. */
+.inc-hatch { background-color: color-mix(in oklch, var(--c, var(--ink)) 26%, transparent); background-image: repeating-linear-gradient(-45deg, var(--c, var(--ink)) 0 2px, transparent 2px 7px); }
+.inc-dot { flex: none; width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; }
+
+/* ---- The stage: figures beside the stream. ---- */
+
+.inc-stage { flex: none; display: grid; grid-template-columns: minmax(17rem, 21.5rem) minmax(0, 1fr); min-height: clamp(30rem, 47vh, 52rem); }
+.inc-stage--empty { min-height: clamp(19rem, 30vh, 27rem); }
+.inc-aside { container-type: inline-size; display: flex; flex-direction: column; gap: 0.875rem; min-height: 0; padding: 1.125rem 1.25rem 1.125rem var(--pad); }
+.inc-aside__who { display: flex; align-items: baseline; gap: 0.625rem; min-width: 0; flex: none; }
+.inc-aside__name { font-size: 1.75rem; white-space: nowrap; }
+.inc-aside__lead { margin: 0.5rem 0 0.25rem; flex: none; }
+.inc-aside__figure { white-space: nowrap; }
+.inc-aside__caption { margin-top: 0.5rem; font-size: 1.0625rem; font-weight: 560; color: var(--ink-2); }
+.inc-aside__blank { font-size: 1.75rem; line-height: 1.1; }
+
+/* What the year reads. A figure that comes from a change being tried is drawn in outline. */
+.inc-read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1rem; padding-top: 0.625rem; border-top: 2px solid var(--chip); flex: none; contain: layout; }
+.inc-read__value { margin: 0.125rem 0; font-size: 1.75rem; white-space: nowrap; }
+.inc-read__value--trying { color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+.inc-facts { margin: 0; display: grid; flex: none; }
+.inc-fact { display: grid; gap: 0.0625rem; padding: 0.4375rem 0; border-top: 1px solid var(--rule); }
+.inc-fact > dd { margin: 0; }
+.inc-fact__value { color: var(--ink-2); }
+.inc-fact__value > strong { color: var(--ink); font-weight: 720; font-stretch: 112%; font-size: 1.0625rem; }
+
+.inc-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0.875rem 0 0.375rem; }
+.inc-bar { flex: none; display: flex; align-items: center; gap: 0.625rem; min-width: 0; padding: 0 1.25rem 0.75rem 5.5rem; }
+.inc-top { flex: none; display: flex; flex-direction: column; padding-top: 0.875rem; }
+.inc-top > .inc-bar { padding-left: var(--pad); }
+/* The key keeps to one line: an item that doesn't fit drops out whole. */
+.inc-legend { min-width: 0; max-height: 1.375rem; overflow: hidden; }
+.inc-legend__key { padding: 0.0625rem 0.375rem; margin: 0 -0.25rem; border-radius: 0.3125rem; transition: background-color 0.15s, color 0.15s; }
+.inc-legend__key:hover, .inc-legend__key--on { background: var(--fill-2); color: var(--ink); }
+.inc-real[aria-pressed='true'] { background: var(--chip); color: var(--on-chip); }
+
+/* ---- The stream. A gutter for the scale, the plot, and a little room at the far end. ---- */
+
+.inc-stream { --gutter: 5.5rem; --edge: 1.5rem; position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr) var(--edge); grid-template-rows: minmax(0, 1fr) 1.75rem; user-select: none; -webkit-user-select: none; }
+.inc-gutter { grid-column: 1; grid-row: 1; position: relative; min-width: 0; }
+.inc-gutter__cap { position: absolute; right: 0.75rem; left: 0.75rem; text-align: right; line-height: 1.15; }
+.inc-tick { position: absolute; right: 0.75rem; translate: 0 -50%; font-size: 0.6875rem; font-stretch: 88%; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inc-plot { grid-column: 2; grid-row: 1; position: relative; min-width: 0; min-height: 0; outline-offset: 2px; }
+.inc-plot:focus-visible { border-radius: 0; }
+.inc-rule { position: absolute; left: 0; right: 0; height: 1px; background: var(--rule); }
+.inc-svg { position: absolute; inset: 0; overflow: visible; }
+
+/* A ribbon: opaque ground (so what sinks passes behind it), a tint of its color, hatching over it. */
+.inc-rib { transition: opacity 0.25s, transform 0.5s var(--ease-spring); }
+.inc-rib__ground { fill: var(--stage); }
+.inc-rib__tint { fill: color-mix(in oklch, var(--c) 24%, transparent); transition: fill 0.2s; }
+.inc-rib__hatch { stroke: var(--c); stroke-width: 1; stroke-linejoin: round; }
+.inc-rib__fill { pointer-events: none; animation: inc-fade 0.3s var(--ease-out); }
+.inc-rib--bonus > .inc-rib__tint { fill: color-mix(in oklch, var(--c) 9%, transparent); }
+.inc-rib--taxes > .inc-rib__tint { fill: color-mix(in oklch, var(--ink) 7%, transparent); }
+.inc-rib--taxes > .inc-rib__hatch { stroke: var(--ink-3); }
+.inc-rib--hot > .inc-rib__tint { fill: color-mix(in oklch, var(--c) 50%, transparent); }
+.inc-rib--taxes.inc-rib--hot > .inc-rib__tint { fill: color-mix(in oklch, var(--ink) 22%, transparent); }
+.inc-rib--dim { opacity: 0.5; }
+.inc-rib--source { cursor: grab; touch-action: pan-x; }
+/* Lifted: it follows the hand exactly, in front of the rest. */
+.inc-rib--up, .inc-rib--up:hover { cursor: grabbing; transition: opacity 0.25s; opacity: 0.92; }
+.inc-stream--lifting .inc-rib:not(.inc-rib--up) { opacity: 0.4; }
+.inc-line { fill: none; pointer-events: none; }
+.inc-line--bank { stroke: var(--ink); stroke-width: 2.5; }
+.inc-line--counted { stroke: var(--chip); stroke-width: 2; stroke-dasharray: 6 5; }
+.inc-zero { stroke: var(--ink); stroke-width: 2; pointer-events: none; }
+
+/* Names lie on their ribbons once the stream has settled. */
+.inc-name { position: absolute; translate: -50% -50%; padding: 0.0625rem 0.4375rem; border-radius: 0.25rem; background: var(--stage); color: var(--ink); font-weight: 620; font-stretch: 100%; white-space: nowrap; pointer-events: none; transition: left 0.4s var(--ease-out), top 0.4s var(--ease-out), opacity 0.25s, font-stretch 0.35s var(--ease-spring); animation: inc-fade 0.5s var(--ease-out) both; animation-delay: 1.9s; }
+.inc-name--taxes, .inc-name--pretax { color: var(--ink-2); }
+.inc-name--hot { font-stretch: 116%; }
+.inc-name--dim { opacity: 0.45; }
+.inc-stream--lifting .inc-name { opacity: 0; }
+@keyframes inc-fade { from { opacity: 0; } }
+
+.inc-retire { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--ink-2); pointer-events: none; }
+.inc-retire__chip { position: absolute; top: 0.25rem; right: 0.375rem; padding: 0.125rem 0.5rem; border-radius: 0.3125rem; background: var(--stage-2); box-shadow: inset 0 0 0 1.5px var(--ink-2); font-weight: 680; white-space: nowrap; }
+.inc-counted { position: absolute; translate: calc(-100% - 0.75rem) -135%; padding: 0.0625rem 0.4375rem; border-radius: 0.25rem; background: var(--chip); color: var(--on-chip); font-weight: 680; white-space: nowrap; pointer-events: none; animation: inc-fade 0.5s var(--ease-out) both; animation-delay: 1.9s; }
+.inc-counted--right { translate: 0.75rem -135%; }
+
+/* Sources that are left out wait above the stream; a press tries the plan with one. */
+.inc-outs { position: absolute; top: 0; left: 0.5rem; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 0.375rem 0.5rem; max-width: 60%; }
+.inc-out { display: inline-flex; align-items: center; gap: 0.25rem; max-width: 16rem; height: 1.75rem; padding: 0 0.625rem 0 0.375rem; border-radius: 0.375rem; box-shadow: inset 0 0 0 1.5px var(--ink-3); color: var(--ink-2); font-size: 0.8125rem; font-weight: 660; transition: background-color 0.15s, color 0.15s, transform 0.3s var(--ease-spring); animation: inc-out 0.45s var(--ease-spring) both; }
+.inc-out > .icon { font-size: 1rem; transition: transform 0.3s var(--ease-spring); }
+.inc-out:hover, .inc-out:focus-visible { background: var(--chip); color: var(--on-chip); transform: translateY(0.125rem); }
+.inc-out:hover > .icon { transform: translateY(0.125rem); }
+/* A source that's out only as a try is hatched, like every change that isn't saved yet. */
+.inc-out--trying { background-color: var(--stage-2); background-image: repeating-linear-gradient(-45deg, color-mix(in oklch, var(--chip) 38%, transparent) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--chip); color: var(--ink); }
+@keyframes inc-out { from { opacity: 0; transform: translateY(1.75rem) scale(0.8); } }
+.inc-lift { position: absolute; top: 0; left: 50%; z-index: 3; translate: -50% 0; display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.3125rem 0.75rem; border-radius: 0.5rem; background: var(--stage-2); box-shadow: inset 0 0 0 1.5px var(--ink-2); font-weight: 660; white-space: nowrap; pointer-events: none; transition: background-color 0.15s, color 0.15s; }
+.inc-lift--go { background: var(--chip); color: var(--on-chip); box-shadow: none; }
+
+/* The year under the pointer, and what it reads there. */
+.inc-at { position: absolute; top: 0; bottom: 0; background: var(--fill); pointer-events: none; }
+.inc-tag { position: absolute; top: clamp(0px, calc(var(--py, 0) * 1px - 2rem), calc(100% - 15rem)); z-index: 5; display: grid; gap: 0.125rem; min-width: 16rem; max-width: 26rem; margin: 0 0.5rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: var(--chip); color: var(--on-chip); pointer-events: none; }
+.inc-tag > strong { font-size: 1.0625rem; font-stretch: 112%; }
+.inc-tag__line { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; min-width: 0; }
+.inc-tag__line > :last-child { flex: none; font-weight: 680; }
+.inc-tag__line--sum { margin-top: 0.25rem; padding-top: 0.3125rem; border-top: 1px solid color-mix(in oklch, var(--on-chip) 28%, transparent); font-weight: 700; }
+.inc-tag__name { display: inline-flex; align-items: center; gap: 0.375rem; min-width: 0; }
+
+.inc-years { grid-column: 2; grid-row: 2; position: relative; border-top: 1px solid var(--rule); }
+.inc-year { position: absolute; top: 0.3125rem; translate: -50% 0; padding: 0.0625rem 0.3125rem; border-radius: 0.3125rem; font-size: 0.75rem; font-stretch: 88%; font-weight: 560; color: var(--ink-2); white-space: nowrap; }
+.inc-year--at { z-index: 1; background: var(--chip); color: var(--on-chip); font-weight: 740; }
+
+/* No income yet: a plate to press for each kind of source. */
+.inc-blank { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem; align-items: start; padding: 1.5rem var(--pad) 1rem 5.5rem; }
+
+/* ---- The slim stage over the table: this year's pay as one bar, split into where it goes. ---- */
+
+.inc-brief { display: grid; gap: 0.5rem; min-width: 0; padding: 0.25rem var(--pad) 1.25rem; }
+.inc-brief__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+.inc-brief__total { font-size: 2.25rem; }
+.inc-brief__bar { display: flex; gap: 2px; height: 1.75rem; }
+.inc-brief__part { flex-basis: 0; min-width: 0.25rem; background: var(--c); animation: inc-part 0.8s var(--ease-out) both; animation-delay: calc(var(--n) * 130ms); }
+.inc-brief__part--hatch { background: repeating-linear-gradient(-45deg, var(--c) 0 2px, transparent 2px 7px); box-shadow: inset 0 0 0 1.5px var(--c); }
+@keyframes inc-part { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.inc-brief__key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.inc-brief__item { display: inline-flex; align-items: baseline; gap: 0.4375rem; white-space: nowrap; }
+.inc-brief__item > .inc-dot { align-self: center; }
+
+/* ---- Under the stage: every source, then a way to add another. ---- */
+
+.inc-srcs { container: srcs / inline-size; }
+.inc-list { display: grid; min-width: 0; flex: none; }
+.inc-list__head, .inc-src__main, .inc-list__total { display: grid; grid-template-columns: minmax(12rem, 2fr) 7.75rem 7.5rem minmax(8rem, 0.8fr) minmax(6rem, 0.9fr); column-gap: 1.125rem; align-items: start; }
+.inc-list__head, .inc-list__total, .inc-src { padding-right: 6.75rem; }
+.inc-list__head { padding-bottom: 0.375rem; border-bottom: 2px solid var(--ink); }
+.inc-list__head > :nth-child(2), .inc-list__head > :nth-child(3) { text-align: right; }
+.inc-src { position: relative; border-bottom: 1px solid var(--rule); transition: background-color 0.15s, padding 0.25s var(--ease-spring); }
+.inc-src:hover, .inc-src--hot { background: var(--fill); }
+.inc-src__main { width: 100%; padding: 0.6875rem 0 0.625rem; text-align: left; transition: padding 0.25s var(--ease-spring); }
+.inc-src:hover > .inc-src__main, .inc-src--hot > .inc-src__main { padding-left: 0.5rem; }
+.inc-src__name { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.inc-src__swatch { flex: none; width: 0.875rem; height: 2.125rem; box-shadow: inset 0 0 0 1.5px var(--c); transform-origin: left; transition: transform 0.35s var(--ease-spring); }
+.inc-src:hover .inc-src__swatch, .inc-src--hot .inc-src__swatch { transform: scaleX(1.4); }
+.inc-src__names { display: grid; min-width: 0; }
+.inc-src__title { font-weight: 680; font-stretch: 100%; transition: font-stretch 0.35s var(--ease-spring); }
+.inc-src:hover .inc-src__title, .inc-src--hot .inc-src__title { font-stretch: 114%; }
+.inc-src__cell { display: grid; gap: 0.125rem; min-width: 0; text-align: right; }
+.inc-src__figure { font-weight: 700; font-stretch: 106%; white-space: nowrap; }
+.inc-src__bar { display: flex; justify-content: flex-end; height: 0.375rem; background: var(--fill); }
+.inc-src__bar > span { transition: width 0.45s var(--ease-out); }
+.inc-src__grows { text-align: left; }
+.inc-src__grows > :first-child { font-weight: 620; white-space: nowrap; }
+/* The years it runs, on the stream's own years. */
+.inc-src__span { position: relative; align-self: center; height: 0.875rem; background: var(--fill); }
+.inc-src__run { position: absolute; top: 0; bottom: 0; box-shadow: inset 0 0 0 1.5px var(--c); transition: left 0.45s var(--ease-out), width 0.45s var(--ease-out); }
+.inc-src__at { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 2px; margin-left: -1px; background: var(--ink); }
+.inc-src__try { position: absolute; top: 0.6875rem; right: 0; }
+/* Left out of the plan: its figures go quiet. One that's out (or back in) only as a try is marked like every unsaved change. */
+.inc-src--out .inc-src__main { opacity: 0.55; }
+.inc-src--trying { box-shadow: inset 0.25rem 0 0 var(--accent); background-image: repeating-linear-gradient(-45deg, var(--accent-soft) 0 2px, transparent 2px 7px); }
+.inc-src--trying > .inc-src__main { padding-left: 0.75rem; }
+.inc-list__total { padding-top: 0.625rem; padding-bottom: 0.25rem; border-top: 2px solid var(--ink); font-weight: 680; }
+.inc-list__total > :nth-child(2), .inc-list__total > :nth-child(3) { text-align: right; }
+.inc-list__where { grid-column: 4 / -1; font-weight: 430; }
+.inc-list__kept { display: none; }
+
+.inc-add { display: grid; gap: 0.625rem; flex: none; margin-top: 0.5rem; }
+.inc-add__head { display: flex; align-items: baseline; gap: 0.75rem; padding-bottom: 0.3125rem; border-bottom: 2px solid var(--ink-3); }
+.inc-add__head > .title { font-size: 1rem; white-space: nowrap; }
+.inc-add__tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.875rem; }
+/* A kind of source to add: a plate that fills when it's pressed toward. */
+.inc-tile { display: grid; align-content: start; min-width: 0; text-align: left; }
+.inc-tile__plate { justify-self: start; display: inline-flex; align-items: center; gap: 0.375rem; max-width: 100%; height: 2.125rem; padding: 0 0.75rem 0 0.5rem; border-radius: var(--r-ctl); box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); font-weight: 700; font-stretch: 100%; white-space: nowrap; transform-origin: 0 50%; transition: background-color 0.15s, color 0.15s, transform 0.3s var(--ease-spring), font-stretch 0.35s var(--ease-spring); }
+.inc-tile:hover > .inc-tile__plate, .inc-tile:focus-visible > .inc-tile__plate { background: var(--accent); color: var(--on-accent); transform: scale(1.05); font-stretch: 112%; }
+.inc-tile--stage { animation: inc-rise 0.55s var(--ease-spring) both; animation-delay: calc(var(--i) * 90ms + 0.15s); }
+.inc-tile--stage > .inc-tile__plate { height: 2.375rem; box-shadow: inset 0 0 0 2px var(--chip); color: var(--ink); }
+.inc-tile--stage:hover > .inc-tile__plate, .inc-tile--stage:focus-visible > .inc-tile__plate { background: var(--chip); color: var(--on-chip); }
+@keyframes inc-rise { from { opacity: 0; transform: translateY(1rem); } }
+
+/* Whose setup the scenario uses. */
+.inc-setup { display: grid; gap: 0.5rem; flex: none; padding: 0.125rem 0 0.125rem 0.75rem; border-left: 0.1875rem solid var(--accent); color: var(--ink-2); }
+.inc-setup strong { color: var(--ink); }
+.inc-setup--real { border-left-color: var(--warn); }
+
+/* The table names its columns after the sources: a long name wraps instead of running into its neighbor. */
+.inc-table .grid__headlabel { white-space: normal; text-align: right; line-height: 1.15; overflow-wrap: break-word; hyphens: auto; }
+.inc-table .grid__headsub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- The editor. ---- */
+
+.inc-ed { display: grid; grid-template-columns: minmax(0, 1fr) 21.5rem; gap: 1.75rem; align-items: start; }
+.inc-ed__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
+.inc-ed__kind { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; justify-items: start; }
+/* Five kinds don't fit across a phone: the row of them scrolls. */
+.inc-ed__kind > .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.inc-ed__kind > .seg > .seg__item { flex: none; }
+.inc-ed__side { position: sticky; top: 0; display: grid; gap: 1rem; align-content: start; min-width: 0; padding-left: 1.5rem; border-left: 2px solid var(--ink); }
+.inc-vest { display: grid; gap: 0.5rem; }
+.inc-vest__row { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 5.5rem auto; align-items: center; gap: 0.75rem; }
+.inc-vest__row > :nth-child(3) { text-align: right; }
+/* What it comes to: kept, then what leaves, to scale. */
+.inc-sum { display: grid; gap: 0.625rem; }
+.inc-sum__head, .inc-where__head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.inc-sum__head > .title, .inc-where__head > .title { font-size: 1.125rem; }
+.inc-sum__bar { display: flex; gap: 2px; height: 1.125rem; }
+.inc-sum__bar > span { flex-basis: 0; min-width: 0.25rem; box-shadow: inset 0 0 0 1px var(--c); transition: flex-grow 0.4s var(--ease-out); }
+.inc-sum__lines { display: grid; margin: 0; }
+.inc-sum__line { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; padding: 0.3125rem 0; border-bottom: 1px solid var(--rule); }
+.inc-sum__line:last-child { border-bottom: 0; }
+.inc-sum__line > dt { display: flex; align-items: baseline; gap: 0.4375rem; min-width: 0; color: var(--ink-2); }
+.inc-sum__line > dt > .inc-dot { align-self: center; }
+.inc-sum__line > dd { margin: 0; flex: none; font-weight: 620; white-space: nowrap; }
+.inc-sum__line--strong > dt { color: var(--ink); font-weight: 620; }
+.inc-sum__line--strong > dd { font-size: 1.0625rem; font-weight: 740; font-stretch: 108%; }
+.inc-where { display: grid; gap: 0.5rem; padding-top: 0.875rem; border-top: 2px solid var(--ink-3); }
+.inc-where__opt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.625rem; align-items: center; padding: 0.75rem 0.875rem; border-radius: 0.75rem; background: var(--fill); text-align: left; transition: background-color 0.15s, box-shadow 0.15s; }
+.inc-where__opt:hover { background: var(--fill-2); }
+.inc-where__opt--on, .inc-where__opt--on:hover { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.inc-where__opt > .icon { color: var(--accent); }
+
+/* The editor needs the room of two columns. */
+@media (min-width: 60rem) {
+  .dialog:has(.inc-ed) { width: min(68rem, calc(100vw - 2rem)); max-height: min(72rem, calc(100dvh - 2rem)); }
+}
+
+/* Without motion nothing waits its turn: the stream is complete at once. */
+@media (prefers-reduced-motion: reduce) {
+  .inc-stream *, .inc-blank *, .inc-brief * { animation-delay: 0s !important; }
+}
+
+/* ---- Narrower. ---- */
+
+/* The sources panel when it's the narrow column beside the table (or the area itself is narrow): each source in two lines. */
+@container srcs (max-width: 52rem) {
+  .inc-list__head, .inc-srcs .panel__detail, .inc-src__bar { display: none; }
+  .inc-list__kept { display: inline; }
+  .inc-src__main, .inc-list__total { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.375rem; }
+  .inc-list__head, .inc-list__total, .inc-src { padding-right: 0; }
+  .inc-src__main { padding-bottom: 2.5rem; }
+  .inc-src__main > :nth-child(3), .inc-src__grows { display: none; }
+  .inc-src__span { grid-column: 1 / -1; }
+  .inc-src__try { top: auto; bottom: 0.5rem; }
+  .inc-list__total > :nth-child(3) { grid-column: 1; text-align: left; }
+  .inc-list__where { grid-column: 1 / -1; }
+  .inc-add__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container srcs (max-width: 24rem) {
+  .inc-add__tiles { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The bands stack when the area isn't wide enough for the sources and the table side by side; the page scrolls. */
+@container inc (max-width: 96rem) {
+  .inc-legend { display: none; }
+  .inc > .inc-band, .inc--table > .inc-band { grid-template-columns: minmax(0, 1fr); flex: none; }
+  .inc .inc-srcs > .panel__body { max-height: none; overflow: visible; }
+  .inc .inc-table > .panel__body { max-height: 44rem; }
+}
+
+/* Not wide enough for the figures beside the stream: they go above it. */
+@container inc (max-width: 72rem) {
+  .inc-stage { grid-template-columns: minmax(0, 1fr); }
+  .inc-main { height: 30rem; }
+  .inc-stage--empty .inc-main { height: auto; }
+  .inc-bar { flex-wrap: wrap; padding-left: var(--pad); }
+  .inc-blank { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-left: var(--pad); }
+}
+
+/* A phone. */
+@container inc (max-width: 58rem) {
+  .inc-legend { display: none; }
+  .inc-bar { padding-right: var(--pad); }
+  .inc-stream { --gutter: 3.5rem; --edge: 0.75rem; }
+  .inc-gutter__cap { left: 0.25rem; right: 0.375rem; font-size: 0.6875rem; }
+  .inc-tick { right: 0.375rem; }
+  .inc-tag { min-width: 13rem; max-width: 17rem; }
+  .inc-blank { grid-template-columns: minmax(0, 1fr); }
+  .inc-brief__total { font-size: 1.75rem; }
+}
+
+/* The editor is over the page, so it goes by the window. */
+@media (max-width: 89.99rem) {
+  .inc-ed { grid-template-columns: minmax(0, 1fr) 18rem; gap: 1.25rem; }
+}
+@media (max-width: 59.99rem) {
+  .dialog:has(.inc-ed) > .dialog__foot { flex-wrap: wrap; justify-content: flex-end; }
+  .inc-ed { grid-template-columns: minmax(0, 1fr); }
+  .inc-ed__side { position: static; padding: 1rem 0 0; border-left: 0; border-top: 2px solid var(--ink); }
+}

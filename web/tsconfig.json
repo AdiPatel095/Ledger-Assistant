@@ -1,0 +1,31 @@
+{
+  // The web app. `tsc -p web` writes plain ES modules the browser loads directly (build.rs runs it).
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "jsxImportSource": "@ledger",
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "noUncheckedSideEffectImports": false,
+    "rewriteRelativeImportExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true,
+    "types": [],
+    "rootDir": "src",
+    "outDir": "../target/web/app",
+    "paths": {
+      "@ledger/jsx-runtime": ["./src/lib/jsx-runtime.ts"],
+      "@ledger/view": ["./src/lib/view.ts"],
+      "@ledger/motion": ["./src/lib/motion.ts"],
+      "@ledger/store": ["./src/lib/store.ts"],
+      "@ledger/scale": ["./src/lib/scale.ts"],
+      "@ledger/shape": ["./src/lib/shape.ts"],
+      "@ledger/popup": ["./src/lib/popup.ts"]
+    }
+  },
+  "include": ["src"]
+}

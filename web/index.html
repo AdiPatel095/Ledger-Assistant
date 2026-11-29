@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- The Overview's deep color. The phone design keeps this in step with the area being shown. -->
+    <meta name="theme-color" content="#00311d" />
+    <title>Ledger</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+
+    <!-- Added to an iPhone's Home Screen, Ledger opens as an app: no browser bars, and the page drawn under
+         the status bar (whose text is then white, so the top of every screen is the area's deep color). -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Ledger" />
+    <meta name="application-name" content="Ledger" />
+    <meta name="format-detection" content="telephone=no" />
+    <!-- On a phone the first thing painted is color, not a white page, while the app loads. The sizes are
+         the ones `formFor` in src/app/form.ts gives the phone design. -->
+    <style>
+      @media (max-width: 699px), (pointer: coarse) and (max-width: 999px) { html { background: #00311d; } }
+    </style>
+    <!-- Self-hosted fonts: Google Sans Flex (OFL) and Material Symbols Rounded (Apache 2.0). -->
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <!-- The app's own modules, compiled from TypeScript; these names point at its small libraries. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "@ledger/jsx-runtime": "/lib/jsx-runtime.js",
+          "@ledger/view": "/lib/view.js",
+          "@ledger/motion": "/lib/motion.js",
+          "@ledger/store": "/lib/store.js",
+          "@ledger/scale": "/lib/scale.js",
+          "@ledger/shape": "/lib/shape.js",
+          "@ledger/popup": "/lib/popup.js"
+        }
+      }
+    </script>
+    <link rel="modulepreload" href="/lib/view.js" />
+    <link rel="modulepreload" href="/main.js" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
